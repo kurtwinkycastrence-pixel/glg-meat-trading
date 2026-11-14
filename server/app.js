@@ -184,7 +184,7 @@ export function createApp({
         try {
             await connection.beginTransaction();
             const [insertResult] = await connection.execute(
-                "INSERT INTO orders (customer_id, customer_name, customer_phone, order_type, payment_method, total_amount, status) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                "INSERT INTO orders (customer_id, customer_name, customer_phone, order_type, payment_method, total_amount, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 [customerId, order.customerName, order.customerPhone, order.orderType, order.paymentMethod || "Cash", totalAmount, order.orderType === "Quick Inquiry" ? "Pending Inquiry" : "Pending"]
             );
             for (const item of items) {
@@ -216,7 +216,7 @@ export function createApp({
         }
         try {
             const [rows] = await pool.execute(
-                "SELECT customers.id, customers.full_name, customers.phone, customers.email FROM customer_sessions JOIN customers ON customers.id = customer_sessions.customer_id WHERE customer_sessions.token_hash = ? AND customer_sessions.expires_at > CURRENT_TIMESTAMP LIMIT 1",
+                "SELECT customers.id, customers.full_name, customers.phone, customers.email FROM customer_sessions JOIN customers ON customers.id = customer_sessions.customer_id WHERE customer_sessions.token_hash = ? AND customer_sessions.expires_at > UTC_TIMESTAMP() LIMIT 1",
                 [digestToken(token)]
             );
             if (!rows.length) {
@@ -336,12 +336,12 @@ export function createApp({
         try {
             const hashedPassword = await passwordHash(password, 12);
             const [result] = await pool.execute(
-                "INSERT INTO customers (full_name, phone, email, password_hash) VALUES (?, ?, ?, ?) RETURNING id",
+                "INSERT INTO customers (full_name, phone, email, password_hash) VALUES (?, ?, ?, ?)",
                 [fullName, phone, email, hashedPassword]
             );
             const customer = { id: result.insertId, full_name: fullName, phone, email };
             const token = randomBytes(32).toString("hex");
-            const expiresAt = new Date(Date.now() + sessionHours * 60 * 60 * 1000).toISOString();
+            const expiresAt = new Date(Date.now() + sessionHours * 60 * 60 * 1000);
             await pool.execute(
                 "INSERT INTO customer_sessions (token_hash, customer_id, expires_at) VALUES (?, ?, ?)",
                 [digestToken(token), customer.id, expiresAt]
@@ -379,7 +379,7 @@ export function createApp({
                 return;
             }
             const token = randomBytes(32).toString("hex");
-            const expiresAt = new Date(Date.now() + sessionHours * 60 * 60 * 1000).toISOString();
+            const expiresAt = new Date(Date.now() + sessionHours * 60 * 60 * 1000);
             await pool.execute(
                 "INSERT INTO customer_sessions (token_hash, customer_id, expires_at) VALUES (?, ?, ?)",
                 [digestToken(token), customer.id, expiresAt]
@@ -412,7 +412,7 @@ export function createApp({
         }
         try {
             const [rows] = await pool.execute(
-                "SELECT customers.id, customers.full_name, customers.phone, customers.email FROM customer_sessions JOIN customers ON customers.id = customer_sessions.customer_id WHERE customer_sessions.token_hash = ? AND customer_sessions.expires_at > CURRENT_TIMESTAMP LIMIT 1",
+                "SELECT customers.id, customers.full_name, customers.phone, customers.email FROM customer_sessions JOIN customers ON customers.id = customer_sessions.customer_id WHERE customer_sessions.token_hash = ? AND customer_sessions.expires_at > UTC_TIMESTAMP() LIMIT 1",
                 [digestToken(token)]
             );
             if (!rows.length) {
@@ -500,7 +500,7 @@ export function createApp({
                 return;
             }
             const token = randomBytes(32).toString("hex");
-            const expiresAt = new Date(Date.now() + sessionHours * 60 * 60 * 1000).toISOString();
+            const expiresAt = new Date(Date.now() + sessionHours * 60 * 60 * 1000);
             await pool.execute(
                 "INSERT INTO admin_sessions (token_hash, admin_id, expires_at) VALUES (?, ?, ?)",
                 [digestToken(token), admin.id, expiresAt]
@@ -528,7 +528,7 @@ export function createApp({
         }
         try {
             const [rows] = await pool.execute(
-                "SELECT admins.id, admins.email FROM admin_sessions JOIN admins ON admins.id = admin_sessions.admin_id WHERE admin_sessions.token_hash = ? AND admin_sessions.expires_at > CURRENT_TIMESTAMP LIMIT 1",
+                "SELECT admins.id, admins.email FROM admin_sessions JOIN admins ON admins.id = admin_sessions.admin_id WHERE admin_sessions.token_hash = ? AND admin_sessions.expires_at > UTC_TIMESTAMP() LIMIT 1",
                 [digestToken(token)]
             );
             if (!rows.length) {
@@ -598,7 +598,7 @@ export function createApp({
             }
             for (const product of products) {
                 await connection.execute(
-                    "INSERT INTO products (id, name, category, price, wholesale_price, unit, image, description, stock_quantity) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, category = excluded.category, price = excluded.price, wholesale_price = excluded.wholesale_price, unit = excluded.unit, image = excluded.image, description = excluded.description",
+                    "INSERT INTO products (id, name, category, price, wholesale_price, unit, image, description, stock_quantity) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), category = VALUES(category), price = VALUES(price), wholesale_price = VALUES(wholesale_price), unit = VALUES(unit), image = VALUES(image), description = VALUES(description)",
                     [product.id, product.name, product.category, product.price, product.wholesalePrice, product.unit, product.image, product.desc, product.stockQuantity]
                 );
             }

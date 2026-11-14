@@ -8,13 +8,14 @@
     "dev": "node --watch server/index.js",
     "db:setup": "node scripts/setup-database.js",
     "admin:create": "node scripts/create-admin.js",
+    "vercel-build": "node scripts/setup-database.js && node scripts/prepare-vercel.js",
     "test": "node --test"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.5.15",
     "bcryptjs": "^3.0.2",
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
-    "express-rate-limit": "^8.1.0"
+    "express-rate-limit": "^8.1.0",
+    "mysql2": "^3.24.6"
   }
 }

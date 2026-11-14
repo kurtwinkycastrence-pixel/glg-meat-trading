@@ -10,7 +10,9 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 export async function setupDatabase(pool) {
     const schema = await readFile(path.join(root, "database", "schema.sql"), "utf8");
-    await pool.exec(schema);
+    for (const statement of schema.split(";").map(part => part.trim()).filter(Boolean)) {
+        await pool.execute(statement);
+    }
 
     const connection = await pool.getConnection();
     try {
@@ -23,7 +25,7 @@ export async function setupDatabase(pool) {
         if (catalogMigrations.length === 0) {
             for (const product of defaultSiteContent.products) {
                 await connection.execute(
-                    "INSERT INTO products (id, name, category, price, wholesale_price, unit, image, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, category = excluded.category, price = excluded.price, wholesale_price = excluded.wholesale_price, unit = excluded.unit, image = excluded.image, description = excluded.description",
+                    "INSERT INTO products (id, name, category, price, wholesale_price, unit, image, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), category = VALUES(category), price = VALUES(price), wholesale_price = VALUES(wholesale_price), unit = VALUES(unit), image = VALUES(image), description = VALUES(description)",
                     [product.id, product.name, product.category, product.price, product.wholesalePrice ?? null, product.unit, product.image, product.desc]
                 );
             }
@@ -34,7 +36,7 @@ export async function setupDatabase(pool) {
         } else {
             for (const product of defaultSiteContent.products) {
                 await connection.execute(
-                    "INSERT INTO products (id, name, category, price, wholesale_price, unit, image, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING",
+                    "INSERT INTO products (id, name, category, price, wholesale_price, unit, image, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id",
                     [product.id, product.name, product.category, product.price, product.wholesalePrice ?? null, product.unit, product.image, product.desc]
                 );
             }
@@ -49,7 +51,7 @@ export async function setupDatabase(pool) {
         if (contactMigrations.length === 0) {
             for (const key of ["phoneValue", "whatsAppNumber"]) {
                 await connection.execute(
-                    "INSERT INTO site_content (content_key, content_value) VALUES (?, ?) ON CONFLICT(content_key) DO UPDATE SET content_value = excluded.content_value",
+                    "INSERT INTO site_content (content_key, content_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE content_value = VALUES(content_value)",
                     [key, String(defaultSiteContent[key])]
                 );
             }
@@ -62,7 +64,7 @@ export async function setupDatabase(pool) {
         for (const [key, value] of Object.entries(defaultSiteContent)) {
             if (key === "products") continue;
             await connection.execute(
-                "INSERT INTO site_content (content_key, content_value) VALUES (?, ?) ON CONFLICT(content_key) DO NOTHING",
+                "INSERT INTO site_content (content_key, content_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE content_key = content_key",
                 [key, String(value)]
             );
         }
@@ -80,7 +82,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const pool = createPool();
     try {
         await setupDatabase(pool);
-        console.log("PostgreSQL tables and default storefront data are ready.");
+        console.log("MySQL tables and default storefront data are ready.");
     } finally {
         await pool.end();
     }

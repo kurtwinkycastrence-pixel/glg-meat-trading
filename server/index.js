@@ -6,8 +6,6 @@ import { migrateWholesalePrices } from "./migrations.js";
 const pool = createPool();
 try {
     await pool.query("SELECT 1");
-    await pool.exec("ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method TEXT NOT NULL DEFAULT 'Cash' CHECK (payment_method IN ('Cash', 'GCash', 'PayMaya'))");
-    await pool.exec("ALTER TABLE products ADD COLUMN IF NOT EXISTS wholesale_price NUMERIC(12, 2) CHECK (wholesale_price IS NULL OR wholesale_price >= 0)");
     const migrationConnection = await pool.getConnection();
     try {
         await migrationConnection.beginTransaction();
@@ -20,7 +18,7 @@ try {
         migrationConnection.release();
     }
 } catch (error) {
-    console.error("Could not connect to PostgreSQL.", error.message);
+    console.error("Could not connect to MySQL or run database migrations.", error.message);
     process.exit(1);
 }
 

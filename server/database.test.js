@@ -1,24 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
+import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { createApp } from "./app.js";
 import { createPool } from "./database.js";
 import { setupDatabase } from "../scripts/setup-database.js";
 import { defaultSiteContent } from "../js/site-content.js";
 
-test("embedded PostgreSQL setup seeds the store and supports customer and admin accounts", async t => {
-    const dataPath = await mkdtemp(path.join(os.tmpdir(), "glg-meat-trading-"));
-    const pool = createPool({ DATABASE_PATH: dataPath });
+test("MySQL setup seeds the store and supports customer and admin accounts", {
+    skip: !process.env.MYSQL_TEST_DATABASE
+}, async t => {
+    const suffix = randomBytes(8).toString("hex");
+    const customerEmail = `customer-${suffix}@example.com`;
+    const adminEmail = `admin-${suffix}@example.com`;
+    const pool = createPool({ ...process.env, MYSQL_DATABASE: process.env.MYSQL_TEST_DATABASE });
     let server;
     t.after(async () => {
         if (server?.listening) {
             await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
         }
         await pool.end();
-        await rm(dataPath, { recursive: true, force: true });
     });
 
     await setupDatabase(pool);
@@ -33,7 +34,7 @@ test("embedded PostgreSQL setup seeds the store and supports customer and admin 
 
     await pool.execute(
         "INSERT INTO admins (email, password_hash) VALUES (?, ?)",
-        ["admin@example.com", "hash:admin-password"]
+        [adminEmail, "hash:admin-password"]
     );
 
     server = createServer(createApp({
@@ -56,7 +57,7 @@ test("embedded PostgreSQL setup seeds the store and supports customer and admin 
         body: JSON.stringify({
             fullName: "Test Customer",
             phone: "09123456789",
-            email: "customer@example.com",
+            email: customerEmail,
             password: "customer-password"
         })
     });
@@ -69,7 +70,7 @@ test("embedded PostgreSQL setup seeds the store and supports customer and admin 
         body: JSON.stringify({
             fullName: "Test Customer",
             phone: "09123456789",
-            email: "customer@example.com",
+            email: customerEmail,
             password: "customer-password"
         })
     });
@@ -103,7 +104,7 @@ test("embedded PostgreSQL setup seeds the store and supports customer and admin 
     const adminLogin = await fetch(`${baseUrl}/api/admin/login`, {
         method: "POST",
         headers: jsonHeaders,
-        body: JSON.stringify({ email: "admin@example.com", password: "admin-password" })
+        body: JSON.stringify({ email: adminEmail, password: "admin-password" })
     });
     assert.equal(adminLogin.status, 200);
     const adminCookie = adminLogin.headers.get("set-cookie").split(";")[0];
