@@ -253,14 +253,15 @@ export function createApp({
             }
             const items = order.items.map(item => {
                 const product = products.get(item.id);
-                const qualifiesForAutomaticWholesale = ["Hungarian Cheese", "Hungarian Spicy"].includes(product.name)
+                const wholesaleAvailable = product.wholesale_price !== null
                     && item.quantity >= 10;
+                const qualifiesForWholesale = wholesaleAvailable
+                    && (order.orderType === "Wholesale" || item.quantity >= 10);
                 return {
                     productId: item.id,
                     name: product.name,
                     quantity: item.quantity,
-                    price: (order.orderType === "Wholesale" || qualifiesForAutomaticWholesale)
-                        && product.wholesale_price !== null
+                    price: qualifiesForWholesale
                         ? Number(product.wholesale_price)
                         : Number(product.price)
                 };

@@ -12,6 +12,8 @@ test("validates and normalizes storefront products", () => {
     const [product] = validateProducts([defaultSiteContent.products[0]]);
     assert.equal(product.name, "Saikoro Wagyu");
     assert.equal(product.category, "wagyu");
+    assert.equal(product.price, 850);
+    assert.equal(product.wholesalePrice, 775);
     assert.equal(product.desc, defaultSiteContent.products[0].desc);
     assert.equal(product.stockQuantity, null);
     assert.equal(validateProducts([{ ...defaultSiteContent.products[0], stockQuantity: 12.5 }])[0].stockQuantity, 12.5);
@@ -25,16 +27,70 @@ test("validates and normalizes storefront products", () => {
 test("includes the updated catalog with separate cut-count options and sausage pricing", () => {
     const products = defaultSiteContent.products;
     assert.equal(products.length, 35);
-    assert.ok(products.filter(product => !["Hungarian Cheese", "Hungarian Spicy"].includes(product.name))
-        .every(product => product.price === 0));
+    assert.ok(products.some(product => product.price === 0));
     assert.deepEqual(
         products.filter(product => ["Hungarian Cheese", "Hungarian Spicy"].includes(product.name))
             .map(product => [product.price, product.wholesalePrice, product.unit]),
         [[350, 300, "1 kg"], [350, 300, "1 kg"]]
     );
     assert.deepEqual(
+        products.filter(product => ["German Paprika", "Breakfast Sausage", "Chessy Schublig"].includes(product.name))
+            .map(product => [product.name, product.price, product.wholesalePrice]),
+        [
+            ["German Paprika", 325, 275],
+            ["Breakfast Sausage", 325, 275],
+            ["Chessy Schublig", 325, 275]
+        ]
+    );
+    assert.deepEqual(
+        products.filter(product => product.name === "Japanese Sausage").map(product => [product.price, product.wholesalePrice]),
+        [[300, 250]]
+    );
+    assert.deepEqual(
+        products.filter(product => ["Saikoro Wagyu", "Kuchidoke"].includes(product.name))
+            .map(product => [product.name, product.price, product.wholesalePrice]),
+        [["Saikoro Wagyu", 850, 775], ["Kuchidoke", 825, 750]]
+    );
+    assert.deepEqual(
+            products.filter(product => product.name.startsWith("Porterhouse")).map(product => [product.price, product.wholesalePrice]),
+            [[600, 550], [600, 550], [600, 550], [600, 550]]
+    );
+    assert.deepEqual(
+            products.filter(product => product.name.startsWith("T-Bone")).map(product => [product.price, product.wholesalePrice]),
+            [[525, 575], [525, 575], [525, 575], [525, 575]]
+    );
+    assert.deepEqual(
+            products.filter(product => ["Shortloin", "Beef Scrap", "Tuna Belly", "Tuna Panga", "Salmon Fillet", "Salmon Belly", "Salmon Crazycut"].includes(product.name))
+                .map(product => [product.name, product.price, product.wholesalePrice]),
+            [
+                ["Shortloin", 0, 550],
+                ["Beef Scrap", 300, 350],
+                ["Tuna Belly", 650, 550],
+                ["Tuna Panga", 550, 450],
+                ["Salmon Fillet", 1100, 980],
+                ["Salmon Belly", 550, 450],
+                ["Salmon Crazycut", 550, 450]
+            ]
+    );
+    assert.deepEqual(
         products.filter(product => product.name.startsWith("Mondelli Ribeye")).map(product => product.unit),
         ["2 cuts", "3 cuts", "4 cuts", "5 cuts"]
+    );
+    assert.deepEqual(
+        products.filter(product => product.name.startsWith("Mondelli Ribeye")).map(product => [product.price, product.wholesalePrice]),
+        [[1050, 980], [1050, 980], [1050, 980], [1050, 980]]
+    );
+    assert.deepEqual(
+        products.filter(product => product.name.startsWith("Butteraged Ribeye")).map(product => [product.price, product.wholesalePrice]),
+        [[1150, 1080], [1150, 1080], [1150, 1080], [1150, 1080]]
+    );
+    assert.deepEqual(
+        products.filter(product => product.name.startsWith("Meltique Ribeye")).map(product => [product.price, product.wholesalePrice]),
+        [[1000, 900], [1000, 900], [1000, 900]]
+    );
+    assert.deepEqual(
+        products.filter(product => product.name === "Flatiron").map(product => [product.price, product.wholesalePrice]),
+        [[975, 875]]
     );
     assert.deepEqual(
         products.filter(product => product.name.startsWith("Meltique Ribeye")).map(product => product.unit),

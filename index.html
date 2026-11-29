@@ -216,11 +216,18 @@
                 </div>
             </a>
             
-            <nav class="hidden md:flex items-center gap-8 font-medium text-sm text-slate-300" aria-label="Main navigation">
+            <nav class="hidden md:flex items-center gap-3 lg:gap-4 xl:gap-6 font-medium text-sm text-slate-300" aria-label="Main navigation">
                 <a href="#home" class="hover:text-brand-600 transition" data-copy="navHome">Home</a>
                 <a href="#products" class="hover:text-brand-600 transition" data-copy="navProducts">Product</a>
                 <a href="#about" class="hover:text-brand-600 transition" data-copy="navAbout">About</a>
                 <a href="#contact" class="hover:text-brand-600 transition" data-copy="navDetails">Details</a>
+                <form id="header-product-search" class="header-product-search" role="search">
+                    <label class="sr-only" for="header-search-input">Search products</label>
+                    <input id="header-search-input" type="search" data-placeholder="searchPlaceholder" placeholder="Search meat or seafood...">
+                    <button type="submit" aria-label="Search products" title="Search products">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    </button>
+                </form>
             </nav>
 
             <div class="flex items-center gap-3">
@@ -360,6 +367,9 @@
                         <div>
                             <h4 class="font-bold text-white" data-copy="addressLabel">Warehouse Address</h4>
                             <p class="text-slate-300 text-sm" data-copy="addressValue">Armani St., Novaliches, Quezon City, Metro Manila</p>
+                            <a id="warehouse-maps-link" href="https://www.google.com/maps/search/?api=1&amp;query=GLG%20Meat%20Trading%2C%20Armani%20St.%2C%20Novaliches%2C%20Quezon%20City%2C%20Metro%20Manila" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 text-sm font-semibold text-brand-600 hover:text-brand-700 underline">
+                                <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Open in Google Maps
+                            </a>
                         </div>
                     </div>
                     <div class="flex items-start gap-4">
@@ -411,16 +421,39 @@
         </div>
     </footer>
 
+    <div id="product-details-modal" class="product-details-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="product-details-name">
+        <div class="product-details-backdrop"></div>
+        <section class="product-details-panel">
+            <header class="product-details-header">
+                <span>Product details</span>
+                <button type="button" class="product-details-close" data-close-product-details aria-label="Close product details">&times;</button>
+            </header>
+            <div class="product-details-content">
+                <div class="product-details-gallery">
+                    <div class="product-details-preview" data-product-preview></div>
+                    <div class="product-details-thumbnails" data-product-thumbnails aria-label="Product photos"></div>
+                </div>
+                <div class="product-details-copy">
+                    <h2 id="product-details-name" data-product-name></h2>
+                    <p class="product-details-price" data-product-price></p>
+                    <p class="product-details-unit">Unit: <span data-product-unit></span></p>
+                    <h3>Description</h3>
+                    <p class="product-details-description" data-product-description></p>
+                </div>
+            </div>
+        </section>
+    </div>
+
     <div id="cart-drawer" class="fixed inset-0 z-50 overflow-hidden hidden">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeCart()"></div>
         <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
-            <div class="w-screen max-w-md bg-slate-900 text-slate-100 shadow-2xl flex flex-col">
-                <div class="p-6 bg-dark-900 text-white flex items-center justify-between">
+            <div class="cart-drawer-panel w-screen max-w-md bg-slate-900 text-slate-100 shadow-2xl flex flex-col">
+                <div class="cart-drawer-header p-6 bg-dark-900 text-white flex items-center justify-between">
                     <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-cart-shopping text-brand-500"></i> <span data-copy="cartHeading">Inquiry & Order Cart</span></h3>
                     <button onclick="closeCart()" class="text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <div class="flex-1 overflow-y-auto p-6 space-y-4" id="cart-items-container"></div>
-                <div class="p-6 bg-slate-800 border-t border-slate-700 space-y-4">
+                <div class="cart-drawer-items flex-1 overflow-y-auto p-6 space-y-4" id="cart-items-container"></div>
+                <div class="cart-drawer-checkout p-6 bg-slate-800 border-t border-slate-700 space-y-4">
                     <div class="flex justify-between items-center font-bold text-lg text-white">
                         <span>Estimated Total:</span>
                         <span id="cart-total" class="text-brand-600">₱0.00</span>
@@ -454,7 +487,7 @@
     </div>
 
     <script type="module">
-        import { renderProducts, setProducts, setStorefrontCopy, products, cart, updateCartUI, closeCart } from "./js/app.js";
+        import { renderProducts, searchProducts, setProducts, setStorefrontCopy, products, cart, updateCartUI, closeCart } from "./js/app.js";
         import { defaultSiteContent } from "./js/site-content.js";
 
         function applySiteContent(content) {
@@ -467,6 +500,16 @@
                 const value = content[element.dataset.placeholder];
                 if (typeof value === "string") element.placeholder = value;
             });
+            const mapsLink = document.getElementById("warehouse-maps-link");
+            if (mapsLink) {
+                const mapsUrl = new URL("https://www.google.com/maps/search/");
+                mapsUrl.searchParams.set("api", "1");
+                mapsUrl.searchParams.set(
+                    "query",
+                    [content.brandName, content.addressValue].filter(value => typeof value === "string" && value.trim()).join(", ")
+                );
+                mapsLink.href = mapsUrl.toString();
+            }
             document.title = `${content.brandName || "GLG Meat Trading"} | Wholesale & Retail Premium Meats & Seafood`;
             setProducts(Array.isArray(content.products) ? content.products : defaultSiteContent.products);
         }
@@ -506,6 +549,23 @@
         }
 
         renderProducts();
+        const headerSearchForm = document.getElementById("header-product-search");
+        const headerSearchInput = document.getElementById("header-search-input");
+        const catalogSearchInput = document.getElementById("search-input");
+        headerSearchInput.addEventListener("input", () => {
+            catalogSearchInput.value = headerSearchInput.value;
+            searchProducts();
+        });
+        catalogSearchInput.addEventListener("input", () => {
+            headerSearchInput.value = catalogSearchInput.value;
+        });
+        headerSearchForm.addEventListener("submit", event => {
+            event.preventDefault();
+            catalogSearchInput.value = headerSearchInput.value;
+            searchProducts();
+            document.getElementById("products").scrollIntoView({ behavior: "smooth" });
+        });
+
         window.submitOrderToDatabase = async function() {
             if (cart.length === 0) { alert('Your cart is empty.'); return; }
             const name = document.getElementById('order-name').value.trim();

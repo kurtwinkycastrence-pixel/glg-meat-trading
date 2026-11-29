@@ -1,16 +1,239 @@
 export async function migrateWholesalePrices(connection) {
-    const [migrations] = await connection.execute(
+    const [sausageMigrations] = await connection.execute(
         "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
         ["hungarian-sausage-prices-2026-11"]
     );
-    if (migrations.length > 0) return;
+    if (sausageMigrations.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, unit = ?, description = ? WHERE name IN (?, ?)",
+            [350, 300, "1 kg", "Retail ₱350 per kg; wholesale ₱300 per kg from 10 kg.", "Hungarian Cheese", "Hungarian Spicy"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["hungarian-sausage-prices-2026-11"]
+        );
+    }
 
-    await connection.execute(
-        "UPDATE products SET price = ?, wholesale_price = ?, unit = ?, description = ? WHERE name IN (?, ?)",
-        [350, 300, "1 kg", "Retail ₱350 per kg; wholesale ₱300 per kg from 10 kg.", "Hungarian Cheese", "Hungarian Spicy"]
+    const [catalogMigrations] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["updated-meat-seafood-prices-2026-11"]
     );
-    await connection.execute(
-        "INSERT INTO app_migrations (migration_key) VALUES (?)",
-        ["hungarian-sausage-prices-2026-11"]
+    if (catalogMigrations.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name LIKE 'T-Bone (%'",
+            [525, 575, "Retail ₱525; wholesale ₱575."]
+        );
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name LIKE 'Porterhouse (%'",
+            [600, 550, "Retail ₱600; wholesale ₱550."]
+        );
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, unit = ?, description = ? WHERE name = ?",
+            [0, 550, "1 kg", "Wholesale ₱550 per kg; wholesale only.", "Shortloin"]
+        );
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name = ?",
+            [300, 350, "Retail ₱300; wholesale ₱350.", "Beef Scrap"]
+        );
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name = ?",
+            [650, 550, "Retail ₱650; wholesale ₱550.", "Tuna Belly"]
+        );
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name = ?",
+            [550, 450, "Retail ₱550; wholesale ₱450.", "Tuna Panga"]
+        );
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name = ?",
+            [1100, 980, "Retail ₱1,100; wholesale ₱980.", "Salmon Fillet"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["updated-meat-seafood-prices-2026-11"]
+        );
+    }
+
+    const [salmonMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["salmon-fillet-retail-price-2026-11"]
     );
+    if (salmonMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name = ?",
+            [1100, 980, "Retail ₱1,100; wholesale ₱980.", "Salmon Fillet"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["salmon-fillet-retail-price-2026-11"]
+        );
+    }
+
+    const [mondelliMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["mondelli-ribeye-prices-2026-11"]
+    );
+    if (mondelliMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name LIKE 'Mondelli Ribeye (%'",
+            [1050, 980, "Retail ₱1,050; wholesale ₱980."]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["mondelli-ribeye-prices-2026-11"]
+        );
+    }
+
+    const [salmonCutsMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["salmon-belly-crazycut-prices-2026-11"]
+    );
+    if (salmonCutsMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name IN (?, ?)",
+            [550, 450, "Retail ₱550; wholesale ₱450.", "Salmon Belly", "Salmon Crazycut"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["salmon-belly-crazycut-prices-2026-11"]
+        );
+    }
+
+    const [wagyuCubeMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["wagyu-cube-prices-2026-11"]
+    );
+    if (wagyuCubeMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name = ?",
+            [775, 850, "Retail ₱850; wholesale ₱775.", "Saikoro Wagyu"]
+        );
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name = ?",
+            [750, 825, "Retail ₱825; wholesale ₱750.", "Kuchidoke"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["wagyu-cube-prices-2026-11"]
+        );
+    }
+
+    const [sausageVarietyMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["sausage-variety-prices-2026-11"]
+    );
+    if (sausageVarietyMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name IN (?, ?, ?)",
+            [350, 275, "Retail ₱350; wholesale ₱275.", "German Paprika", "Breakfast Sausage", "Chessy Schublig"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["sausage-variety-prices-2026-11"]
+        );
+    }
+
+    const [sausageWholesaleCorrection] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["sausage-variety-wholesale-correction-2026-11"]
+    );
+    if (sausageWholesaleCorrection.length === 0) {
+        await connection.execute(
+            "UPDATE products SET wholesale_price = ?, description = ? WHERE name IN (?, ?, ?)",
+            [325, "Retail ₱350; wholesale ₱325.", "German Paprika", "Breakfast Sausage", "Chessy Schublig"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["sausage-variety-wholesale-correction-2026-11"]
+        );
+    }
+
+    const [sausageVarietyPriceCorrection] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["sausage-variety-price-correction-2026-11"]
+    );
+    if (sausageVarietyPriceCorrection.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name IN (?, ?, ?)",
+            [325, 275, "Retail ₱325; wholesale ₱275.", "German Paprika", "Breakfast Sausage", "Chessy Schublig"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["sausage-variety-price-correction-2026-11"]
+        );
+    }
+
+    const [butteragedRibeyeMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["butteraged-ribeye-prices-2026-11"]
+    );
+    if (butteragedRibeyeMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name LIKE 'Butteraged Ribeye (%'",
+            [1150, 1080, "Retail ₱1,150; wholesale ₱1,080."]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["butteraged-ribeye-prices-2026-11"]
+        );
+    }
+
+    const [meltiqueRibeyeMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["meltique-ribeye-prices-2026-11"]
+    );
+    if (meltiqueRibeyeMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name LIKE 'Meltique Ribeye (%'",
+            [1000, 900, "Retail ₱1,000; wholesale ₱900."]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["meltique-ribeye-prices-2026-11"]
+        );
+    }
+
+    const [flatironMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["flatiron-prices-2026-11"]
+    );
+    if (flatironMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name = ?",
+            [975, 875, "Retail ₱975; wholesale ₱875.", "Flatiron"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["flatiron-prices-2026-11"]
+        );
+    }
+
+    const [japaneseSausageMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["japanese-sausage-prices-2026-11"]
+    );
+    if (japaneseSausageMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name = ?",
+            [275, 225, "Retail ₱275; wholesale ₱225.", "Japanese Sausage"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["japanese-sausage-prices-2026-11"]
+        );
+    }
+
+    const [japaneseSausageCorrection] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["japanese-sausage-price-correction-2026-11"]
+    );
+    if (japaneseSausageCorrection.length === 0) {
+        await connection.execute(
+            "UPDATE products SET price = ?, wholesale_price = ?, description = ? WHERE name = ?",
+            [300, 250, "Retail ₱300; wholesale ₱250.", "Japanese Sausage"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["japanese-sausage-price-correction-2026-11"]
+        );
+    }
 }

@@ -5,15 +5,33 @@ let storefrontCopy = defaultSiteContent;
 
 export let cart = [];
 let currentFilter = 'all';
-const automaticWholesaleProducts = new Set(["Hungarian Cheese", "Hungarian Spicy"]);
+let activeProduct = null;
+let activeGalleryIndex = 0;
+
+const productImagePaths = {
+    "Hungarian Cheese": "assets/images/cheese.png",
+    "Saikoro Wagyu": "assets/images/saikoro.png",
+    "Kuchidoke": "assets/images/kuchidoke.png",
+    "Tuna Belly": "assets/images/tuna-belly.png",
+    "Tuna Panga": "assets/images/tuna-panga.png",
+    "Salmon Fillet": "assets/images/salmon-fillet.png",
+    "Salmon Belly": "assets/images/salmon-belly.png",
+    "Salmon Crazycut": "assets/images/salmon-cut.png"
+};
 
 function priceForOrderType(product, orderType, quantity = 1) {
-    const automaticWholesale = automaticWholesaleProducts.has(product.name) && quantity >= 10;
-    return (orderType === 'Wholesale' || automaticWholesale)
+    const wholesaleAvailable = quantity >= 10
         && product.wholesalePrice !== null
-        && product.wholesalePrice !== undefined
-        ? Number(product.wholesalePrice)
-        : Number(product.price);
+        && product.wholesalePrice !== undefined;
+    const usesWholesalePrice = wholesaleAvailable
+        && (orderType === 'Wholesale' || quantity >= 10);
+    if (usesWholesalePrice) {
+        return Number(product.wholesalePrice);
+    }
+    if (Number(product.price) === 0 && Number(product.wholesalePrice) > 0) {
+        return 0;
+    }
+    return Number(product.price);
 }
 
 const categoryLabels = {
@@ -46,6 +64,99 @@ function escapeHtml(value) {
         "'": '&#39;'
     })[character]);
 }
+
+function getProductImagePath(product) {
+    if (product.name.startsWith("Porterhouse")) return "assets/images/porterhouse.png";
+    return productImagePaths[product.name]
+        || (typeof product.image === "string" && product.image.startsWith("assets/images/")
+            ? product.image
+            : "");
+}
+
+function renderProductDetails() {
+    const modal = document.getElementById("product-details-modal");
+    if (!modal || !activeProduct) return;
+
+    const images = Array.isArray(activeProduct.galleryImages)
+        ? activeProduct.galleryImages.filter(image => typeof image === "string" && image.trim()).slice(0, 4)
+        : [];
+    if (images.length === 0) {
+        const imagePath = getProductImagePath(activeProduct);
+        if (imagePath) images.push(imagePath);
+    }
+
+    const mainImage = images[activeGalleryIndex];
+    const preview = modal.querySelector("[data-product-preview]");
+    preview.innerHTML = mainImage
+        ? `<img src="${escapeHtml(mainImage)}" alt="${escapeHtml(activeProduct.name)}" class="product-details-main-image">`
+        : `<span class="product-details-emoji" aria-hidden="true">${escapeHtml(activeProduct.image || "🥩")}</span>`;
+
+    modal.querySelector("[data-product-name]").textContent = activeProduct.name;
+    modal.querySelector("[data-product-unit]").textContent = activeProduct.unit;
+    modal.querySelector("[data-product-description]").textContent = activeProduct.desc;
+
+    const orderType = document.getElementById("order-type")?.value || "Retail";
+    const quantity = cart.find(item => item.id === activeProduct.id)?.qty || 1;
+    const wholesaleOnly = Number(activeProduct.price) === 0 && Number(activeProduct.wholesalePrice) > 0;
+    const price = wholesaleOnly && quantity < 10
+        ? "Wholesale only (10+)"
+        : `₱${priceForOrderType(activeProduct, orderType, quantity).toLocaleString()}`;
+    modal.querySelector("[data-product-price]").textContent = price;
+
+    const thumbnails = modal.querySelector("[data-product-thumbnails]");
+    thumbnails.replaceChildren();
+    for (let index = 0; index < 4; index += 1) {
+        const image = images[index];
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `product-details-thumbnail${index === activeGalleryIndex ? " is-active" : ""}`;
+        button.setAttribute("aria-label", image ? `View product image ${index + 1}` : `Product image ${index + 1} will be added`);
+        button.disabled = !image;
+        if (image) {
+            const thumbnail = document.createElement("img");
+            thumbnail.src = image;
+            thumbnail.alt = "";
+            button.append(thumbnail);
+            button.addEventListener("click", () => {
+                activeGalleryIndex = index;
+                renderProductDetails();
+            });
+        } else {
+            button.innerHTML = `<span aria-hidden="true">+</span><small>Photo ${index + 1}</small>`;
+        }
+        thumbnails.append(button);
+    }
+}
+
+export function openProductDetails(id) {
+    activeProduct = products.find(product => product.id === id) || null;
+    if (!activeProduct) return;
+    activeGalleryIndex = 0;
+    renderProductDetails();
+    const modal = document.getElementById("product-details-modal");
+    modal?.classList.remove("hidden");
+    modal?.querySelector("[data-close-product-details]")?.focus();
+    document.body.classList.add("product-details-open");
+}
+
+export function closeProductDetails() {
+    document.getElementById("product-details-modal")?.classList.add("hidden");
+    document.body.classList.remove("product-details-open");
+    activeProduct = null;
+}
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && activeProduct) closeProductDetails();
+});
+
+document.getElementById("product-details-modal")?.addEventListener("click", event => {
+    const modal = document.getElementById("product-details-modal");
+    if (event.target === modal
+        || event.target.closest(".product-details-backdrop")
+        || event.target.closest("[data-close-product-details]")) {
+        closeProductDetails();
+    }
+});
 
 function renderCategoryFilters() {
     const container = document.getElementById('category-filters');
@@ -95,32 +206,25 @@ export function renderProducts(filter = 'all', searchQuery = '') {
         const categoryProducts = filtered.filter(product => product.category === category);
         const cards = categoryProducts.map(p => {
             const cartQuantity = cart.find(item => item.id === p.id)?.qty || 1;
-            const imagePath = p.name.startsWith("Porterhouse")
-                ? "assets/images/porterhouse.png"
-                : ({
-                "Hungarian Cheese": "assets/images/cheese.png",
-                "Saikoro Wagyu": "assets/images/saikoro.png",
-                "Kuchidoke": "assets/images/kuchidoke.png",
-                "Tuna Belly": "assets/images/tuna-belly.png",
-                "Tuna Panga": "assets/images/tuna-panga.png",
-                "Salmon Fillet": "assets/images/salmon-fillet.png",
-                "Salmon Belly": "assets/images/salmon-belly.png",
-                "Salmon Crazycut": "assets/images/salmon-cut.png"
-            }[p.name]);
+            const displayedPrice = priceForOrderType(p, orderType, cartQuantity);
+            const wholesaleOnly = Number(p.price) === 0 && Number(p.wholesalePrice) > 0;
+            const imagePath = getProductImagePath(p);
             return `
             <article class="catalog-product-card">
-                <div class="catalog-product-image${imagePath ? ' catalog-product-image--photo' : ''}${p.name === "Hungarian Cheese" ? ' catalog-product-image--hungarian-cheese' : ''}${p.name === "Salmon Crazycut" ? ' catalog-product-image--salmon-crazycut' : ''}${p.name === "Saikoro Wagyu" ? ' catalog-product-image--saikoro' : ''}${p.name === "Kuchidoke" ? ' catalog-product-image--kuchidoke' : ''}${p.name.startsWith("Porterhouse") ? ' catalog-product-image--porterhouse' : ''}${p.name === "Tuna Belly" ? ' catalog-product-image--tuna-belly' : ''}${p.name === "Tuna Panga" ? ' catalog-product-image--tuna-panga' : ''}${p.name === "Salmon Belly" ? ' catalog-product-image--salmon-belly' : ''}" aria-hidden="true">
-                    ${imagePath ? `<img src="${imagePath}" alt="" loading="lazy">` : ''}
-                </div>
-                <div class="catalog-product-info">
-                    <div class="catalog-product-copy">
-                        <h3>${escapeHtml(p.name)}</h3>
-                        <p>₱${priceForOrderType(p, orderType, cartQuantity).toLocaleString()}${p.unit === '1 kg' ? ' / kg' : ''}</p>
+                <button type="button" class="catalog-product-details-trigger" data-product-id="${p.id}" aria-label="View details for ${escapeHtml(p.name)}">
+                    <div class="catalog-product-image${imagePath ? ' catalog-product-image--photo' : ''}${p.name === "Hungarian Cheese" ? ' catalog-product-image--hungarian-cheese' : ''}${p.name === "Salmon Crazycut" ? ' catalog-product-image--salmon-crazycut' : ''}${p.name === "Saikoro Wagyu" ? ' catalog-product-image--saikoro' : ''}${p.name === "Kuchidoke" ? ' catalog-product-image--kuchidoke' : ''}${p.name.startsWith("Porterhouse") ? ' catalog-product-image--porterhouse' : ''}${p.name === "Tuna Belly" ? ' catalog-product-image--tuna-belly' : ''}${p.name === "Tuna Panga" ? ' catalog-product-image--tuna-panga' : ''}${p.name === "Salmon Belly" ? ' catalog-product-image--salmon-belly' : ''}" aria-hidden="true">
+                        ${imagePath ? `<img src="${imagePath}" alt="" loading="lazy">` : `<span class="catalog-product-placeholder" aria-hidden="true">${escapeHtml(p.image || "🥩")}</span>`}
                     </div>
-                    <button type="button" onclick="addToCart(${p.id})" aria-label="Add ${escapeHtml(p.name)} to cart" title="Add to cart" class="catalog-add-button">
-                        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-                    </button>
-                </div>
+                    <div class="catalog-product-info">
+                        <div class="catalog-product-copy">
+                            <h3>${escapeHtml(p.name)}</h3>
+                            <p>${wholesaleOnly && cartQuantity < 10 ? 'Wholesale only' : `₱${displayedPrice.toLocaleString()}${p.unit === '1 kg' ? ' / kg' : ''}`}</p>
+                        </div>
+                    </div>
+                </button>
+                <button type="button" onclick="addToCart(${p.id})" aria-label="Add ${escapeHtml(p.name)} to cart" title="Add to cart" class="catalog-add-button">
+                    <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                </button>
             </article>
         `;
         }).join('');
@@ -131,6 +235,9 @@ export function renderProducts(filter = 'all', searchQuery = '') {
                 <div class="catalog-category-products">${cards}</div>
             </section>
         `);
+    });
+    grid.querySelectorAll(".catalog-product-details-trigger").forEach(button => {
+        button.addEventListener("click", () => openProductDetails(Number(button.dataset.productId)));
     });
 }
 
@@ -176,15 +283,17 @@ export function updateCartUI() {
         const product = products.find(candidate => candidate.id === item.id) || item;
         const orderType = document.getElementById('order-type')?.value || 'Retail';
         const price = priceForOrderType(product, orderType, item.qty);
+        const wholesaleOnly = Number(product.price) === 0 && Number(product.wholesalePrice) > 0;
         total += price * item.qty;
         const automaticWholesale = orderType !== 'Wholesale'
-            && automaticWholesaleProducts.has(product.name)
-            && item.qty >= 10;
+            && item.qty >= 10
+            && product.wholesalePrice !== null
+            && product.wholesalePrice !== undefined;
         container.innerHTML += `
             <div class="flex items-center justify-between bg-slate-800 p-4 rounded-xl border border-slate-700">
                 <div>
                     <h4 class="font-bold text-sm text-white">${escapeHtml(item.name)}</h4>
-                    <span class="text-xs text-slate-400">₱${price.toLocaleString()} / ${escapeHtml(item.unit)}</span>
+                    <span class="text-xs text-slate-400">${wholesaleOnly && item.qty < 10 ? 'Wholesale only' : `₱${price.toLocaleString()} / ${escapeHtml(item.unit)}`}</span>
                     ${automaticWholesale ? '<span class="block text-xs text-emerald-700">Wholesale price applied (10 kg+)</span>' : ''}
                 </div>
                 <div class="flex items-center gap-3">

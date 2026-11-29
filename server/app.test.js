@@ -230,7 +230,7 @@ test("applies retail and wholesale prices to Hungarian sausages", async () => {
     for (const [orderType, quantity, expectedTotal] of [
         ["Retail", 9, 3150],
         ["Retail", 10, 3000],
-        ["Wholesale", 1, 300],
+        ["Wholesale", 1, 350],
         ["Bulk Ton Order", 10, 3000]
     ]) {
         const response = await fetch(`${baseUrl}/api/orders`, {
