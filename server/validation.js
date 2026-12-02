@@ -31,7 +31,7 @@ export function validateProducts(products) {
             || product.unit.length > 100
             || typeof product.image !== "string"
             || !product.image.trim()
-            || product.image.length > 32
+            || product.image.length > 500
             || typeof product.price !== "number"
             || !Number.isFinite(product.price)
             || product.price < 0

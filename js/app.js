@@ -88,7 +88,7 @@ function renderProductDetails() {
     const mainImage = images[activeGalleryIndex];
     const preview = modal.querySelector("[data-product-preview]");
     preview.innerHTML = mainImage
-        ? `<img src="${escapeHtml(mainImage)}" alt="${escapeHtml(activeProduct.name)}" class="product-details-main-image">`
+        ? `<img src="${escapeHtml(mainImage)}" alt="${escapeHtml(activeProduct.name)}" class="product-details-main-image${activeProduct.name === "Butteraged Ribeye (4 Cuts)" ? " product-details-main-image--zoomed" : ""}${activeProduct.name === "Mondelli Ribeye (5 Cuts)" ? " product-details-main-image--mondelli" : ""}">`
         : `<span class="product-details-emoji" aria-hidden="true">${escapeHtml(activeProduct.image || "🥩")}</span>`;
 
     modal.querySelector("[data-product-name]").textContent = activeProduct.name;
@@ -212,7 +212,7 @@ export function renderProducts(filter = 'all', searchQuery = '') {
             return `
             <article class="catalog-product-card">
                 <button type="button" class="catalog-product-details-trigger" data-product-id="${p.id}" aria-label="View details for ${escapeHtml(p.name)}">
-                    <div class="catalog-product-image${imagePath ? ' catalog-product-image--photo' : ''}${p.name === "Hungarian Cheese" ? ' catalog-product-image--hungarian-cheese' : ''}${p.name === "Salmon Crazycut" ? ' catalog-product-image--salmon-crazycut' : ''}${p.name === "Saikoro Wagyu" ? ' catalog-product-image--saikoro' : ''}${p.name === "Kuchidoke" ? ' catalog-product-image--kuchidoke' : ''}${p.name.startsWith("Porterhouse") ? ' catalog-product-image--porterhouse' : ''}${p.name === "Tuna Belly" ? ' catalog-product-image--tuna-belly' : ''}${p.name === "Tuna Panga" ? ' catalog-product-image--tuna-panga' : ''}${p.name === "Salmon Belly" ? ' catalog-product-image--salmon-belly' : ''}" aria-hidden="true">
+                    <div class="catalog-product-image${imagePath ? ' catalog-product-image--photo' : ''}${p.name === "Hungarian Cheese" ? ' catalog-product-image--hungarian-cheese' : ''}${p.name === "Salmon Crazycut" ? ' catalog-product-image--salmon-crazycut' : ''}${p.name === "Saikoro Wagyu" ? ' catalog-product-image--saikoro' : ''}${p.name === "Kuchidoke" ? ' catalog-product-image--kuchidoke' : ''}${p.name.startsWith("Porterhouse") ? ' catalog-product-image--porterhouse' : ''}${p.name === "Butteraged Ribeye (4 Cuts)" ? ' catalog-product-image--butteraged' : ''}${p.name === "Mondelli Ribeye (5 Cuts)" ? ' catalog-product-image--mondelli' : ''}${p.name === "Tuna Belly" ? ' catalog-product-image--tuna-belly' : ''}${p.name === "Tuna Panga" ? ' catalog-product-image--tuna-panga' : ''}${p.name === "Salmon Belly" ? ' catalog-product-image--salmon-belly' : ''}" aria-hidden="true">
                         ${imagePath ? `<img src="${imagePath}" alt="" loading="lazy">` : `<span class="catalog-product-placeholder" aria-hidden="true">${escapeHtml(p.image || "🥩")}</span>`}
                     </div>
                     <div class="catalog-product-info">

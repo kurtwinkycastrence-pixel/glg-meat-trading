@@ -57,13 +57,19 @@ The project includes a Vercel Express entry point. Its build initializes the dat
 
 1. Connect the GitHub repository to Vercel and deploy it.
 2. Add the MySQL connection values to the Vercel project's environment variables: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE`. Set `MYSQL_SSL=true` for a TLS-required provider and `MYSQL_CONNECTION_LIMIT=1` for serverless connections.
-3. Use a cloud MySQL-compatible database reachable from Vercel. TiDB Cloud Starter has a free allowance and is MySQL-compatible, but it scales down when idle and usage beyond its allowance can incur charges. A free tier does not guarantee uninterrupted 24/7 availability.
+3. Use a cloud MySQL-compatible database reachable from Vercel. A TiDB Cloud Starter Free instance is MySQL-compatible and throttles when its monthly quota is reached; a Scalable instance can incur charges. Free tiers do not guarantee uninterrupted availability.
 4. To create the initial admin account, configure the same cloud database values in your private local `.env`, set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then run `npm run admin:create`.
 
 The local MySQL database is not reachable by Vercel when `MYSQL_HOST` is `127.0.0.1` or `localhost`. Existing local customer accounts and orders are not copied automatically.
 
-## Deploy the live app on Render
+## Deploy the app for free on Render
 
-GitHub Pages only hosts static files and cannot run the account API or database. The included `render.yaml` deploys the Node.js app but requires a separate reachable MySQL 8 server. Configure `MYSQL_HOST`, `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE` in Render to match your MySQL provider; the app runs `npm run db:setup` before startup. Use the deployed app URL instead of the GitHub Pages URL.
+GitHub Pages only hosts static files and cannot run the account API or database. The included `render.yaml` deploys the Node.js app to Render's Free web service and requires a separate reachable MySQL 8 server. Free Render services sleep after 15 minutes without traffic, may take about a minute to wake, and have monthly usage limits; this is not uninterrupted 24/7 hosting. The app's data remains in MySQL, not on Render's temporary filesystem.
 
-Do not add `.env` or passwords to this repository. Configure deployment secrets through the hosting provider's environment settings.
+Use the existing GitHub repository and provide `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, and `MYSQL_SSL` as private Render environment values. A TiDB Cloud Starter Free instance is MySQL-compatible; select a Free instance, not a Scalable instance. A Free instance automatically throttles when its monthly quota is used, avoiding usage overage charges but temporarily making logins unavailable until quota resets. Check the provider's current limits before creating it. Set `MYSQL_SSL=true` if required by the provider. The app runs `npm run db:setup` before startup and checks database connectivity at `/api/health`.
+
+To create the first admin account, configure those same database settings in a private local `.env`, add `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 12 characters), and run `npm run admin:create` once. The account is stored in MySQL and is available to the deployed app. Customers can register from the deployed `/customer.html` page.
+
+The Free web service and MySQL instance may sleep, be throttled, restart, or reach usage limits; login availability is not guaranteed. A local MySQL server (`127.0.0.1`/`localhost`) cannot be reached by Render. Use the deployed app URL instead of the GitHub Pages URL.
+
+Do not add `.env` or passwords to this repository or paste credentials into chat. Configure deployment secrets through Render's private environment settings.
