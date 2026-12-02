@@ -193,6 +193,14 @@ test("serves the separate customer account page", async () => {
     assert.match(page, /My Order History/);
 });
 
+test("serves the updated light storefront stylesheet", async () => {
+    const response = await fetch(`${baseUrl}/css/style.css`);
+    const stylesheet = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(stylesheet, /color-scheme:\s*light/);
+    assert.match(stylesheet, /background-color:\s*#fff\s*!important/);
+});
+
 test("rejects malformed order data and calculates order totals from stored prices", async () => {
     const invalid = await fetch(`${baseUrl}/api/orders`, {
         method: "POST",

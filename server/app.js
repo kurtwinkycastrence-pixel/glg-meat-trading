@@ -700,7 +700,7 @@ export function createApp({
     });
 
     app.use("/assets", express.static(path.join(root, "assets"), { dotfiles: "deny", fallthrough: false }));
-    app.use("/css", express.static(path.join(root, "database", "css"), { dotfiles: "deny", fallthrough: false }));
+    app.use("/css", express.static(path.join(root, "css"), { dotfiles: "deny", fallthrough: false }));
     app.use("/js", express.static(path.join(root, "js"), { dotfiles: "deny", fallthrough: false }));
     app.get(["/", "/index.html", "/admin.html", "/customer.html"], (request, response) => {
         const fileName = request.path === "/admin.html"
