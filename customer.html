@@ -38,7 +38,10 @@
                 </label>
                 <label class="block text-sm font-semibold text-slate-200">
                     Password
-                    <input name="password" type="password" autocomplete="current-password" required class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-3 text-white font-normal placeholder:text-slate-500 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-600/20">
+                    <div class="relative mt-1">
+                        <input id="customer-login-password" name="password" type="password" autocomplete="current-password" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-3 pr-16 text-white font-normal placeholder:text-slate-500 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-600/20">
+                        <button type="button" data-password-toggle aria-controls="customer-login-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 px-3 text-sm font-semibold text-slate-400 hover:text-white">Show</button>
+                    </div>
                 </label>
                 <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold shadow-lg shadow-red-900/20 transition">Sign In</button>
                 <p class="text-sm text-center text-slate-400">New customer?
@@ -61,7 +64,10 @@
                 </label>
                 <label class="block text-sm font-semibold text-slate-200">
                     Password (at least 12 characters)
-                    <input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-3 text-white font-normal placeholder:text-slate-500 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-600/20">
+                    <div class="relative mt-1">
+                        <input id="customer-register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-3 pr-16 text-white font-normal placeholder:text-slate-500 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-600/20">
+                        <button type="button" data-password-toggle aria-controls="customer-register-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 px-3 text-sm font-semibold text-slate-400 hover:text-white">Show</button>
+                    </div>
                 </label>
                 <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold shadow-lg shadow-red-900/20 transition">Create Account</button>
                 <p class="text-sm text-center text-slate-400">Already have an account?
@@ -92,6 +98,9 @@
     </main>
 
     <script type="module">
+        import { initializePasswordToggles } from "./js/password-toggle.js";
+
+        initializePasswordToggles();
         const authPanel = document.getElementById("customer-auth");
         const accountPanel = document.getElementById("customer-account");
         const loginForm = document.getElementById("customer-login-form");

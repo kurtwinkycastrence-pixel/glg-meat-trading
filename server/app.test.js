@@ -193,6 +193,23 @@ test("serves the separate customer account page", async () => {
     assert.match(page, /My Order History/);
 });
 
+test("serves accessible password visibility controls on admin and customer forms", async () => {
+    const [adminResponse, customerResponse] = await Promise.all([
+        fetch(`${baseUrl}/admin.html`),
+        fetch(`${baseUrl}/customer.html`)
+    ]);
+    const [adminPage, customerPage] = await Promise.all([
+        adminResponse.text(),
+        customerResponse.text()
+    ]);
+
+    assert.equal(adminResponse.status, 200);
+    assert.equal(customerResponse.status, 200);
+    assert.match(adminPage, /aria-controls="admin-password"[^>]*>Show<\/button>/);
+    assert.match(customerPage, /aria-controls="customer-login-password"[^>]*>Show<\/button>/);
+    assert.match(customerPage, /aria-controls="customer-register-password"[^>]*>Show<\/button>/);
+});
+
 test("serves the updated light storefront stylesheet", async () => {
     const response = await fetch(`${baseUrl}/css/style.css`);
     const stylesheet = await response.text();
