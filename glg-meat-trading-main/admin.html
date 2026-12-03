@@ -50,10 +50,15 @@
             </div>
             <form id="store-content-form" class="space-y-6">
                 <div id="content-fields" class="grid md:grid-cols-2 gap-4"></div>
-                <div>
-                    <label for="products-json" class="block font-bold text-dark-900 mb-1">Products (JSON)</label>
-                    <p class="text-slate-500 text-xs mb-2">Edit product names, categories, descriptions, images, prices, and units. Categories: beef, seafood, sausages.</p>
-                    <textarea id="products-json" required rows="16" spellcheck="false" class="w-full font-mono text-sm border border-slate-300 rounded-xl p-4"></textarea>
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-dark-900">Products</h3>
+                            <p class="text-slate-500 text-xs">Edit product details in the fields below. Save Storefront Changes to publish.</p>
+                        </div>
+                        <button id="add-product" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold">Add Product</button>
+                    </div>
+                    <div id="products-editor" class="grid md:grid-cols-2 gap-4"></div>
                 </div>
                 <p id="store-content-message" class="text-sm" role="status"></p>
                 <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold">Save Storefront Changes</button>
@@ -125,6 +130,17 @@
 
         const contentMessage = document.getElementById("store-content-message");
         const contentForm = document.getElementById("store-content-form");
+        const productsEditor = document.getElementById("products-editor");
+        const addProductButton = document.getElementById("add-product");
+        const productCategories = [
+            { value: "beef", label: "Beef" },
+            { value: "wagyu", label: "Wagyu" },
+            { value: "sausages", label: "Sausages" },
+            { value: "imported-steaks", label: "Imported Steaks" },
+            { value: "local-steaks", label: "Local Steaks" },
+            { value: "seafood", label: "Seafood" }
+        ];
+        let nextProductId = 1;
 
         function escapeHtml(value) {
             return String(value).replace(/[&<>"']/g, character => ({
@@ -176,7 +192,50 @@
                         <textarea id="content-${escapeHtml(key)}" rows="2" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 font-normal">${escapeHtml(content[key] ?? defaultSiteContent[key])}</textarea>
                     </label>
                 `).join("");
-            document.getElementById("products-json").value = JSON.stringify(content.products || defaultSiteContent.products, null, 2);
+            const products = content.products?.length ? content.products : defaultSiteContent.products;
+            nextProductId = Math.max(...products.map(product => Number(product.id) || 0)) + 1;
+            productsEditor.innerHTML = products.map(renderProductCard).join("");
+            updateAddProductButton();
+        }
+
+        function renderProductCard(product) {
+            const categoryOptions = productCategories.map(category => `
+                <option value="${category.value}"${product.category === category.value ? " selected" : ""}>${category.label}</option>
+            `).join("");
+            const field = (name, label, value, options = {}) => `
+                <label class="block text-xs font-semibold text-slate-600">
+                    ${label}
+                    <input data-product-field="${name}" type="${options.type || "text"}"${options.required ? " required" : ""}${options.min !== undefined ? ` min="${options.min}"` : ""}${options.max !== undefined ? ` max="${options.max}"` : ""}${options.step ? ` step="${options.step}"` : ""}${options.maxLength ? ` maxlength="${options.maxLength}"` : ""} value="${escapeHtml(value ?? "")}"${options.placeholder ? ` placeholder="${options.placeholder}"` : ""} class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-normal">
+                </label>
+            `;
+            return `
+                <article data-product-card data-product-id="${escapeHtml(product.id)}" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <h4 data-product-title class="font-bold text-sm text-dark-900">${escapeHtml(product.name || "New product")}</h4>
+                        <button type="button" data-remove-product class="text-red-700 hover:bg-red-50 px-3 py-1.5 rounded-lg text-xs font-semibold">Remove</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        ${field("name", "Product name", product.name, { required: true, maxLength: 180 })}
+                        <label class="block text-xs font-semibold text-slate-600">
+                            Category
+                            <select data-product-field="category" required class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-normal">${categoryOptions}</select>
+                        </label>
+                        ${field("price", "Retail price (₱)", product.price, { type: "number", required: true, min: 0, max: 9999999999, step: "any" })}
+                        ${field("wholesalePrice", "Wholesale price (₱)", product.wholesalePrice, { type: "number", min: 0, max: 9999999999, step: "any", placeholder: "Not available" })}
+                        ${field("unit", "Unit", product.unit, { required: true, maxLength: 100, placeholder: "per order, 1 kg, etc." })}
+                        ${field("image", "Image (file path or emoji)", product.image, { required: true, maxLength: 500, placeholder: "assets/images/product.png or 🥩" })}
+                    </div>
+                    <label class="block text-xs font-semibold text-slate-600">
+                        Description
+                        <textarea data-product-field="desc" rows="2" maxlength="2000" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-normal">${escapeHtml(product.desc ?? "")}</textarea>
+                    </label>
+                </article>
+            `;
+        }
+
+        function updateAddProductButton() {
+            addProductButton.disabled = productsEditor.querySelectorAll("[data-product-card]").length >= 200;
+            addProductButton.title = addProductButton.disabled ? "A maximum of 200 products can be published." : "";
         }
 
         async function loadContent() {
@@ -197,11 +256,21 @@
             Object.keys(defaultSiteContent).filter(key => key !== "products").forEach(key => {
                 content[key] = document.getElementById(`content-${key}`).value.trim();
             });
-            try {
-                content.products = JSON.parse(document.getElementById("products-json").value);
-            } catch {
-                throw new Error("Products must be valid JSON.");
-            }
+            content.products = [...productsEditor.querySelectorAll("[data-product-card]")].map(card => {
+                const value = name => card.querySelector(`[data-product-field="${name}"]`).value.trim();
+                const wholesalePrice = value("wholesalePrice");
+                return {
+                    id: Number(card.dataset.productId),
+                    name: value("name"),
+                    category: value("category"),
+                    price: Number(value("price")),
+                    wholesalePrice: wholesalePrice === "" ? null : Number(wholesalePrice),
+                    unit: value("unit"),
+                    image: value("image"),
+                    desc: value("desc"),
+                    stockQuantity: null
+                };
+            });
             return content;
         }
 
@@ -263,6 +332,46 @@
             }
         }
 
+        addProductButton.addEventListener("click", () => {
+            if (productsEditor.querySelectorAll("[data-product-card]").length >= 200) return;
+            const product = {
+                id: nextProductId++,
+                name: "",
+                category: "beef",
+                price: "",
+                wholesalePrice: null,
+                unit: "per order",
+                image: "🥩",
+                desc: ""
+            };
+            productsEditor.insertAdjacentHTML("beforeend", renderProductCard(product));
+            productsEditor.querySelector(`[data-product-id="${product.id}"] [data-product-field="name"]`).focus();
+            updateAddProductButton();
+        });
+
+        productsEditor.addEventListener("click", event => {
+            const removeButton = event.target.closest("[data-remove-product]");
+            if (!removeButton) return;
+            if (productsEditor.querySelectorAll("[data-product-card]").length <= 1) {
+                contentMessage.textContent = "At least one product must remain.";
+                contentMessage.className = "text-sm text-red-700";
+                return;
+            }
+            const card = removeButton.closest("[data-product-card]");
+            const name = card.querySelector('[data-product-field="name"]').value.trim() || "this product";
+            if (!window.confirm(`Remove ${name} from the product list? It will be deleted from the storefront when you save.`)) return;
+            card.remove();
+            contentMessage.textContent = `${name} removed. Save Storefront Changes to publish.`;
+            contentMessage.className = "text-sm text-slate-600";
+            updateAddProductButton();
+        });
+
+        productsEditor.addEventListener("input", event => {
+            const nameField = event.target.closest('[data-product-field="name"]');
+            if (!nameField) return;
+            nameField.closest("[data-product-card]").querySelector("[data-product-title]").textContent = nameField.value.trim() || "New product";
+        });
+
         document.getElementById("admin-sign-out").addEventListener("click", async () => {
             try {
                 await request("/api/admin/logout", { method: "POST", body: "{}" });
@@ -306,6 +415,7 @@
                     method: "PUT",
                     body: JSON.stringify(readContentForm())
                 });
+                await loadInventory();
                 contentMessage.textContent = "Storefront changes saved and published.";
                 contentMessage.className = "text-sm text-emerald-700";
             } catch (error) {

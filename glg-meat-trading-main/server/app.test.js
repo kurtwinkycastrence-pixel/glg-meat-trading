@@ -372,7 +372,11 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
         headers: { Cookie: adminCookie }
     });
     assert.equal(adminDashboard.status, 200);
-    assert.match(await adminDashboard.text(), /Storefront Content/);
+    const adminMarkup = await adminDashboard.text();
+    assert.match(adminMarkup, /Storefront Content/);
+    assert.match(adminMarkup, /id="products-editor"/);
+    assert.match(adminMarkup, /id="add-product"/);
+    assert.doesNotMatch(adminMarkup, /Products \(JSON\)|products-json/);
     assert.equal(adminDashboard.headers.get("cache-control"), "no-store");
     assert.equal((await fetch(`${baseUrl}/api/customer/session`, {
         headers: { Cookie: adminCookie }
