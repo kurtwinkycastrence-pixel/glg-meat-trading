@@ -482,6 +482,52 @@ export function createApp({
         }
     });
 
+    customer.get("/messages", async (request, response) => {
+        const after = request.query.after === undefined ? 0 : Number(request.query.after);
+        if (!Number.isSafeInteger(after) || after < 0) {
+            response.status(400).json({ error: "Enter a valid message cursor." });
+            return;
+        }
+
+        try {
+            const [rows] = await pool.execute(
+                "SELECT id, sender, message, created_at FROM customer_messages WHERE customer_id = ? AND id > ? ORDER BY id ASC LIMIT ?",
+                [request.customer.id, after, 100]
+            );
+            response.json(rows.map(row => ({
+                id: Number(row.id),
+                sender: row.sender,
+                message: row.message,
+                createdAt: row.created_at
+            })));
+        } catch (error) {
+            handleError(response, error);
+        }
+    });
+
+    customer.post("/messages", async (request, response) => {
+        const message = typeof request.body?.message === "string" ? request.body.message.trim() : "";
+        if (!message || message.length > 2000) {
+            response.status(400).json({ error: "Enter a message of 1 to 2000 characters." });
+            return;
+        }
+
+        try {
+            const [result] = await pool.execute(
+                "INSERT INTO customer_messages (customer_id, sender, message) VALUES (?, 'customer', ?)",
+                [request.customer.id, message]
+            );
+            response.status(201).json({
+                id: Number(result.insertId),
+                sender: "customer",
+                message,
+                createdAt: new Date()
+            });
+        } catch (error) {
+            handleError(response, error);
+        }
+    });
+
     customer.put("/orders/:id/cancel", async (request, response) => {
         const id = Number(request.params.id);
         if (!Number.isSafeInteger(id) || id < 1) {
@@ -587,6 +633,84 @@ export function createApp({
             await destroySession(request);
             clearSessionCookie(response, secureCookie, sessionCookieName);
             response.json({ success: true });
+        } catch (error) {
+            handleError(response, error);
+        }
+    });
+
+    admin.get("/chats", async (request, response) => {
+        try {
+            const [rows] = await pool.execute(
+                "SELECT customers.id, customers.full_name, customers.email, (SELECT message FROM customer_messages WHERE customer_id = customers.id ORDER BY id DESC LIMIT 1) AS last_message, (SELECT created_at FROM customer_messages WHERE customer_id = customers.id ORDER BY id DESC LIMIT 1) AS last_message_at FROM customers ORDER BY last_message_at DESC, customers.full_name, customers.id"
+            );
+            response.json(rows.map(row => ({
+                customerId: Number(row.id),
+                customerName: row.full_name,
+                email: row.email,
+                lastMessage: row.last_message,
+                lastMessageAt: row.last_message_at
+            })));
+        } catch (error) {
+            handleError(response, error);
+        }
+    });
+
+    admin.get("/chats/:customerId/messages", async (request, response) => {
+        const customerId = Number(request.params.customerId);
+        const after = request.query.after === undefined ? 0 : Number(request.query.after);
+        if (!Number.isSafeInteger(customerId) || customerId < 1
+            || !Number.isSafeInteger(after) || after < 0) {
+            response.status(400).json({ error: "Enter a valid conversation and message cursor." });
+            return;
+        }
+
+        try {
+            const [rows] = await pool.execute(
+                "SELECT id, sender, message, created_at FROM customer_messages WHERE customer_id = ? AND id > ? ORDER BY id ASC LIMIT ?",
+                [customerId, after, 100]
+            );
+            response.json(rows.map(row => ({
+                id: Number(row.id),
+                sender: row.sender,
+                message: row.message,
+                createdAt: row.created_at
+            })));
+        } catch (error) {
+            handleError(response, error);
+        }
+    });
+
+    admin.post("/chats/:customerId/messages", async (request, response) => {
+        const customerId = Number(request.params.customerId);
+        const message = typeof request.body?.message === "string" ? request.body.message.trim() : "";
+        if (!Number.isSafeInteger(customerId) || customerId < 1) {
+            response.status(400).json({ error: "Enter a valid customer ID." });
+            return;
+        }
+        if (!message || message.length > 2000) {
+            response.status(400).json({ error: "Enter a message of 1 to 2000 characters." });
+            return;
+        }
+
+        try {
+            const [customers] = await pool.execute(
+                "SELECT id FROM customers WHERE id = ? LIMIT 1",
+                [customerId]
+            );
+            if (!customers.length) {
+                response.status(404).json({ error: "Customer not found." });
+                return;
+            }
+            const [result] = await pool.execute(
+                "INSERT INTO customer_messages (customer_id, sender, message) VALUES (?, 'admin', ?)",
+                [customerId, message]
+            );
+            response.status(201).json({
+                id: Number(result.insertId),
+                sender: "admin",
+                message,
+                createdAt: new Date()
+            });
         } catch (error) {
             handleError(response, error);
         }

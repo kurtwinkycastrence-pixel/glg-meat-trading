@@ -7,9 +7,11 @@ import { defaultSiteContent } from "../js/site-content.js";
 
 const orders = [];
 const customers = [];
+const messages = [];
 const stockQuantities = new Map(defaultSiteContent.products.map(product => [product.id, null]));
 let nextOrderId = 1;
 let nextCustomerId = 1;
+let nextMessageId = 1;
 const pool = {
     async query() {
         return [[{ ready: 1 }]];
@@ -62,6 +64,20 @@ const pool = {
                 ? [{ id: 1, email: "admin@example.com", password_hash: "test-hash" }]
                 : [], []];
         }
+        if (sql.includes("SELECT customers.id, customers.full_name, customers.email")) {
+            return [customers.map(customer => {
+                const latestMessage = messages
+                    .filter(message => message.customerId === customer.id)
+                    .sort((first, second) => second.id - first.id)[0];
+                return {
+                    id: customer.id,
+                    full_name: customer.full_name,
+                    email: customer.email,
+                    last_message: latestMessage?.message ?? null,
+                    last_message_at: latestMessage?.createdAt ?? null
+                };
+            }), []];
+        }
         if (sql.includes("INSERT INTO customers")) {
             const [fullName, phone, email, passwordHash] = values;
             if (customers.some(customer => customer.email === email)) {
@@ -80,6 +96,24 @@ const pool = {
             return [customers
                 .filter(customer => customer.id === values[0])
                 .map(({ id, full_name, phone, email }) => ({ id, full_name, phone, email })), []];
+        }
+        if (sql.includes("SELECT id FROM customers WHERE id = ? LIMIT 1")) {
+            return [customers
+                .filter(customer => customer.id === values[0])
+                .map(customer => ({ id: customer.id })), []];
+        }
+        if (sql.includes("FROM customer_messages WHERE customer_id = ? AND id > ?")) {
+            const [customerId, after, limit] = values;
+            return [messages
+                .filter(message => message.customerId === customerId && message.id > after)
+                .sort((first, second) => first.id - second.id)
+                .slice(0, limit)
+                .map(message => ({
+                    id: message.id,
+                    sender: message.sender,
+                    message: message.message,
+                    created_at: message.createdAt
+                })), []];
         }
         if (sql.includes("WHERE orders.customer_id = ?")) {
             const customerOrders = orders.filter(order => order.customerId === values[0]);
@@ -152,6 +186,19 @@ const pool = {
                     }))
                     : [{ ...common, product_name: null, quantity: null, unit_price: null }];
             }), []];
+        }
+        if (sql.startsWith("INSERT INTO customer_messages")) {
+            const [customerId, message] = values;
+            const sender = sql.includes("'admin'") ? "admin" : "customer";
+            const storedMessage = {
+                id: nextMessageId++,
+                customerId,
+                sender,
+                message,
+                createdAt: new Date()
+            };
+            messages.push(storedMessage);
+            return [{ insertId: storedMessage.id, affectedRows: 1 }, []];
         }
         throw new Error(`Unexpected SQL in test: ${sql}`);
     },
@@ -230,6 +277,7 @@ test("serves the separate customer account page", async () => {
     assert.match(page, /customer-login-form/);
     assert.match(page, /customer-register-form/);
     assert.match(page, /My Order History/);
+    assert.match(page, /customer-chat-form/);
 });
 
 test("serves a separate admin login page and protects the dashboard page", async () => {
@@ -356,6 +404,7 @@ test("applies retail and wholesale prices to Hungarian sausages", async () => {
 });
 
 test("keeps customer accounts separate and links signed-in orders to customer history", async () => {
+    assert.equal((await fetch(`${baseUrl}/api/customer/messages`)).status, 401);
     const originHeaders = {
         "Content-Type": "application/json",
         "X-Requested-With": "XMLHttpRequest",
@@ -412,6 +461,32 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     assert.equal(customerOrders.length, 1);
     assert.equal(customerOrders[0].customerName, "Customer One");
     assert.equal(customerOrders[0].deliveryAddress, "45 Test Avenue, Quezon City");
+
+    const invalidChatMessage = await fetch(`${baseUrl}/api/customer/messages`, {
+        method: "POST",
+        headers: { ...originHeaders, Cookie: customerCookie },
+        body: JSON.stringify({ message: "  " })
+    });
+    assert.equal(invalidChatMessage.status, 400);
+    const oversizedChatMessage = await fetch(`${baseUrl}/api/customer/messages`, {
+        method: "POST",
+        headers: { ...originHeaders, Cookie: customerCookie },
+        body: JSON.stringify({ message: "x".repeat(2001) })
+    });
+    assert.equal(oversizedChatMessage.status, 400);
+
+    const sentChatMessage = await fetch(`${baseUrl}/api/customer/messages`, {
+        method: "POST",
+        headers: { ...originHeaders, Cookie: customerCookie },
+        body: JSON.stringify({ message: "Hello, I need help with my order." })
+    });
+    assert.equal(sentChatMessage.status, 201);
+    const customerMessage = await sentChatMessage.json();
+    assert.equal(customerMessage.sender, "customer");
+    const customerChatHistory = await fetch(`${baseUrl}/api/customer/messages?after=0`, {
+        headers: { Cookie: customerCookie }
+    });
+    assert.equal((await customerChatHistory.json())[0].message, "Hello, I need help with my order.");
 
     const unauthenticatedCancel = await fetch(`${baseUrl}/api/customer/orders/${customerOrderId}/cancel`, {
         method: "PUT",
@@ -487,6 +562,33 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     assert.match(adminCookie, /^glg_admin_session=/);
     assert.notEqual(adminCookie.split("=")[1], customerCookie.split("=")[1]);
 
+    const conversationsResponse = await fetch(`${baseUrl}/api/admin/chats`, {
+        headers: { Cookie: adminCookie }
+    });
+    assert.equal(conversationsResponse.status, 200);
+    const conversations = await conversationsResponse.json();
+    assert.equal(conversations[0].customerId, 1);
+    assert.equal(conversations[0].lastMessage, "Hello, I need help with my order.");
+
+    const adminChatHistory = await fetch(`${baseUrl}/api/admin/chats/1/messages?after=0`, {
+        headers: { Cookie: adminCookie }
+    });
+    assert.equal(adminChatHistory.status, 200);
+    assert.equal((await adminChatHistory.json())[0].sender, "customer");
+
+    const adminReply = await fetch(`${baseUrl}/api/admin/chats/1/messages`, {
+        method: "POST",
+        headers: { ...originHeaders, Cookie: adminCookie },
+        body: JSON.stringify({ message: "Hello, how can we help?" })
+    });
+    assert.equal(adminReply.status, 201);
+    assert.equal((await adminReply.json()).sender, "admin");
+
+    const customerReply = await fetch(`${baseUrl}/api/customer/messages?after=${customerMessage.id}`, {
+        headers: { Cookie: customerCookie }
+    });
+    assert.equal((await customerReply.json())[0].message, "Hello, how can we help?");
+
     const orderToConfirmResponse = await fetch(`${baseUrl}/api/orders`, {
         method: "POST",
         headers: { ...originHeaders, Cookie: customerCookie },
@@ -520,6 +622,8 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     assert.match(adminMarkup, /id="add-product"/);
     assert.match(adminMarkup, /<details id="storefront-editor"/);
     assert.match(adminMarkup, /href="#orders"/);
+    assert.match(adminMarkup, /href="#messages"/);
+    assert.match(adminMarkup, /id="admin-chat-form"/);
     assert.match(adminMarkup, /href="#inventory"/);
     assert.match(adminMarkup, /href="#sales"/);
     assert.match(adminMarkup, /id="sales-chart"/);
@@ -546,6 +650,7 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
 test("requires a same-origin authenticated session for admin APIs", async () => {
     const blocked = await fetch(`${baseUrl}/api/admin/orders`);
     assert.equal(blocked.status, 401);
+    assert.equal((await fetch(`${baseUrl}/api/admin/chats`)).status, 401);
 
     const originHeaders = {
         "Content-Type": "application/json",

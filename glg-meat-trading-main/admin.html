@@ -67,6 +67,7 @@
                     <a href="#overview" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-chart-pie w-5"></i> Overview</a>
                     <a href="#sales" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-peso-sign w-5"></i> Sales</a>
                     <a href="#orders" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-receipt w-5"></i> Orders</a>
+                    <a href="#messages" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-comments w-5"></i> Messages</a>
                     <a href="#inventory" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-boxes-stacked w-5"></i> Stocks</a>
                     <a href="#products" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-tags w-5"></i> Products</a>
                 </nav>
@@ -189,6 +190,38 @@
             </div>
         </section>
 
+        <section id="messages" class="hidden scroll-mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-dark-900">Customer Messages</h2>
+                    <p class="text-xs text-slate-500">Chat with registered customers. New messages refresh automatically.</p>
+                </div>
+                <button id="refresh-admin-chats" type="button" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">
+                    <i class="fa-solid fa-rotate mr-1"></i> Refresh
+                </button>
+            </div>
+            <div class="mt-5 grid gap-4 md:grid-cols-[minmax(14rem,0.8fr)_2fr]">
+                <aside>
+                    <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Customers</h3>
+                    <div id="admin-chat-customers" class="max-h-[34rem] space-y-2 overflow-y-auto rounded-xl border border-slate-200 p-2" aria-label="Customer conversations">
+                        <p class="p-3 text-sm text-slate-500">Loading customers…</p>
+                    </div>
+                </aside>
+                <div class="min-w-0">
+                    <h3 id="admin-chat-title" class="text-sm font-bold text-dark-900">Select a customer to start chatting</h3>
+                    <div id="admin-chat-messages" class="mt-2 flex h-80 flex-col gap-3 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4" role="log" aria-live="polite">
+                        <p id="admin-chat-empty" class="text-sm text-slate-500">Choose a customer from the list.</p>
+                    </div>
+                    <p id="admin-chat-status" class="mt-3 text-sm text-slate-500" role="status" aria-live="polite"></p>
+                    <form id="admin-chat-form" class="mt-3 flex flex-col gap-3 sm:flex-row">
+                        <label class="sr-only" for="admin-chat-input">Reply to customer</label>
+                        <textarea id="admin-chat-input" rows="2" maxlength="2000" required placeholder="Write a reply..." class="min-w-0 flex-1 resize-y rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-brand-500 focus:outline-none" disabled></textarea>
+                        <button type="submit" class="rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50" disabled>Send</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
         <section id="inventory" class="hidden scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
             <div class="flex justify-between items-center">
                 <div>
@@ -228,6 +261,18 @@
             { value: "seafood", label: "Seafood" }
         ];
         let nextProductId = 1;
+        const adminChatCustomers = document.getElementById("admin-chat-customers");
+        const adminChatMessages = document.getElementById("admin-chat-messages");
+        const adminChatTitle = document.getElementById("admin-chat-title");
+        const adminChatStatus = document.getElementById("admin-chat-status");
+        const adminChatForm = document.getElementById("admin-chat-form");
+        const adminChatInput = document.getElementById("admin-chat-input");
+        let selectedChatCustomerId = null;
+        let selectedChatCustomerName = "";
+        let adminChatCursor = 0;
+        let adminChatListLoading = false;
+        let adminChatMessagesLoading = false;
+        let activeAdminPageId = "overview";
 
         function showToast(message, type = "success") {
             const styles = {
@@ -287,6 +332,123 @@
             }
             return result;
         }
+
+        function appendAdminChatMessage(message) {
+            const bubble = document.createElement("article");
+            bubble.className = message.sender === "admin"
+                ? "ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-brand-600 px-4 py-3 text-sm text-white"
+                : "mr-auto max-w-[85%] rounded-2xl rounded-bl-sm bg-white px-4 py-3 text-sm text-dark-900 shadow-sm";
+            const content = document.createElement("p");
+            content.className = "whitespace-pre-wrap break-words";
+            content.textContent = message.message;
+            const timestamp = document.createElement("time");
+            timestamp.className = "mt-2 block text-right text-xs opacity-75";
+            timestamp.dateTime = new Date(message.createdAt).toISOString();
+            timestamp.textContent = new Date(message.createdAt).toLocaleString();
+            bubble.append(content, timestamp);
+            adminChatMessages.append(bubble);
+            document.getElementById("admin-chat-empty").classList.add("hidden");
+            adminChatMessages.scrollTop = adminChatMessages.scrollHeight;
+        }
+
+        async function loadAdminConversations() {
+            if (adminChatListLoading) return;
+            adminChatListLoading = true;
+            try {
+                const customers = await request("/api/admin/chats");
+                adminChatCustomers.innerHTML = customers.length
+                    ? customers.map(customer => `
+                        <button type="button" data-chat-customer="${escapeHtml(customer.customerId)}" data-chat-name="${escapeHtml(customer.customerName)}" class="block w-full rounded-lg border px-3 py-3 text-left transition ${customer.customerId === selectedChatCustomerId ? "border-brand-300 bg-brand-50" : "border-transparent hover:bg-slate-50"}">
+                            <span class="block truncate text-sm font-bold text-dark-900">${escapeHtml(customer.customerName)}</span>
+                            <span class="block truncate text-xs text-slate-500">${escapeHtml(customer.email)}</span>
+                            <span class="mt-1 block truncate text-xs text-slate-600">${escapeHtml(customer.lastMessage || "Start a conversation")}</span>
+                        </button>
+                    `).join("")
+                    : `<p class="p-3 text-sm text-slate-500">No customer accounts yet.</p>`;
+                if (selectedChatCustomerId !== null) {
+                    const selected = customers.find(customer => customer.customerId === selectedChatCustomerId);
+                    if (selected) {
+                        selectedChatCustomerName = selected.customerName;
+                        adminChatTitle.textContent = `${selected.customerName} · ${selected.email}`;
+                    }
+                }
+            } catch (error) {
+                console.error("Could not load customer conversations:", error);
+                adminChatStatus.textContent = error.message;
+                adminChatStatus.className = "mt-3 text-sm text-red-600";
+            } finally {
+                adminChatListLoading = false;
+            }
+        }
+
+        async function loadAdminChatMessages() {
+            if (selectedChatCustomerId === null || adminChatMessagesLoading || document.visibilityState === "hidden") return;
+            adminChatMessagesLoading = true;
+            try {
+                const messages = await request(
+                    `/api/admin/chats/${selectedChatCustomerId}/messages?after=${adminChatCursor}`
+                );
+                for (const message of messages) {
+                    appendAdminChatMessage(message);
+                    adminChatCursor = Math.max(adminChatCursor, message.id);
+                }
+                if (messages.length) adminChatStatus.textContent = "";
+            } catch (error) {
+                console.error("Could not load chat messages:", error);
+                adminChatStatus.textContent = error.message;
+                adminChatStatus.className = "mt-3 text-sm text-red-600";
+            } finally {
+                adminChatMessagesLoading = false;
+            }
+        }
+
+        async function refreshAdminChats() {
+            await loadAdminConversations();
+            await loadAdminChatMessages();
+        }
+
+        adminChatCustomers.addEventListener("click", event => {
+            const button = event.target.closest("[data-chat-customer]");
+            if (!button) return;
+            selectedChatCustomerId = Number(button.dataset.chatCustomer);
+            selectedChatCustomerName = button.dataset.chatName;
+            adminChatCursor = 0;
+            adminChatMessages.querySelectorAll("article").forEach(message => message.remove());
+            document.getElementById("admin-chat-empty").classList.remove("hidden");
+            adminChatTitle.textContent = selectedChatCustomerName;
+            adminChatInput.disabled = false;
+            adminChatForm.querySelector('button[type="submit"]').disabled = false;
+            adminChatStatus.textContent = "";
+            loadAdminConversations();
+            loadAdminChatMessages();
+        });
+
+        document.getElementById("refresh-admin-chats").addEventListener("click", refreshAdminChats);
+
+        adminChatForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            if (selectedChatCustomerId === null) return;
+            const message = adminChatInput.value.trim();
+            if (!message) return;
+            const button = adminChatForm.querySelector('button[type="submit"]');
+            button.disabled = true;
+            adminChatStatus.textContent = "Sending message…";
+            try {
+                await request(`/api/admin/chats/${selectedChatCustomerId}/messages`, {
+                    method: "POST",
+                    body: JSON.stringify({ message })
+                });
+                adminChatInput.value = "";
+                await loadAdminChatMessages();
+                adminChatStatus.textContent = "Message sent.";
+                adminChatStatus.className = "mt-3 text-sm text-emerald-700";
+            } catch (error) {
+                adminChatStatus.textContent = error.message;
+                adminChatStatus.className = "mt-3 text-sm text-red-600";
+            } finally {
+                button.disabled = selectedChatCustomerId === null;
+            }
+        });
 
         function buildContentEditor(content) {
             const fields = document.getElementById("content-fields");
@@ -585,6 +747,7 @@
             const activeLink = adminNavigationLinks.find(link => link.hash === `#${pageId}`)
                 || adminNavigationLinks.find(link => link.hash === "#overview");
             const activePageId = activeLink.hash.slice(1);
+            activeAdminPageId = activePageId;
             adminNavigationLinks.forEach(link => {
                 const isActive = link === activeLink;
                 document.getElementById(link.hash.slice(1)).classList.toggle("hidden", !isActive);
@@ -597,6 +760,7 @@
                 link.classList.toggle("text-brand-700", isActive);
             });
             if (activePageId === "products") storefrontEditor.open = true;
+            if (activePageId === "messages") refreshAdminChats();
         }
 
         adminNavigationLinks.forEach(link => {
@@ -612,6 +776,11 @@
             showAdminPage(window.location.hash.slice(1) || "overview");
         });
         showAdminPage(window.location.hash.slice(1) || "overview");
+        window.setInterval(() => {
+            if (activeAdminPageId === "messages" && document.visibilityState === "visible") {
+                refreshAdminChats();
+            }
+        }, 5000);
 
         document.getElementById("inventory-grid").addEventListener("submit", async event => {
             const form = event.target;
