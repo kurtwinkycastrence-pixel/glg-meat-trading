@@ -258,6 +258,21 @@ export async function migrateWholesalePrices(connection) {
         );
     }
 
+    const [germanPaprikaImageMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["german-paprika-image-2026-12"]
+    );
+    if (germanPaprikaImageMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET image = ? WHERE name = ?",
+            ["assets/images/german-paprika.png", "German Paprika"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["german-paprika-image-2026-12"]
+        );
+    }
+
     const [deliveryMethodColumn] = await connection.execute(
         "SELECT COLUMN_NAME FROM information_schema.columns WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?",
         ["orders", "delivery_method"]
