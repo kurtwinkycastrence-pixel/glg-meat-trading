@@ -482,6 +482,37 @@ export function createApp({
         }
     });
 
+    customer.put("/orders/:id/cancel", async (request, response) => {
+        const id = Number(request.params.id);
+        if (!Number.isSafeInteger(id) || id < 1) {
+            response.status(400).json({ error: "Enter a valid order ID." });
+            return;
+        }
+
+        try {
+            const [result] = await pool.execute(
+                "UPDATE orders SET status = 'Cancelled' WHERE id = ? AND customer_id = ? AND status = 'Pending' AND order_type <> 'Quick Inquiry'",
+                [id, request.customer.id]
+            );
+            if (result.affectedRows === 1) {
+                response.json({ success: true, status: "Cancelled" });
+                return;
+            }
+
+            const [rows] = await pool.execute(
+                "SELECT status, order_type FROM orders WHERE id = ? AND customer_id = ? LIMIT 1",
+                [id, request.customer.id]
+            );
+            if (!rows.length) {
+                response.status(404).json({ error: "Order not found." });
+                return;
+            }
+            response.status(409).json({ error: "Only pending orders can be cancelled." });
+        } catch (error) {
+            handleError(response, error);
+        }
+    });
+
     app.use("/api/customer", customer);
 
     app.post("/api/admin/login", requireSameOriginJson, loginLimit, async (request, response) => {

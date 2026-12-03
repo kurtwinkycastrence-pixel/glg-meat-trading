@@ -428,7 +428,8 @@
                     return;
                 }
                 const wholesaleCount = orders.filter(order => order.orderType.includes("Wholesale")).length;
-                const totalOrderValue = orders.reduce((total, order) => total + Number(order.totalAmount || 0), 0);
+                const totalOrderValue = orders.reduce((total, order) =>
+                    total + (order.status === "Cancelled" ? 0 : Number(order.totalAmount || 0)), 0);
                 tbody.innerHTML = orders.map(order => {
                     const status = order.status || "Pending";
                     const statusClass = status === "Confirmed"

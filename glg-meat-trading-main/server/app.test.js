@@ -105,6 +105,20 @@ const pool = {
         if (sql.includes("SELECT id FROM admins WHERE id = ?")) {
             return [values[0] === 1 ? [{ id: 1 }] : [], []];
         }
+        if (sql.startsWith("UPDATE orders SET status = 'Cancelled'")) {
+            const [id, customerId] = values;
+            const order = orders.find(item => item.id === id && item.customerId === customerId);
+            if (!order || order.status !== "Pending" || order.orderType === "Quick Inquiry") {
+                return [{ affectedRows: 0 }, []];
+            }
+            order.status = "Cancelled";
+            return [{ affectedRows: 1 }, []];
+        }
+        if (sql.includes("SELECT status, order_type FROM orders WHERE id = ? AND customer_id = ?")) {
+            const [id, customerId] = values;
+            const order = orders.find(item => item.id === id && item.customerId === customerId);
+            return [order ? [{ status: order.status, order_type: order.orderType }] : [], []];
+        }
         if (sql.includes("UPDATE orders SET status = 'Confirmed'")) {
             const order = orders.find(item => item.id === values[0]);
             if (!order || order.status !== "Pending") return [{ affectedRows: 0 }, []];
@@ -384,6 +398,7 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
         })
     });
     assert.equal(orderResponse.status, 201);
+    const { id: customerOrderId } = await orderResponse.json();
     assert.equal(orders.at(-1).customerId, 1);
     assert.equal(orders.at(-1).customerName, "Customer One");
     assert.equal(orders.at(-1).customerPhone, "09123456789");
@@ -397,6 +412,52 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     assert.equal(customerOrders.length, 1);
     assert.equal(customerOrders[0].customerName, "Customer One");
     assert.equal(customerOrders[0].deliveryAddress, "45 Test Avenue, Quezon City");
+
+    const unauthenticatedCancel = await fetch(`${baseUrl}/api/customer/orders/${customerOrderId}/cancel`, {
+        method: "PUT",
+        headers: originHeaders,
+        body: "{}"
+    });
+    assert.equal(unauthenticatedCancel.status, 401);
+
+    const cancelOrder = await fetch(`${baseUrl}/api/customer/orders/${customerOrderId}/cancel`, {
+        method: "PUT",
+        headers: { ...originHeaders, Cookie: customerCookie },
+        body: "{}"
+    });
+    assert.equal(cancelOrder.status, 200);
+    assert.equal((await cancelOrder.json()).status, "Cancelled");
+    assert.equal(orders.find(order => order.id === customerOrderId).status, "Cancelled");
+
+    const cancelledHistory = await fetch(`${baseUrl}/api/customer/orders`, {
+        headers: { Cookie: customerCookie }
+    });
+    assert.equal((await cancelledHistory.json())[0].status, "Cancelled");
+
+    const cancelAgain = await fetch(`${baseUrl}/api/customer/orders/${customerOrderId}/cancel`, {
+        method: "PUT",
+        headers: { ...originHeaders, Cookie: customerCookie },
+        body: "{}"
+    });
+    assert.equal(cancelAgain.status, 409);
+
+    const anonymousOrderResponse = await fetch(`${baseUrl}/api/orders`, {
+        method: "POST",
+        headers: originHeaders,
+        body: JSON.stringify({
+            customerName: "Another Customer",
+            customerPhone: "09123456789",
+            orderType: "Retail",
+            items: [{ id: 1, quantity: 1 }]
+        })
+    });
+    const { id: anonymousOrderId } = await anonymousOrderResponse.json();
+    const cancelAnotherCustomersOrder = await fetch(`${baseUrl}/api/customer/orders/${anonymousOrderId}/cancel`, {
+        method: "PUT",
+        headers: { ...originHeaders, Cookie: customerCookie },
+        body: "{}"
+    });
+    assert.equal(cancelAnotherCustomersOrder.status, 404);
 
     const customerLogout = await fetch(`${baseUrl}/api/customer/logout`, {
         method: "POST",
@@ -425,6 +486,30 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     const adminCookie = adminLogin.headers.get("set-cookie").split(";")[0];
     assert.match(adminCookie, /^glg_admin_session=/);
     assert.notEqual(adminCookie.split("=")[1], customerCookie.split("=")[1]);
+
+    const orderToConfirmResponse = await fetch(`${baseUrl}/api/orders`, {
+        method: "POST",
+        headers: { ...originHeaders, Cookie: customerCookie },
+        body: JSON.stringify({
+            customerName: "Customer One",
+            customerPhone: "09123456789",
+            orderType: "Retail",
+            items: [{ id: 1, quantity: 1 }]
+        })
+    });
+    const { id: orderToConfirmId } = await orderToConfirmResponse.json();
+    const confirmCustomerOrder = await fetch(`${baseUrl}/api/admin/orders/${orderToConfirmId}/confirm`, {
+        method: "PUT",
+        headers: { ...originHeaders, Cookie: adminCookie },
+        body: "{}"
+    });
+    assert.equal(confirmCustomerOrder.status, 200);
+    const cancelConfirmedOrder = await fetch(`${baseUrl}/api/customer/orders/${orderToConfirmId}/cancel`, {
+        method: "PUT",
+        headers: { ...originHeaders, Cookie: customerCookie },
+        body: "{}"
+    });
+    assert.equal(cancelConfirmedOrder.status, 409);
     const adminDashboard = await fetch(`${baseUrl}/admin.html`, {
         headers: { Cookie: adminCookie }
     });

@@ -23,6 +23,7 @@ export function buildDailySalesSeries(orders, today = new Date()) {
     const totalsByDay = new Map(days.map(day => [day.key, day]));
 
     for (const order of orders) {
+        if (order.status === "Cancelled") continue;
         const orderDate = new Date(order.createdAt);
         const amount = Number(order.totalAmount);
         if (!order.createdAt || Number.isNaN(orderDate.getTime()) || !Number.isFinite(amount) || amount < 0) {
@@ -43,7 +44,7 @@ export function summarizeOrderItems(orders) {
     const productsByName = new Map();
     let totalItems = 0;
     for (const order of orders) {
-        if (order.orderType === "Quick Inquiry") continue;
+        if (order.orderType === "Quick Inquiry" || order.status === "Cancelled") continue;
         if (!Array.isArray(order.items)) {
             throw new TypeError("Each order must include an item list.");
         }

@@ -192,7 +192,12 @@
                         ${order.deliveryAddress ? `<p class="text-sm text-slate-600 mt-1">Delivery address: ${escapeHtml(order.deliveryAddress)}</p>` : ""}
                         <p class="text-sm text-slate-600 mt-1">Payment: ${escapeHtml(order.paymentMethod || "Cash")}</p>
                         <ul class="text-sm text-slate-200 mt-3 list-disc list-inside">${items}</ul>
-                        <p class="font-bold mt-3">Total: ₱${Number(order.totalAmount).toLocaleString()}</p>
+                        <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+                            <p class="font-bold">Total: ₱${Number(order.totalAmount).toLocaleString()}</p>
+                            ${order.status === "Pending" && order.orderType !== "Quick Inquiry"
+                                ? `<button type="button" data-cancel-order="${escapeHtml(order.id)}" class="rounded-lg border border-red-800 px-3 py-2 text-sm font-semibold text-red-300 transition hover:bg-red-950">Cancel Order</button>`
+                                : ""}
+                        </div>
                     </article>`;
                 }).join("");
             } catch (error) {
@@ -201,6 +206,25 @@
                 ordersMessage.className = "text-sm text-red-400 mt-5";
             }
         }
+
+        document.getElementById("customer-orders").addEventListener("click", async event => {
+            const button = event.target.closest("[data-cancel-order]");
+            if (!button || button.disabled) return;
+            if (!window.confirm("Cancel this pending order? This cannot be undone.")) return;
+
+            button.disabled = true;
+            try {
+                await request(`/api/customer/orders/${encodeURIComponent(button.dataset.cancelOrder)}/cancel`, {
+                    method: "PUT",
+                    body: "{}"
+                });
+                await loadOrders();
+            } catch (error) {
+                ordersMessage.textContent = error.message;
+                ordersMessage.className = "text-sm text-red-400 mt-5";
+                button.disabled = false;
+            }
+        });
 
         document.getElementById("show-register").addEventListener("click", () => {
             setAuthMessage("");

@@ -11,6 +11,7 @@ test("builds a seven-day order-value series and ignores older orders", () => {
     const series = buildDailySalesSeries([
         { createdAt: today.toISOString(), totalAmount: 1200 },
         { createdAt: today.toISOString(), totalAmount: 300 },
+        { createdAt: today.toISOString(), totalAmount: 9000, status: "Cancelled" },
         { createdAt: yesterday.toISOString(), totalAmount: 450 },
         { createdAt: olderThanWeek.toISOString(), totalAmount: 9999 }
     ], today);
@@ -30,6 +31,7 @@ test("summarizes ordered quantities by product name", () => {
     const summary = summarizeOrderItems([
         { items: [{ name: "Ribeye", qty: 2 }, { name: "Salmon", qty: 1 }] },
         { items: [{ name: "Ribeye", qty: 3 }] },
+        { status: "Cancelled", items: [{ name: "Cancelled Ribeye", qty: 20 }] },
         { orderType: "Quick Inquiry", items: [{ name: "Inquiry: bulk price", qty: 1 }] }
     ]);
 
