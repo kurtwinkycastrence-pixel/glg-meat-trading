@@ -178,7 +178,7 @@ select {
 }
 
 .catalog-product-image--german-paprika img {
-    transform: scale(1.8);
+    transform: scale(1.35);
 }
 
 .catalog-product-image--hungarian-cheese img {
@@ -380,7 +380,7 @@ select {
 }
 
 .product-details-main-image--german-paprika {
-    transform: scale(1.8);
+    transform: scale(1.35);
 }
 
 .product-details-emoji {
