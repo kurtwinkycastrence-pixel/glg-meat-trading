@@ -133,6 +133,15 @@
                 </div>
                 <div id="sales-total-order-value" class="text-2xl font-extrabold text-brand-600" aria-live="polite">Loading…</div>
             </div>
+            <figure class="mt-8">
+                <figcaption class="mb-4">
+                    <h3 class="font-bold text-dark-900">Daily Order Value</h3>
+                    <p class="text-slate-500 text-xs">Last 7 days, including pending orders.</p>
+                </figcaption>
+                <div id="sales-chart" class="grid grid-cols-7 items-end gap-2 sm:gap-4" role="img" aria-label="Bar graph of daily order value for the last seven days">
+                    <p class="col-span-7 py-12 text-center text-sm text-slate-500">Loading sales graph…</p>
+                </div>
+            </figure>
         </section>
 
         <section id="orders" class="hidden scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -183,6 +192,7 @@
 
     <script type="module">
         import { getInventoryStatus } from "./js/inventory-status.js";
+        import { buildDailySalesSeries } from "./js/sales-chart.js";
         import { defaultSiteContent } from "./js/site-content.js";
 
         const contentMessage = document.getElementById("store-content-message");
@@ -361,9 +371,31 @@
 
         async function loadOrders() {
             const tbody = document.getElementById("orders-table-body");
+            const salesChart = document.getElementById("sales-chart");
             tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">Loading orders...</td></tr>`;
             try {
                 const orders = await request("/api/admin/orders");
+                const dailySales = buildDailySalesSeries(orders);
+                const maxDailySales = Math.max(...dailySales.map(day => day.total), 0);
+                salesChart.setAttribute(
+                    "aria-label",
+                    `Daily order value for the last seven days: ${dailySales.map(day => `${day.label} ₱${day.total.toLocaleString()}`).join(", ")}`
+                );
+                salesChart.innerHTML = dailySales.map(day => {
+                    const height = day.total === 0 || maxDailySales === 0
+                        ? 0
+                        : Math.max((day.total / maxDailySales) * 100, 4);
+                    const compactTotal = `₱${day.total.toLocaleString("en-PH", { notation: "compact", maximumFractionDigits: 1 })}`;
+                    return `
+                        <div class="grid min-w-0 grid-rows-[1.25rem_10rem_1.25rem] justify-items-center gap-1" aria-label="${day.label}: ₱${day.total.toLocaleString()}">
+                            <span class="max-w-full truncate text-[10px] font-semibold text-slate-600" title="₱${day.total.toLocaleString()}">${compactTotal}</span>
+                            <div class="flex h-full w-full items-end overflow-hidden rounded-t-lg bg-slate-100">
+                                <div class="w-full rounded-t-lg bg-brand-600 transition-all" style="height: ${height}%"></div>
+                            </div>
+                            <span class="text-[10px] text-slate-500">${day.label}</span>
+                        </div>
+                    `;
+                }).join("");
                 if (orders.length === 0) {
                     tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">No orders or inquiries received yet.</td></tr>`;
                     document.getElementById("stat-total-orders").innerText = "0";
@@ -396,6 +428,7 @@
                 console.error("Could not load orders:", error);
                 tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-red-500">${escapeHtml(error.message)}</td></tr>`;
                 document.getElementById("sales-total-order-value").innerText = "Unavailable";
+                salesChart.innerHTML = `<p class="col-span-7 py-12 text-center text-sm text-red-600">Could not load sales graph.</p>`;
                 showToast(error.message, "error");
             }
         }
