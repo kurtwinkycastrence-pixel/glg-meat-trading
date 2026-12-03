@@ -29,7 +29,7 @@ export const defaultSiteContent = {
         { id: 27, name: "Porterhouse (4 Cuts)", category: "local-steaks", price: 600, wholesalePrice: 550, unit: "4 cuts", image: "assets/images/porterhouse.png", desc: "Retail ₱600; wholesale ₱550." },
         { id: 28, name: "Porterhouse (5 Cuts)", category: "local-steaks", price: 600, wholesalePrice: 550, unit: "5 cuts", image: "assets/images/porterhouse.png", desc: "Retail ₱600; wholesale ₱550." },
         { id: 29, name: "Shortloin", category: "local-steaks", price: 0, wholesalePrice: 550, unit: "1 kg", image: "🥩", desc: "Wholesale ₱550 per kg; wholesale only." },
-        { id: 30, name: "Beef Scrap", category: "local-steaks", price: 300, wholesalePrice: 350, unit: "per order", image: "🥩", desc: "Retail ₱300; wholesale ₱350." },
+        { id: 30, name: "Beef Scrap", category: "local-steaks", price: 300, wholesalePrice: 350, unit: "per order", image: "assets/images/beef-scrap.png", desc: "Retail ₱300; wholesale ₱350." },
         { id: 31, name: "Tuna Belly", category: "seafood", price: 650, wholesalePrice: 550, unit: "per order", image: "assets/images/tuna-belly.png", desc: "Retail ₱650; wholesale ₱550." },
         { id: 32, name: "Tuna Panga", category: "seafood", price: 550, wholesalePrice: 450, unit: "per order", image: "assets/images/tuna-panga.png", desc: "Retail ₱550; wholesale ₱450." },
         { id: 33, name: "Salmon Fillet", category: "seafood", price: 1100, wholesalePrice: 980, unit: "per order", image: "assets/images/salmon-fillet.png", desc: "Retail ₱1,100; wholesale ₱980." },

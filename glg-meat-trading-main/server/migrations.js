@@ -243,6 +243,21 @@ export async function migrateWholesalePrices(connection) {
         );
     }
 
+    const [beefScrapImageMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["beef-scrap-image-2026-12"]
+    );
+    if (beefScrapImageMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET image = ? WHERE name = ?",
+            ["assets/images/beef-scrap.png", "Beef Scrap"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["beef-scrap-image-2026-12"]
+        );
+    }
+
     const [deliveryMethodColumn] = await connection.execute(
         "SELECT COLUMN_NAME FROM information_schema.columns WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?",
         ["orders", "delivery_method"]
