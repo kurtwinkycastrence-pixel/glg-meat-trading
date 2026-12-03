@@ -381,6 +381,8 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     assert.match(adminMarkup, /href="#inventory"/);
     assert.match(adminMarkup, /href="#sales"/);
     assert.match(adminMarkup, /id="sales-chart"/);
+    assert.match(adminMarkup, /id="sales-total-item-count"/);
+    assert.match(adminMarkup, /id="sales-product-breakdown"/);
     assert.match(adminMarkup, /Daily Order Value/);
     assert.match(adminMarkup, /id="products" class="hidden/);
     assert.match(adminMarkup, /id="sales" class="hidden/);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildDailySalesSeries } from "./sales-chart.js";
+import { buildDailySalesSeries, summarizeOrderItems } from "./sales-chart.js";
 
 test("builds a seven-day order-value series and ignores older orders", () => {
     const today = new Date(2026, 11, 3, 12);
@@ -24,4 +24,22 @@ test("builds a seven-day order-value series and ignores older orders", () => {
 test("rejects orders without valid dates or totals", () => {
     assert.throws(() => buildDailySalesSeries([{ createdAt: "invalid", totalAmount: 20 }]), /valid date/);
     assert.throws(() => buildDailySalesSeries([{ createdAt: "2026-12-03", totalAmount: -1 }]), /valid date/);
+});
+
+test("summarizes ordered quantities by product name", () => {
+    const summary = summarizeOrderItems([
+        { items: [{ name: "Ribeye", qty: 2 }, { name: "Salmon", qty: 1 }] },
+        { items: [{ name: "Ribeye", qty: 3 }] }
+    ]);
+
+    assert.equal(summary.totalItems, 6);
+    assert.deepEqual(summary.products, [
+        { name: "Ribeye", quantity: 5 },
+        { name: "Salmon", quantity: 1 }
+    ]);
+});
+
+test("rejects item summaries with missing names or invalid quantities", () => {
+    assert.throws(() => summarizeOrderItems([{ items: [{ name: "", qty: 1 }] }]), /name and positive quantity/);
+    assert.throws(() => summarizeOrderItems([{ items: [{ name: "Ribeye", qty: 0 }] }]), /name and positive quantity/);
 });

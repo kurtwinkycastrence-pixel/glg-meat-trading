@@ -34,3 +34,35 @@ export function buildDailySalesSeries(orders, today = new Date()) {
 
     return days.map(({ label, total }) => ({ label, total }));
 }
+
+export function summarizeOrderItems(orders) {
+    if (!Array.isArray(orders)) {
+        throw new TypeError("Orders must be an array.");
+    }
+
+    const productsByName = new Map();
+    let totalItems = 0;
+    for (const order of orders) {
+        if (!Array.isArray(order.items)) {
+            throw new TypeError("Each order must include an item list.");
+        }
+        for (const item of order.items) {
+            if (typeof item.name !== "string" || !item.name.trim()
+                || !Number.isInteger(item.qty) || item.qty < 1) {
+                throw new TypeError("Each ordered item must include a name and positive quantity.");
+            }
+            const name = item.name.trim();
+            const current = productsByName.get(name) || { name, quantity: 0 };
+            current.quantity += item.qty;
+            productsByName.set(name, current);
+            totalItems += item.qty;
+        }
+    }
+
+    return {
+        totalItems,
+        products: [...productsByName.values()].sort((first, second) =>
+            second.quantity - first.quantity || first.name.localeCompare(second.name)
+        )
+    };
+}
