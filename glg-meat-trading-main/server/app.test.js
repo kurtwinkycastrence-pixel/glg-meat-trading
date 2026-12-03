@@ -380,6 +380,11 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     assert.match(adminMarkup, /href="#orders"/);
     assert.match(adminMarkup, /href="#inventory"/);
     assert.match(adminMarkup, /href="#sales"/);
+    assert.match(adminMarkup, /id="products" class="hidden/);
+    assert.match(adminMarkup, /id="sales" class="hidden/);
+    assert.match(adminMarkup, /id="orders" class="hidden/);
+    assert.match(adminMarkup, /id="inventory" class="hidden/);
+    assert.match(adminMarkup, /function showAdminPage\(pageId\)/);
     assert.match(adminMarkup, /id="sales-total-order-value"/);
     assert.match(adminMarkup, /id="admin-toast"/);
     assert.doesNotMatch(adminMarkup, /Products \(JSON\)|products-json/);

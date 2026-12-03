@@ -42,9 +42,14 @@
                     <span class="text-xs text-slate-500">GLG Meat Trading - Novaliches, QC</span>
                 </div>
             </div>
-            <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
-                <i class="fa-solid fa-store mr-1"></i> View Website
-            </a>
+            <div class="flex items-center gap-2">
+                <button id="admin-sign-out" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-4 py-2 rounded-xl text-sm font-semibold">
+                    <i class="fa-solid fa-right-from-bracket sm:mr-1" aria-hidden="true"></i><span class="hidden sm:inline">Sign Out</span>
+                </button>
+                <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-white px-2 sm:px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+                    <i class="fa-solid fa-store sm:mr-1" aria-hidden="true"></i><span class="hidden sm:inline">View Website</span>
+                </a>
+            </div>
         </div>
     </header>
 
@@ -68,13 +73,12 @@
             </aside>
 
             <div class="min-w-0 space-y-8">
-        <section id="products" class="scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+        <section id="products" class="hidden scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                     <h2 class="text-xl font-extrabold text-dark-900">Storefront Content</h2>
                     <p class="text-slate-500 text-sm">Edit the text shown on the public website and manage products and prices.</p>
                 </div>
-                <button id="admin-sign-out" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold">Sign Out</button>
             </div>
             <details id="storefront-editor" class="space-y-6">
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-700 hover:border-brand-200 hover:bg-brand-50">
@@ -121,7 +125,7 @@
             </div>
         </section>
 
-        <section id="sales" class="scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <section id="sales" class="hidden scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                     <h2 class="text-lg font-bold text-dark-900">Sales</h2>
@@ -131,7 +135,7 @@
             </div>
         </section>
 
-        <section id="orders" class="scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <section id="orders" class="hidden scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-6 border-b border-slate-200 flex justify-between items-center">
                 <div>
                     <h3 class="text-lg font-bold text-dark-900">Customer Orders & Inquiries</h3>
@@ -162,7 +166,7 @@
             </div>
         </section>
 
-        <section id="inventory" class="scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+        <section id="inventory" class="hidden scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
             <div class="flex justify-between items-center">
                 <div>
                     <h3 class="text-lg font-bold text-dark-900">Inventory Stock Status</h3>
@@ -478,10 +482,39 @@
             }
         });
 
-        document.querySelector('a[href="#products"]').addEventListener("click", () => {
-            storefrontEditor.open = true;
+        const adminNavigationLinks = [...document.querySelectorAll('nav[aria-label="Admin shortcuts"] a')];
+
+        function showAdminPage(pageId) {
+            const activeLink = adminNavigationLinks.find(link => link.hash === `#${pageId}`)
+                || adminNavigationLinks.find(link => link.hash === "#overview");
+            const activePageId = activeLink.hash.slice(1);
+            adminNavigationLinks.forEach(link => {
+                const isActive = link === activeLink;
+                document.getElementById(link.hash.slice(1)).classList.toggle("hidden", !isActive);
+                if (isActive) {
+                    link.setAttribute("aria-current", "page");
+                } else {
+                    link.removeAttribute("aria-current");
+                }
+                link.classList.toggle("bg-brand-50", isActive);
+                link.classList.toggle("text-brand-700", isActive);
+            });
+            if (activePageId === "products") storefrontEditor.open = true;
+        }
+
+        adminNavigationLinks.forEach(link => {
+            link.addEventListener("click", event => {
+                event.preventDefault();
+                if (window.location.hash !== link.hash) {
+                    window.history.pushState(null, "", link.hash);
+                }
+                showAdminPage(link.hash.slice(1));
+            });
         });
-        if (window.location.hash === "#products") storefrontEditor.open = true;
+        window.addEventListener("popstate", () => {
+            showAdminPage(window.location.hash.slice(1) || "overview");
+        });
+        showAdminPage(window.location.hash.slice(1) || "overview");
 
         document.getElementById("inventory-grid").addEventListener("submit", async event => {
             const form = event.target;
