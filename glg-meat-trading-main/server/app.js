@@ -491,8 +491,8 @@ export function createApp({
 
         try {
             const [rows] = await pool.execute(
-                "SELECT id, sender, message, created_at FROM customer_messages WHERE customer_id = ? AND id > ? ORDER BY id ASC LIMIT ?",
-                [request.customer.id, after, 100]
+                "SELECT id, sender, message, created_at FROM customer_messages WHERE customer_id = ? AND id > ? ORDER BY id ASC LIMIT 100",
+                [request.customer.id, after]
             );
             response.json(rows.map(row => ({
                 id: Number(row.id),
@@ -666,8 +666,8 @@ export function createApp({
 
         try {
             const [rows] = await pool.execute(
-                "SELECT id, sender, message, created_at FROM customer_messages WHERE customer_id = ? AND id > ? ORDER BY id ASC LIMIT ?",
-                [customerId, after, 100]
+                "SELECT id, sender, message, created_at FROM customer_messages WHERE customer_id = ? AND id > ? ORDER BY id ASC LIMIT 100",
+                [customerId, after]
             );
             response.json(rows.map(row => ({
                 id: Number(row.id),

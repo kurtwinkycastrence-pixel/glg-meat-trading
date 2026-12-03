@@ -103,11 +103,11 @@ const pool = {
                 .map(customer => ({ id: customer.id })), []];
         }
         if (sql.includes("FROM customer_messages WHERE customer_id = ? AND id > ?")) {
-            const [customerId, after, limit] = values;
+            const [customerId, after] = values;
             return [messages
                 .filter(message => message.customerId === customerId && message.id > after)
                 .sort((first, second) => first.id - second.id)
-                .slice(0, limit)
+                .slice(0, 100)
                 .map(message => ({
                     id: message.id,
                     sender: message.sender,
