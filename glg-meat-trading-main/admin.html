@@ -39,8 +39,21 @@
         </div>
     </header>
 
-    <main id="admin-dashboard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+    <main id="admin-dashboard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-6 items-start">
+            <aside class="lg:sticky lg:top-6 lg:self-start bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+                <h2 class="px-3 pb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Quick Links</h2>
+                <nav aria-label="Admin shortcuts" class="flex gap-2 overflow-x-auto lg:flex-col">
+                    <a href="#overview" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-chart-pie w-5"></i> Overview</a>
+                    <a href="#sales" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-peso-sign w-5"></i> Sales</a>
+                    <a href="#orders" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-receipt w-5"></i> Orders</a>
+                    <a href="#inventory" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-boxes-stacked w-5"></i> Stocks</a>
+                    <a href="#products" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-tags w-5"></i> Products</a>
+                </nav>
+            </aside>
+
+            <div class="min-w-0 space-y-8">
+        <section id="products" class="scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                     <h2 class="text-xl font-extrabold text-dark-900">Storefront Content</h2>
@@ -66,7 +79,9 @@
         </section>
 
         
-        <div class="grid sm:grid-cols-3 gap-6">
+        <section id="overview" class="scroll-mt-6 space-y-4">
+            <h2 class="text-xl font-extrabold text-dark-900">Overview</h2>
+            <div class="grid sm:grid-cols-3 gap-6">
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
                 <div class="text-slate-500 text-xs font-bold uppercase">Total Orders / Inquiries</div>
                 <div id="stat-total-orders" class="text-3xl font-extrabold text-dark-900">0</div>
@@ -79,9 +94,20 @@
                 <div class="text-slate-500 text-xs font-bold uppercase">System Status</div>
                 <div class="text-emerald-600 text-xl font-extrabold flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span> Live & Connected</div>
             </div>
-        </div>
+            </div>
+        </section>
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <section id="sales" class="scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-dark-900">Sales</h2>
+                    <p class="text-slate-500 text-xs">Total value of submitted orders, including pending orders. This is not a confirmed payment total.</p>
+                </div>
+                <div id="sales-total-order-value" class="text-2xl font-extrabold text-brand-600" aria-live="polite">Loading…</div>
+            </div>
+        </section>
+
+        <section id="orders" class="scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-6 border-b border-slate-200 flex justify-between items-center">
                 <div>
                     <h3 class="text-lg font-bold text-dark-900">Customer Orders & Inquiries</h3>
@@ -110,9 +136,9 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+        <section id="inventory" class="scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
             <div class="flex justify-between items-center">
                 <div>
                     <h3 class="text-lg font-bold text-dark-900">Inventory Stock Status</h3>
@@ -121,8 +147,10 @@
             </div>
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="inventory-grid"></div>
             <p id="inventory-message" class="text-sm" role="status"></p>
-        </div>
+        </section>
 
+            </div>
+        </div>
     </main>
 
     <script type="module">
@@ -283,9 +311,11 @@
                     tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">No orders or inquiries received yet.</td></tr>`;
                     document.getElementById("stat-total-orders").innerText = "0";
                     document.getElementById("stat-wholesale").innerText = "0";
+                    document.getElementById("sales-total-order-value").innerText = "₱0";
                     return;
                 }
                 const wholesaleCount = orders.filter(order => order.orderType.includes("Wholesale")).length;
+                const totalOrderValue = orders.reduce((total, order) => total + Number(order.totalAmount || 0), 0);
                 tbody.innerHTML = orders.map(order => {
                     const itemsHtml = order.items.map(item =>
                         `<div class="text-xs">• ${escapeHtml(item.name || "Item")} (${escapeHtml(item.qty || 0)}x)</div>`
@@ -304,9 +334,11 @@
                 }).join("");
                 document.getElementById("stat-total-orders").innerText = orders.length;
                 document.getElementById("stat-wholesale").innerText = wholesaleCount;
+                document.getElementById("sales-total-order-value").innerText = `₱${totalOrderValue.toLocaleString()}`;
             } catch (error) {
                 console.error("Could not load orders:", error);
                 tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-red-500">${escapeHtml(error.message)}</td></tr>`;
+                document.getElementById("sales-total-order-value").innerText = "Unavailable";
             }
         }
 
