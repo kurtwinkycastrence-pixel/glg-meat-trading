@@ -282,6 +282,7 @@
         let selectedChatCustomerId = null;
         let selectedChatCustomerName = "";
         let adminChatCursor = 0;
+        const adminRenderedChatIds = new Set();
         let adminChatListLoading = false;
         let adminChatMessagesLoading = false;
         let activeAdminPageId = "overview";
@@ -346,8 +347,11 @@
         }
 
         function appendAdminChatMessage(message) {
+            if (adminRenderedChatIds.has(message.id)) return;
+            adminRenderedChatIds.add(message.id);
             const isAdminMessage = message.sender === "admin";
             const row = document.createElement("div");
+            row.dataset.chatMessageId = String(message.id);
             row.className = isAdminMessage ? "flex justify-end" : "flex items-end gap-2";
             if (!isAdminMessage) {
                 const avatar = document.createElement("span");
@@ -451,7 +455,8 @@
             selectedChatCustomerId = Number(button.dataset.chatCustomer);
             selectedChatCustomerName = button.dataset.chatName;
             adminChatCursor = 0;
-            adminChatMessages.querySelectorAll("article").forEach(message => message.remove());
+            adminRenderedChatIds.clear();
+            adminChatMessages.querySelectorAll("[data-chat-message-id]").forEach(message => message.remove());
             document.getElementById("admin-chat-empty").classList.remove("hidden");
             adminChatTitle.textContent = selectedChatCustomerName;
             adminChatAvatar.textContent = selectedChatCustomerName.split(/\s+/).slice(0, 2).map(name => name[0]).join("").toUpperCase();
@@ -475,11 +480,12 @@
             button.disabled = true;
             adminChatStatus.textContent = "Sending message…";
             try {
-                await request(`/api/admin/chats/${selectedChatCustomerId}/messages`, {
+                const sentMessage = await request(`/api/admin/chats/${selectedChatCustomerId}/messages`, {
                     method: "POST",
                     body: JSON.stringify({ message })
                 });
                 adminChatInput.value = "";
+                appendAdminChatMessage(sentMessage);
                 await loadAdminChatMessages();
                 adminChatStatus.textContent = "Message sent.";
                 adminChatStatus.className = "mt-3 text-sm text-emerald-700";

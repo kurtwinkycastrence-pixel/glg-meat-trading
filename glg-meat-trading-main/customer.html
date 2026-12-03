@@ -139,6 +139,7 @@
         let customerChatCursor = 0;
         let customerChatTimer = null;
         let customerChatLoading = false;
+        const customerRenderedChatIds = new Set();
 
         function setAuthMessage(message, className = "text-sm text-red-400") {
             authMessage.textContent = message;
@@ -203,8 +204,11 @@
         }
 
         function appendCustomerChatMessage(message) {
+            if (customerRenderedChatIds.has(message.id)) return;
+            customerRenderedChatIds.add(message.id);
             const isCustomerMessage = message.sender === "customer";
             const row = document.createElement("div");
+            row.dataset.chatMessageId = String(message.id);
             row.className = isCustomerMessage ? "flex justify-end" : "flex items-end gap-2";
             if (!isCustomerMessage) {
                 const avatar = document.createElement("span");
@@ -257,7 +261,8 @@
             if (customerChatTimer !== null) window.clearInterval(customerChatTimer);
             customerChatCursor = 0;
             customerChatLoading = false;
-            customerChatMessages.querySelectorAll("article").forEach(message => message.remove());
+            customerRenderedChatIds.clear();
+            customerChatMessages.querySelectorAll("[data-chat-message-id]").forEach(message => message.remove());
             document.getElementById("customer-chat-empty").classList.remove("hidden");
             loadCustomerChat();
             customerChatTimer = window.setInterval(loadCustomerChat, 5000);
@@ -272,11 +277,12 @@
             button.disabled = true;
             customerChatStatus.textContent = "Sending message…";
             try {
-                await request("/api/customer/messages", {
+                const sentMessage = await request("/api/customer/messages", {
                     method: "POST",
                     body: JSON.stringify({ message })
                 });
                 customerChatInput.value = "";
+                appendCustomerChatMessage(sentMessage);
                 await loadCustomerChat();
                 customerChatStatus.textContent = "Message sent.";
                 customerChatStatus.className = "text-sm text-emerald-400 mt-3";
