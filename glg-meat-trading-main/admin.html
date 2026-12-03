@@ -76,21 +76,30 @@
                 </div>
                 <button id="admin-sign-out" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold">Sign Out</button>
             </div>
-            <form id="store-content-form" class="space-y-6">
-                <div id="content-fields" class="grid md:grid-cols-2 gap-4"></div>
-                <div class="space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-                        <div>
-                            <h3 class="font-bold text-dark-900">Products</h3>
-                            <p class="text-slate-500 text-xs">Edit product details in the fields below. Save Storefront Changes to publish.</p>
+            <details id="storefront-editor" class="space-y-6">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-700 hover:border-brand-200 hover:bg-brand-50">
+                    <span>Edit storefront content and products</span>
+                    <span class="flex items-center gap-3">
+                        <span id="storefront-product-count" class="rounded-full bg-white px-3 py-1 text-xs text-slate-500">Loading products…</span>
+                        <i class="storefront-editor-chevron fa-solid fa-chevron-down text-xs text-brand-600 transition-transform" aria-hidden="true"></i>
+                    </span>
+                </summary>
+                <form id="store-content-form" class="space-y-6">
+                    <div id="content-fields" class="grid md:grid-cols-2 gap-4"></div>
+                    <div class="space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-dark-900">Products</h3>
+                                <p class="text-slate-500 text-xs">Edit product details in the fields below. Save Storefront Changes to publish.</p>
+                            </div>
+                            <button id="add-product" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold">Add Product</button>
                         </div>
-                        <button id="add-product" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold">Add Product</button>
+                        <div id="products-editor" class="grid md:grid-cols-2 gap-4"></div>
                     </div>
-                    <div id="products-editor" class="grid md:grid-cols-2 gap-4"></div>
-                </div>
-                <p id="store-content-message" class="text-sm" role="status"></p>
-                <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold">Save Storefront Changes</button>
-            </form>
+                    <p id="store-content-message" class="text-sm" role="status"></p>
+                    <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold">Save Storefront Changes</button>
+                </form>
+            </details>
         </section>
 
         
@@ -175,6 +184,8 @@
         const contentForm = document.getElementById("store-content-form");
         const productsEditor = document.getElementById("products-editor");
         const addProductButton = document.getElementById("add-product");
+        const storefrontProductCount = document.getElementById("storefront-product-count");
+        const storefrontEditor = document.getElementById("storefront-editor");
         const adminToast = document.getElementById("admin-toast");
         const adminToastIcon = document.getElementById("admin-toast-icon");
         const adminToastMessage = document.getElementById("admin-toast-message");
@@ -261,7 +272,7 @@
             const products = content.products?.length ? content.products : defaultSiteContent.products;
             nextProductId = Math.max(...products.map(product => Number(product.id) || 0)) + 1;
             productsEditor.innerHTML = products.map(renderProductCard).join("");
-            updateAddProductButton();
+            updateProductEditorControls();
         }
 
         function renderProductCard(product) {
@@ -299,8 +310,10 @@
             `;
         }
 
-        function updateAddProductButton() {
-            addProductButton.disabled = productsEditor.querySelectorAll("[data-product-card]").length >= 200;
+        function updateProductEditorControls() {
+            const count = productsEditor.querySelectorAll("[data-product-card]").length;
+            storefrontProductCount.textContent = `${count} product${count === 1 ? "" : "s"}`;
+            addProductButton.disabled = count >= 200;
             addProductButton.title = addProductButton.disabled ? "A maximum of 200 products can be published." : "";
         }
 
@@ -419,7 +432,7 @@
             };
             productsEditor.insertAdjacentHTML("beforeend", renderProductCard(product));
             productsEditor.querySelector(`[data-product-id="${product.id}"] [data-product-field="name"]`).focus();
-            updateAddProductButton();
+            updateProductEditorControls();
         });
 
         productsEditor.addEventListener("click", event => {
@@ -437,7 +450,7 @@
             contentMessage.textContent = `${name} removed. Save Storefront Changes to publish.`;
             contentMessage.className = "text-sm text-slate-600";
             showToast(`${name} removed. Save your changes to publish.`, "info");
-            updateAddProductButton();
+            updateProductEditorControls();
         });
 
         productsEditor.addEventListener("input", event => {
@@ -457,6 +470,11 @@
                 showToast(error.message, "error");
             }
         });
+
+        document.querySelector('a[href="#products"]').addEventListener("click", () => {
+            storefrontEditor.open = true;
+        });
+        if (window.location.hash === "#products") storefrontEditor.open = true;
 
         document.getElementById("inventory-grid").addEventListener("submit", async event => {
             const form = event.target;

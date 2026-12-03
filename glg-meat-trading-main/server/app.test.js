@@ -376,6 +376,7 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     assert.match(adminMarkup, /Storefront Content/);
     assert.match(adminMarkup, /id="products-editor"/);
     assert.match(adminMarkup, /id="add-product"/);
+    assert.match(adminMarkup, /<details id="storefront-editor"/);
     assert.match(adminMarkup, /href="#orders"/);
     assert.match(adminMarkup, /href="#inventory"/);
     assert.match(adminMarkup, /href="#sales"/);
