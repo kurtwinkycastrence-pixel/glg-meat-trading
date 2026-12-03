@@ -1,3 +1,4 @@
+import express from "express";
 import { createApp } from "./server/app.js";
 import { createPool } from "./server/database.js";
 import { createMySQLSessionStore } from "./server/session-store.js";
@@ -9,6 +10,7 @@ const pool = createPool({
 const sessionHours = Number(process.env.SESSION_HOURS || 8);
 const sessionStore = createMySQLSessionStore(pool, sessionHours);
 await sessionStore.onReady();
-const app = createApp({ pool, sessionStore });
+const app = express();
+createApp({ pool, sessionStore, app });
 
 export default app;

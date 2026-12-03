@@ -123,6 +123,7 @@ function requireSameOriginJson(request, response, next) {
 export function createApp({
     pool,
     sessionStore,
+    app = express(),
     env = process.env,
     passwordCompare = bcrypt.compare,
     passwordHash = bcrypt.hash
@@ -130,7 +131,6 @@ export function createApp({
     if (!sessionStore) {
         throw new Error("A MySQL-backed session store is required.");
     }
-    const app = express();
     const secureCookie = env.NODE_ENV === "production";
     const sessionHours = Number(env.SESSION_HOURS || 8);
     const sessionSecret = env.SESSION_SECRET;
