@@ -89,6 +89,7 @@ const pool = {
                 customer_phone: order.customerPhone,
                 order_type: order.orderType,
                 delivery_method: order.deliveryMethod,
+                delivery_address: order.deliveryAddress,
                 payment_method: order.paymentMethod,
                 total_amount: order.totalAmount,
                 status: order.status,
@@ -114,7 +115,30 @@ const pool = {
             const order = orders.find(item => item.id === values[0]);
             return [order ? [{ status: order.status }] : [], []];
         }
-        if (sql.includes("FROM orders LEFT JOIN order_items")) return [[], []];
+        if (sql.includes("FROM orders LEFT JOIN order_items")) {
+            return [orders.flatMap(order => {
+                const common = {
+                    id: order.id,
+                    customer_name: order.customerName,
+                    customer_phone: order.customerPhone,
+                    order_type: order.orderType,
+                    delivery_method: order.deliveryMethod,
+                    delivery_address: order.deliveryAddress,
+                    payment_method: order.paymentMethod,
+                    total_amount: order.totalAmount,
+                    status: order.status,
+                    created_at: new Date()
+                };
+                return order.items.length
+                    ? order.items.map(item => ({
+                        ...common,
+                        product_name: item[2],
+                        quantity: item[3],
+                        unit_price: item[4]
+                    }))
+                    : [{ ...common, product_name: null, quantity: null, unit_price: null }];
+            }), []];
+        }
         throw new Error(`Unexpected SQL in test: ${sql}`);
     },
     async getConnection() {
@@ -133,9 +157,10 @@ const pool = {
                         customerPhone: values[2],
                         orderType: values[3],
                         deliveryMethod: values[4],
-                        paymentMethod: values[5],
-                        totalAmount: values[6],
-                        status: values[7],
+                        deliveryAddress: values[5],
+                        paymentMethod: values[6],
+                        totalAmount: values[7],
+                        status: values[8],
                         items: []
                     });
                     return [{ insertId: id }, []];
@@ -250,6 +275,7 @@ test("rejects malformed order data and calculates order totals from stored price
             customerPhone: "09123456789",
             orderType: "Retail",
             deliveryMethod: "Lalamove",
+            deliveryAddress: "  123 Sample Street, Quezon City  ",
             paymentMethod: "GCash",
             totalAmount: 0,
             items: [{ id: 1, quantity: 2, price: 0 }]
@@ -260,8 +286,24 @@ test("rejects malformed order data and calculates order totals from stored price
     assert.equal(orders.at(-1).totalAmount, 1900);
     assert.equal(orders.at(-1).customerId, null);
     assert.equal(orders.at(-1).deliveryMethod, "Lalamove");
+    assert.equal(orders.at(-1).deliveryAddress, "123 Sample Street, Quezon City");
     assert.equal(orders.at(-1).paymentMethod, "GCash");
     assert.equal(result.id, orders.at(-1).id);
+
+    const invalidDeliveryPayment = await fetch(`${baseUrl}/api/orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            customerName: "Customer",
+            customerPhone: "09123456789",
+            orderType: "Retail",
+            deliveryMethod: "Lalamove",
+            deliveryAddress: "123 Sample Street",
+            paymentMethod: "Cash",
+            items: [{ id: 1, quantity: 1 }]
+        })
+    });
+    assert.equal(invalidDeliveryPayment.status, 400);
 });
 
 test("applies retail and wholesale prices to Hungarian sausages", async () => {
@@ -335,6 +377,9 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
             customerName: "Changed Name",
             customerPhone: "000",
             orderType: "Retail",
+            deliveryMethod: "Lalamove",
+            deliveryAddress: "45 Test Avenue, Quezon City",
+            paymentMethod: "PayMaya",
             items: [{ id: 1, quantity: 1 }]
         })
     });
@@ -342,6 +387,7 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     assert.equal(orders.at(-1).customerId, 1);
     assert.equal(orders.at(-1).customerName, "Customer One");
     assert.equal(orders.at(-1).customerPhone, "09123456789");
+    assert.equal(orders.at(-1).deliveryAddress, "45 Test Avenue, Quezon City");
 
     const history = await fetch(`${baseUrl}/api/customer/orders`, {
         headers: { Cookie: customerCookie }
@@ -350,6 +396,7 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     const customerOrders = await history.json();
     assert.equal(customerOrders.length, 1);
     assert.equal(customerOrders[0].customerName, "Customer One");
+    assert.equal(customerOrders[0].deliveryAddress, "45 Test Avenue, Quezon City");
 
     const customerLogout = await fetch(`${baseUrl}/api/customer/logout`, {
         method: "POST",
@@ -393,6 +440,7 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     assert.match(adminMarkup, /id="sales-chart"/);
     assert.match(adminMarkup, /data-confirm-order=/);
     assert.match(adminMarkup, /Confirm Order/);
+    assert.match(adminMarkup, /Delivery Address/);
     assert.match(adminMarkup, /id="sales-total-item-count"/);
     assert.match(adminMarkup, /id="sales-product-breakdown"/);
     assert.match(adminMarkup, /Daily Order Value/);
@@ -441,11 +489,23 @@ test("requires a same-origin authenticated session for admin APIs", async () => 
             customerName: "Order Customer",
             customerPhone: "09123456789",
             orderType: "Retail",
+            deliveryMethod: "Lalamove",
+            deliveryAddress: "45 Test Avenue, Quezon City",
+            paymentMethod: "GCash",
             items: [{ id: 1, quantity: 1 }]
         })
     });
     assert.equal(newOrder.status, 201);
     const { id: orderId } = await newOrder.json();
+
+    const adminOrdersResponse = await fetch(`${baseUrl}/api/admin/orders`, {
+        headers: { Cookie: cookie }
+    });
+    assert.equal(adminOrdersResponse.status, 200);
+    const adminOrders = await adminOrdersResponse.json();
+    const adminOrder = adminOrders.find(order => order.id === orderId);
+    assert.equal(adminOrder.deliveryAddress, "45 Test Avenue, Quezon City");
+    assert.equal(adminOrder.paymentMethod, "GCash");
 
     const unauthorizedConfirm = await fetch(`${baseUrl}/api/admin/orders/${orderId}/confirm`, {
         method: "PUT",

@@ -246,4 +246,14 @@ export async function migrateWholesalePrices(connection) {
             "ALTER TABLE orders ADD COLUMN delivery_method VARCHAR(20) NOT NULL DEFAULT 'Pickup' CHECK (delivery_method IN ('Lalamove', 'Pickup'))"
         );
     }
+
+    const [deliveryAddressColumn] = await connection.execute(
+        "SELECT COLUMN_NAME FROM information_schema.columns WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?",
+        ["orders", "delivery_address"]
+    );
+    if (deliveryAddressColumn.length === 0) {
+        await connection.execute(
+            "ALTER TABLE orders ADD COLUMN delivery_address VARCHAR(500) NULL"
+        );
+    }
 }

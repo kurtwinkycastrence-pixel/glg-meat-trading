@@ -333,12 +333,24 @@ export function sendViaWhatsApp() {
     const orderType = document.getElementById('order-type')?.value || 'Retail';
     const deliveryMethod = document.getElementById('delivery-method')?.value || 'Pickup';
     const paymentMethod = document.getElementById('payment-method')?.value || 'Cash';
+    const deliveryAddress = document.getElementById('delivery-address')?.value.trim() || '';
+
+    if (deliveryMethod === 'Lalamove' && !deliveryAddress) {
+        alert('Please enter the delivery address for Lalamove.');
+        document.getElementById('delivery-address')?.focus();
+        return;
+    }
+    if (deliveryMethod === 'Lalamove' && paymentMethod === 'Cash') {
+        alert('Lalamove delivery requires online payment. Please choose GCash or PayMaya.');
+        return;
+    }
 
     let msg = `*${storefrontCopy.whatsappOrderTitle}*\n`;
     msg += `*${storefrontCopy.whatsappNameLabel}:* ${name}\n`;
     msg += `*${storefrontCopy.whatsappContactLabel}:* ${phone}\n`;
     msg += `*${storefrontCopy.whatsappTypeLabel}:* ${orderType}\n`;
     msg += `*${storefrontCopy.deliveryMethodLabel}:* ${deliveryMethod}\n`;
+    if (deliveryMethod === 'Lalamove') msg += `*Delivery Address:* ${deliveryAddress}\n`;
     msg += `*Mode of Payment:* ${paymentMethod}\n\n*${storefrontCopy.whatsappItemsLabel}:*\n`;
     
     cart.forEach(i => {

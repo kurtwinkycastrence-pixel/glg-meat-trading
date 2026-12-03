@@ -147,11 +147,13 @@ test("normalizes valid orders and rejects invalid quantities", () => {
         customerPhone: " 09123456789 ",
         orderType: "Retail",
         deliveryMethod: "Lalamove",
+        deliveryAddress: "  123 Sample Street, Quezon City  ",
         paymentMethod: "GCash",
         items: [{ id: 1, quantity: 2 }]
     });
     assert.equal(order.customerName, "Customer");
     assert.equal(order.deliveryMethod, "Lalamove");
+    assert.equal(order.deliveryAddress, "123 Sample Street, Quezon City");
     assert.equal(order.paymentMethod, "GCash");
     assert.deepEqual(order.items, [{ id: 1, quantity: 2 }]);
     assert.equal(validateOrder({
@@ -160,6 +162,40 @@ test("normalizes valid orders and rejects invalid quantities", () => {
         orderType: "Retail",
         items: [{ id: 1, quantity: 1 }]
     }).deliveryMethod, "Pickup");
+    assert.equal(validateOrder({
+        customerName: "Customer",
+        customerPhone: "09123456789",
+        orderType: "Retail",
+        deliveryMethod: "Pickup",
+        paymentMethod: "Cash",
+        items: [{ id: 1, quantity: 1 }]
+    }).deliveryAddress, null);
+    assert.throws(() => validateOrder({
+        customerName: "Customer",
+        customerPhone: "09123456789",
+        orderType: "Retail",
+        deliveryMethod: "Lalamove",
+        paymentMethod: "GCash",
+        items: [{ id: 1, quantity: 1 }]
+    }), /delivery address/);
+    assert.throws(() => validateOrder({
+        customerName: "Customer",
+        customerPhone: "09123456789",
+        orderType: "Retail",
+        deliveryMethod: "Lalamove",
+        deliveryAddress: "123 Sample Street",
+        paymentMethod: "Cash",
+        items: [{ id: 1, quantity: 1 }]
+    }), /online payment/);
+    assert.throws(() => validateOrder({
+        customerName: "Customer",
+        customerPhone: "09123456789",
+        orderType: "Retail",
+        deliveryMethod: "Lalamove",
+        deliveryAddress: "x".repeat(501),
+        paymentMethod: "GCash",
+        items: [{ id: 1, quantity: 1 }]
+    }), /500 characters/);
     assert.throws(() => validateOrder({
         customerName: "Customer",
         customerPhone: "09123456789",

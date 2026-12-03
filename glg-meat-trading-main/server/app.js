@@ -82,6 +82,7 @@ function normalizeOrder(row) {
         customerPhone: row.customer_phone,
         orderType: row.order_type,
         deliveryMethod: row.delivery_method || "Pickup",
+        deliveryAddress: row.delivery_address || null,
         paymentMethod: row.payment_method || "Cash",
         totalAmount: Number(row.total_amount),
         status: row.status,
@@ -202,8 +203,8 @@ export function createApp({
         try {
             await connection.beginTransaction();
             const [insertResult] = await connection.execute(
-                "INSERT INTO orders (customer_id, customer_name, customer_phone, order_type, delivery_method, payment_method, total_amount, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                [customerId, order.customerName, order.customerPhone, order.orderType, order.deliveryMethod || "Pickup", order.paymentMethod || "Cash", totalAmount, order.orderType === "Quick Inquiry" ? "Pending Inquiry" : "Pending"]
+                "INSERT INTO orders (customer_id, customer_name, customer_phone, order_type, delivery_method, delivery_address, payment_method, total_amount, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                [customerId, order.customerName, order.customerPhone, order.orderType, order.deliveryMethod || "Pickup", order.deliveryAddress ?? null, order.paymentMethod || "Cash", totalAmount, order.orderType === "Quick Inquiry" ? "Pending Inquiry" : "Pending"]
             );
             for (const item of items) {
                 await connection.execute(
@@ -457,7 +458,7 @@ export function createApp({
     customer.get("/orders", async (request, response) => {
         try {
             const [rows] = await pool.execute(
-                "SELECT orders.id, orders.customer_name, orders.customer_phone, orders.order_type, orders.delivery_method, orders.payment_method, orders.total_amount, orders.status, orders.created_at, order_items.product_name, order_items.quantity, order_items.unit_price FROM orders LEFT JOIN order_items ON order_items.order_id = orders.id WHERE orders.customer_id = ? ORDER BY orders.created_at DESC, orders.id DESC",
+                "SELECT orders.id, orders.customer_name, orders.customer_phone, orders.order_type, orders.delivery_method, orders.delivery_address, orders.payment_method, orders.total_amount, orders.status, orders.created_at, order_items.product_name, order_items.quantity, order_items.unit_price FROM orders LEFT JOIN order_items ON order_items.order_id = orders.id WHERE orders.customer_id = ? ORDER BY orders.created_at DESC, orders.id DESC",
                 [request.customer.id]
             );
             const orders = new Map();
@@ -700,7 +701,7 @@ export function createApp({
     admin.get("/orders", async (request, response) => {
         try {
             const [rows] = await pool.execute(
-                "SELECT orders.id, orders.customer_name, orders.customer_phone, orders.order_type, orders.delivery_method, orders.payment_method, orders.total_amount, orders.status, orders.created_at, order_items.product_name, order_items.quantity, order_items.unit_price FROM orders LEFT JOIN order_items ON order_items.order_id = orders.id ORDER BY orders.created_at DESC, orders.id DESC"
+                "SELECT orders.id, orders.customer_name, orders.customer_phone, orders.order_type, orders.delivery_method, orders.delivery_address, orders.payment_method, orders.total_amount, orders.status, orders.created_at, order_items.product_name, order_items.quantity, order_items.unit_price FROM orders LEFT JOIN order_items ON order_items.order_id = orders.id ORDER BY orders.created_at DESC, orders.id DESC"
             );
             const orders = new Map();
             for (const row of rows) {

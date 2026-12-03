@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS orders (
     customer_phone VARCHAR(80) NOT NULL,
     order_type VARCHAR(30) NOT NULL CHECK (order_type IN ('Retail', 'Wholesale', 'Bulk Ton Order', 'Quick Inquiry')),
     delivery_method VARCHAR(20) NOT NULL DEFAULT 'Pickup' CHECK (delivery_method IN ('Lalamove', 'Pickup')),
+    delivery_address VARCHAR(500) NULL,
     payment_method VARCHAR(20) NOT NULL DEFAULT 'Cash' CHECK (payment_method IN ('Cash', 'GCash', 'PayMaya')),
     total_amount DECIMAL(14, 2) NOT NULL DEFAULT 0,
     status VARCHAR(40) NOT NULL DEFAULT 'Pending',
