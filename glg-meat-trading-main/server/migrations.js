@@ -303,6 +303,21 @@ export async function migrateWholesalePrices(connection) {
         );
     }
 
+    const [breakfastSausageImageMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["breakfast-sausage-image-2026-12"]
+    );
+    if (breakfastSausageImageMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET image = ? WHERE name = ?",
+            ["assets/images/breakfast-sausage.png", "Breakfast Sausage"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["breakfast-sausage-image-2026-12"]
+        );
+    }
+
     const [deliveryMethodColumn] = await connection.execute(
         "SELECT COLUMN_NAME FROM information_schema.columns WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?",
         ["orders", "delivery_method"]

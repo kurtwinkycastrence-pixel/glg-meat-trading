@@ -5,7 +5,7 @@ export const defaultSiteContent = {
         { id: 3, name: "Hungarian Cheese", category: "sausages", price: 350, wholesalePrice: 300, unit: "1 kg", image: "assets/images/cheese.png", desc: "Retail ₱350 per kg; wholesale ₱300 per kg from 10 kg." },
         { id: 4, name: "Hungarian Spicy", category: "sausages", price: 350, wholesalePrice: 300, unit: "1 kg", image: "🌭", desc: "Retail ₱350 per kg; wholesale ₱300 per kg from 10 kg." },
         { id: 5, name: "German Paprika", category: "sausages", price: 325, wholesalePrice: 275, unit: "per order", image: "assets/images/german-paprika.png", desc: "Retail ₱325; wholesale ₱275." },
-        { id: 6, name: "Breakfast Sausage", category: "sausages", price: 325, wholesalePrice: 275, unit: "per order", image: "🌭", desc: "Retail ₱325; wholesale ₱275." },
+        { id: 6, name: "Breakfast Sausage", category: "sausages", price: 325, wholesalePrice: 275, unit: "per order", image: "assets/images/breakfast-sausage.png", desc: "Retail ₱325; wholesale ₱275." },
         { id: 7, name: "Chessy Schublig", category: "sausages", price: 325, wholesalePrice: 275, unit: "per order", image: "assets/images/chessy-schublig.png", desc: "Retail ₱325; wholesale ₱275." },
         { id: 8, name: "Japanese Sausage", category: "sausages", price: 300, wholesalePrice: 250, unit: "per order", image: "assets/images/japanese-sausage.png", desc: "Retail ₱300; wholesale ₱250." },
         { id: 9, name: "Mondelli Ribeye (2 Cuts)", category: "imported-steaks", price: 1050, wholesalePrice: 980, unit: "2 cuts", image: "🥩", desc: "Retail ₱1,050; wholesale ₱980." },
