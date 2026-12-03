@@ -104,6 +104,16 @@ const pool = {
         if (sql.includes("SELECT id FROM admins WHERE id = ?")) {
             return [values[0] === 1 ? [{ id: 1 }] : [], []];
         }
+        if (sql.includes("UPDATE orders SET status = 'Confirmed'")) {
+            const order = orders.find(item => item.id === values[0]);
+            if (!order || order.status !== "Pending") return [{ affectedRows: 0 }, []];
+            order.status = "Confirmed";
+            return [{ affectedRows: 1 }, []];
+        }
+        if (sql.includes("SELECT status FROM orders WHERE id = ?")) {
+            const order = orders.find(item => item.id === values[0]);
+            return [order ? [{ status: order.status }] : [], []];
+        }
         if (sql.includes("FROM orders LEFT JOIN order_items")) return [[], []];
         throw new Error(`Unexpected SQL in test: ${sql}`);
     },
@@ -381,6 +391,8 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     assert.match(adminMarkup, /href="#inventory"/);
     assert.match(adminMarkup, /href="#sales"/);
     assert.match(adminMarkup, /id="sales-chart"/);
+    assert.match(adminMarkup, /data-confirm-order=/);
+    assert.match(adminMarkup, /Confirm Order/);
     assert.match(adminMarkup, /id="sales-total-item-count"/);
     assert.match(adminMarkup, /id="sales-product-breakdown"/);
     assert.match(adminMarkup, /Daily Order Value/);
@@ -421,6 +433,75 @@ test("requires a same-origin authenticated session for admin APIs", async () => 
     });
     assert.equal(login.status, 200);
     const cookie = login.headers.get("set-cookie").split(";")[0];
+
+    const newOrder = await fetch(`${baseUrl}/api/orders`, {
+        method: "POST",
+        headers: originHeaders,
+        body: JSON.stringify({
+            customerName: "Order Customer",
+            customerPhone: "09123456789",
+            orderType: "Retail",
+            items: [{ id: 1, quantity: 1 }]
+        })
+    });
+    assert.equal(newOrder.status, 201);
+    const { id: orderId } = await newOrder.json();
+
+    const unauthorizedConfirm = await fetch(`${baseUrl}/api/admin/orders/${orderId}/confirm`, {
+        method: "PUT",
+        headers: originHeaders,
+        body: "{}"
+    });
+    assert.equal(unauthorizedConfirm.status, 401);
+
+    const invalidOrderId = await fetch(`${baseUrl}/api/admin/orders/not-an-id/confirm`, {
+        method: "PUT",
+        headers: { ...originHeaders, Cookie: cookie },
+        body: "{}"
+    });
+    assert.equal(invalidOrderId.status, 400);
+
+    const confirmedOrder = await fetch(`${baseUrl}/api/admin/orders/${orderId}/confirm`, {
+        method: "PUT",
+        headers: { ...originHeaders, Cookie: cookie },
+        body: "{}"
+    });
+    assert.equal(confirmedOrder.status, 200);
+    assert.equal((await confirmedOrder.json()).status, "Confirmed");
+    assert.equal(orders.find(order => order.id === orderId).status, "Confirmed");
+
+    const alreadyConfirmed = await fetch(`${baseUrl}/api/admin/orders/${orderId}/confirm`, {
+        method: "PUT",
+        headers: { ...originHeaders, Cookie: cookie },
+        body: "{}"
+    });
+    assert.equal(alreadyConfirmed.status, 409);
+
+    const inquiryResponse = await fetch(`${baseUrl}/api/inquiries`, {
+        method: "POST",
+        headers: originHeaders,
+        body: JSON.stringify({
+            customerName: "Inquiry Customer",
+            customerPhone: "09123456789",
+            message: "Please send product details."
+        })
+    });
+    assert.equal(inquiryResponse.status, 201);
+    const { id: inquiryId } = await inquiryResponse.json();
+    const confirmInquiry = await fetch(`${baseUrl}/api/admin/orders/${inquiryId}/confirm`, {
+        method: "PUT",
+        headers: { ...originHeaders, Cookie: cookie },
+        body: "{}"
+    });
+    assert.equal(confirmInquiry.status, 409);
+    assert.equal(orders.find(order => order.id === inquiryId).status, "Pending Inquiry");
+
+    const missingOrder = await fetch(`${baseUrl}/api/admin/orders/999999/confirm`, {
+        method: "PUT",
+        headers: { ...originHeaders, Cookie: cookie },
+        body: "{}"
+    });
+    assert.equal(missingOrder.status, 404);
 
     const session = await fetch(`${baseUrl}/api/admin/session`, { headers: { Cookie: cookie } });
     assert.equal(session.status, 200);

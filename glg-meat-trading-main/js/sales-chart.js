@@ -43,6 +43,7 @@ export function summarizeOrderItems(orders) {
     const productsByName = new Map();
     let totalItems = 0;
     for (const order of orders) {
+        if (order.orderType === "Quick Inquiry") continue;
         if (!Array.isArray(order.items)) {
             throw new TypeError("Each order must include an item list.");
         }

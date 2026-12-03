@@ -29,7 +29,8 @@ test("rejects orders without valid dates or totals", () => {
 test("summarizes ordered quantities by product name", () => {
     const summary = summarizeOrderItems([
         { items: [{ name: "Ribeye", qty: 2 }, { name: "Salmon", qty: 1 }] },
-        { items: [{ name: "Ribeye", qty: 3 }] }
+        { items: [{ name: "Ribeye", qty: 3 }] },
+        { orderType: "Quick Inquiry", items: [{ name: "Inquiry: bulk price", qty: 1 }] }
     ]);
 
     assert.equal(summary.totalItems, 6);

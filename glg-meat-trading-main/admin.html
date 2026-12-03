@@ -178,10 +178,11 @@
                             <th class="p-4">Items Ordered / Inquiry</th>
                             <th class="p-4">Total Amount</th>
                             <th class="p-4">Status</th>
+                            <th class="p-4">Action</th>
                         </tr>
                     </thead>
                     <tbody id="orders-table-body" class="divide-y divide-slate-100 text-sm">
-                        <tr><td colspan="8" class="p-8 text-center text-slate-400">Loading orders from database...</td></tr>
+                        <tr><td colspan="9" class="p-8 text-center text-slate-400">Loading orders from database...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -384,7 +385,7 @@
         async function loadOrders() {
             const tbody = document.getElementById("orders-table-body");
             const salesChart = document.getElementById("sales-chart");
-            tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">Loading orders...</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400">Loading orders...</td></tr>`;
             try {
                 const orders = await request("/api/admin/orders");
                 const dailySales = buildDailySalesSeries(orders);
@@ -419,7 +420,7 @@
                     `).join("")
                     : `<p class="py-4 text-sm text-slate-500">No items in submitted orders yet.</p>`;
                 if (orders.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">No orders or inquiries received yet.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400">No orders or inquiries received yet.</td></tr>`;
                     document.getElementById("stat-total-orders").innerText = "0";
                     document.getElementById("stat-wholesale").innerText = "0";
                     document.getElementById("sales-total-order-value").innerText = "₱0";
@@ -428,6 +429,12 @@
                 const wholesaleCount = orders.filter(order => order.orderType.includes("Wholesale")).length;
                 const totalOrderValue = orders.reduce((total, order) => total + Number(order.totalAmount || 0), 0);
                 tbody.innerHTML = orders.map(order => {
+                    const status = order.status || "Pending";
+                    const statusClass = status === "Confirmed"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : status === "Pending"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-slate-100 text-slate-700";
                     const itemsHtml = order.items.map(item =>
                         `<div class="text-xs">• ${escapeHtml(item.name || "Item")} (${escapeHtml(item.qty || 0)}x)</div>`
                     ).join("");
@@ -440,7 +447,10 @@
                             <td class="p-4">${escapeHtml(order.paymentMethod || "Cash")}</td>
                             <td class="p-4">${itemsHtml}</td>
                             <td class="p-4 font-bold text-dark-900">₱${Number(order.totalAmount || 0).toLocaleString()}</td>
-                            <td class="p-4"><span class="bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-md font-semibold">${escapeHtml(order.status || "Pending")}</span></td>
+                            <td class="p-4"><span class="${statusClass} text-xs px-2.5 py-1 rounded-md font-semibold">${escapeHtml(status)}</span></td>
+                            <td class="p-4">${status === "Pending"
+                                ? `<button type="button" data-confirm-order="${escapeHtml(order.id)}" class="whitespace-nowrap rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-60">Confirm Order</button>`
+                                : `<span class="text-xs text-slate-400">—</span>`}</td>
                         </tr>`;
                 }).join("");
                 document.getElementById("stat-total-orders").innerText = orders.length;
@@ -448,7 +458,7 @@
                 document.getElementById("sales-total-order-value").innerText = `₱${totalOrderValue.toLocaleString()}`;
             } catch (error) {
                 console.error("Could not load orders:", error);
-                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-red-500">${escapeHtml(error.message)}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-red-500">${escapeHtml(error.message)}</td></tr>`;
                 document.getElementById("sales-total-order-value").innerText = "Unavailable";
                 salesChart.innerHTML = `<p class="col-span-7 py-12 text-center text-sm text-red-600">Could not load sales graph.</p>`;
                 document.getElementById("sales-total-item-count").innerText = "Unavailable";
@@ -456,6 +466,33 @@
                 showToast(error.message, "error");
             }
         }
+
+        document.getElementById("orders-table-body").addEventListener("click", async event => {
+            const button = event.target.closest("[data-confirm-order]");
+            if (!button) return;
+            const orderId = Number(button.dataset.confirmOrder);
+            if (!Number.isSafeInteger(orderId) || orderId < 1) {
+                showToast("Invalid order selected.", "error");
+                return;
+            }
+            if (!window.confirm(`Confirm order #${orderId}?`)) return;
+
+            button.disabled = true;
+            button.textContent = "Confirming…";
+            try {
+                await request(`/api/admin/orders/${orderId}/confirm`, {
+                    method: "PUT",
+                    body: "{}"
+                });
+                showToast(`Order #${orderId} confirmed.`);
+                await loadOrders();
+            } catch (error) {
+                console.error("Could not confirm order:", error);
+                button.disabled = false;
+                button.textContent = "Confirm Order";
+                showToast(error.message, "error");
+            }
+        });
 
         async function loadInventory() {
             const grid = document.getElementById("inventory-grid");

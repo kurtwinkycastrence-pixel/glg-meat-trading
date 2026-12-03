@@ -666,6 +666,37 @@ export function createApp({
         }
     });
 
+    admin.put("/orders/:id/confirm", async (request, response) => {
+        const id = Number(request.params.id);
+        if (!Number.isSafeInteger(id) || id < 1) {
+            response.status(400).json({ error: "Enter a valid order ID." });
+            return;
+        }
+
+        try {
+            const [result] = await pool.execute(
+                "UPDATE orders SET status = 'Confirmed' WHERE id = ? AND status = 'Pending'",
+                [id]
+            );
+            if (result.affectedRows === 1) {
+                response.json({ success: true, status: "Confirmed" });
+                return;
+            }
+
+            const [rows] = await pool.execute(
+                "SELECT status FROM orders WHERE id = ? LIMIT 1",
+                [id]
+            );
+            if (!rows.length) {
+                response.status(404).json({ error: "Order not found." });
+                return;
+            }
+            response.status(409).json({ error: "Only pending orders can be confirmed." });
+        } catch (error) {
+            handleError(response, error);
+        }
+    });
+
     admin.get("/orders", async (request, response) => {
         try {
             const [rows] = await pool.execute(
