@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+public/
+npm-debug.log*
+database/*.sqlite
+database/*.sqlite-shm
+database/*.sqlite-wal
+database/postgres-data/
