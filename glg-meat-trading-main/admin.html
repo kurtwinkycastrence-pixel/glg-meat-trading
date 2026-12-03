@@ -21,16 +21,25 @@
             }
         }
     </script>
-</head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
+    <style>
+        .admin-page {
+            background: #f8fafc;
+        }
 
-    <header class="bg-dark-900 text-white shadow-md">
+        .admin-header {
+            border-bottom: 3px solid #dc2626;
+        }
+    </style>
+</head>
+<body class="admin-page text-slate-800 font-sans antialiased min-h-screen">
+
+    <header class="admin-header bg-white text-slate-900 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <img src="assets/images/logo.jpeg.png" alt="GLG Meat Trading logo" class="brand-logo w-10 h-10 rounded-xl object-contain shadow-none">
                 <div>
                     <span class="text-lg font-extrabold tracking-tight block leading-none">ADMIN DASHBOARD</span>
-                    <span class="text-xs text-slate-400">GLG Meat Trading - Novaliches, QC</span>
+                    <span class="text-xs text-slate-500">GLG Meat Trading - Novaliches, QC</span>
                 </div>
             </div>
             <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
@@ -38,6 +47,12 @@
             </a>
         </div>
     </header>
+
+    <div id="admin-toast" class="fixed right-4 top-4 z-50 hidden w-96 max-w-[calc(100%-2rem)] items-start gap-3 rounded-2xl border bg-white p-4 shadow-xl" role="status" aria-live="polite">
+        <i id="admin-toast-icon" class="fa-solid fa-circle-check mt-0.5 text-xl text-emerald-600" aria-hidden="true"></i>
+        <p id="admin-toast-message" class="min-w-0 flex-1 text-sm font-semibold text-slate-700"></p>
+        <button id="admin-toast-close" type="button" class="rounded-lg px-2 text-slate-500 hover:bg-slate-100" aria-label="Close notification">&times;</button>
+    </div>
 
     <main id="admin-dashboard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-6 items-start">
@@ -160,6 +175,10 @@
         const contentForm = document.getElementById("store-content-form");
         const productsEditor = document.getElementById("products-editor");
         const addProductButton = document.getElementById("add-product");
+        const adminToast = document.getElementById("admin-toast");
+        const adminToastIcon = document.getElementById("admin-toast-icon");
+        const adminToastMessage = document.getElementById("admin-toast-message");
+        let adminToastTimeout;
         const productCategories = [
             { value: "beef", label: "Beef" },
             { value: "wagyu", label: "Wagyu" },
@@ -169,6 +188,25 @@
             { value: "seafood", label: "Seafood" }
         ];
         let nextProductId = 1;
+
+        function showToast(message, type = "success") {
+            const styles = {
+                success: { border: "border-emerald-200", icon: "fa-circle-check", color: "text-emerald-600" },
+                error: { border: "border-red-200", icon: "fa-circle-exclamation", color: "text-red-600" },
+                info: { border: "border-slate-200", icon: "fa-circle-info", color: "text-brand-600" }
+            };
+            const style = styles[type] || styles.info;
+            adminToast.className = `fixed right-4 top-4 z-50 flex w-96 max-w-[calc(100%-2rem)] items-start gap-3 rounded-2xl border bg-white p-4 shadow-xl ${style.border}`;
+            adminToastIcon.className = `fa-solid ${style.icon} mt-0.5 text-xl ${style.color}`;
+            adminToastMessage.textContent = message;
+            window.clearTimeout(adminToastTimeout);
+            adminToastTimeout = window.setTimeout(() => adminToast.classList.add("hidden"), 5000);
+        }
+
+        document.getElementById("admin-toast-close").addEventListener("click", () => {
+            window.clearTimeout(adminToastTimeout);
+            adminToast.classList.add("hidden");
+        });
 
         function escapeHtml(value) {
             return String(value).replace(/[&<>"']/g, character => ({
@@ -276,6 +314,7 @@
                 console.error("Could not load storefront content:", error);
                 contentMessage.textContent = error.message;
                 contentMessage.className = "text-sm text-red-700";
+                showToast(error.message, "error");
             }
         }
 
@@ -339,6 +378,7 @@
                 console.error("Could not load orders:", error);
                 tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-red-500">${escapeHtml(error.message)}</td></tr>`;
                 document.getElementById("sales-total-order-value").innerText = "Unavailable";
+                showToast(error.message, "error");
             }
         }
 
@@ -361,6 +401,7 @@
             } catch (error) {
                 console.error("Could not load inventory:", error);
                 grid.innerHTML = `<p class="text-sm text-red-600">${escapeHtml(error.message)}</p>`;
+                showToast(error.message, "error");
             }
         }
 
@@ -395,6 +436,7 @@
             card.remove();
             contentMessage.textContent = `${name} removed. Save Storefront Changes to publish.`;
             contentMessage.className = "text-sm text-slate-600";
+            showToast(`${name} removed. Save your changes to publish.`, "info");
             updateAddProductButton();
         });
 
@@ -412,6 +454,7 @@
                 console.error("Admin sign-out failed:", error);
                 contentMessage.textContent = error.message;
                 contentMessage.className = "text-sm text-red-700";
+                showToast(error.message, "error");
             }
         });
 
@@ -431,11 +474,13 @@
                 });
                 message.textContent = "Inventory quantity saved.";
                 message.className = "text-sm text-emerald-700";
+                showToast("Stock quantity saved.");
                 await loadInventory();
             } catch (error) {
                 console.error("Could not save inventory quantity:", error);
                 message.textContent = error.message;
                 message.className = "text-sm text-red-700";
+                showToast(error.message, "error");
             }
         });
 
@@ -450,10 +495,12 @@
                 await loadInventory();
                 contentMessage.textContent = "Storefront changes saved and published.";
                 contentMessage.className = "text-sm text-emerald-700";
+                showToast("Storefront changes saved and published.");
             } catch (error) {
                 console.error("Could not save storefront content:", error);
                 contentMessage.textContent = error.message;
                 contentMessage.className = "text-sm text-red-700";
+                showToast(error.message, "error");
             }
         });
 
@@ -466,6 +513,7 @@
             console.error("Could not verify admin session:", error);
             contentMessage.textContent = error.message;
             contentMessage.className = "text-sm text-red-700";
+            showToast(error.message, "error");
         }
     </script>
 </body>

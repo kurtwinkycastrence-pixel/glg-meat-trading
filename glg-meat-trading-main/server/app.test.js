@@ -380,6 +380,7 @@ test("keeps customer accounts separate and links signed-in orders to customer hi
     assert.match(adminMarkup, /href="#inventory"/);
     assert.match(adminMarkup, /href="#sales"/);
     assert.match(adminMarkup, /id="sales-total-order-value"/);
+    assert.match(adminMarkup, /id="admin-toast"/);
     assert.doesNotMatch(adminMarkup, /Products \(JSON\)|products-json/);
     assert.equal(adminDashboard.headers.get("cache-control"), "no-store");
     assert.equal((await fetch(`${baseUrl}/api/customer/session`, {
