@@ -181,6 +181,14 @@ select {
     transform: scale(1.35);
 }
 
+.catalog-product-image--chessy-schublig {
+    overflow: hidden;
+}
+
+.catalog-product-image--chessy-schublig img {
+    transform: scale(1.2);
+}
+
 .catalog-product-image--hungarian-cheese img {
     position: absolute;
     top: 50%;
@@ -381,6 +389,10 @@ select {
 
 .product-details-main-image--german-paprika {
     transform: scale(1.35);
+}
+
+.product-details-main-image--chessy-schublig {
+    transform: scale(1.2);
 }
 
 .product-details-emoji {
