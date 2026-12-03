@@ -7,7 +7,7 @@ export const defaultSiteContent = {
         { id: 5, name: "German Paprika", category: "sausages", price: 325, wholesalePrice: 275, unit: "per order", image: "assets/images/german-paprika.png", desc: "Retail ₱325; wholesale ₱275." },
         { id: 6, name: "Breakfast Sausage", category: "sausages", price: 325, wholesalePrice: 275, unit: "per order", image: "🌭", desc: "Retail ₱325; wholesale ₱275." },
         { id: 7, name: "Chessy Schublig", category: "sausages", price: 325, wholesalePrice: 275, unit: "per order", image: "🌭", desc: "Retail ₱325; wholesale ₱275." },
-        { id: 8, name: "Japanese Sausage", category: "sausages", price: 300, wholesalePrice: 250, unit: "per order", image: "🌭", desc: "Retail ₱300; wholesale ₱250." },
+        { id: 8, name: "Japanese Sausage", category: "sausages", price: 300, wholesalePrice: 250, unit: "per order", image: "assets/images/japanese-sausage.png", desc: "Retail ₱300; wholesale ₱250." },
         { id: 9, name: "Mondelli Ribeye (2 Cuts)", category: "imported-steaks", price: 1050, wholesalePrice: 980, unit: "2 cuts", image: "🥩", desc: "Retail ₱1,050; wholesale ₱980." },
         { id: 10, name: "Mondelli Ribeye (3 Cuts)", category: "imported-steaks", price: 1050, wholesalePrice: 980, unit: "3 cuts", image: "🥩", desc: "Retail ₱1,050; wholesale ₱980." },
         { id: 11, name: "Mondelli Ribeye (4 Cuts)", category: "imported-steaks", price: 1050, wholesalePrice: 980, unit: "4 cuts", image: "🥩", desc: "Retail ₱1,050; wholesale ₱980." },

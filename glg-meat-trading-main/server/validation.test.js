@@ -20,6 +20,7 @@ test("validates and normalizes storefront products", () => {
     assert.equal(validateProducts([defaultSiteContent.products[2]])[0].wholesalePrice, 300);
     assert.equal(defaultSiteContent.products.find(item => item.name === "Beef Scrap").image, "assets/images/beef-scrap.png");
     assert.equal(defaultSiteContent.products.find(item => item.name === "German Paprika").image, "assets/images/german-paprika.png");
+    assert.equal(defaultSiteContent.products.find(item => item.name === "Japanese Sausage").image, "assets/images/japanese-sausage.png");
     assert.throws(() => validateProducts([{
         ...defaultSiteContent.products[2],
         wholesalePrice: -1
