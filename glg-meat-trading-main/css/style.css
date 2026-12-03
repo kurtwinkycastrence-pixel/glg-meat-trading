@@ -173,6 +173,14 @@ select {
     object-fit: contain;
 }
 
+.catalog-product-image--german-paprika {
+    overflow: hidden;
+}
+
+.catalog-product-image--german-paprika img {
+    transform: scale(1.8);
+}
+
 .catalog-product-image--hungarian-cheese img {
     position: absolute;
     top: 50%;
@@ -369,6 +377,10 @@ select {
 
 .product-details-main-image--mondelli {
     transform: scale(1.55);
+}
+
+.product-details-main-image--german-paprika {
+    transform: scale(1.8);
 }
 
 .product-details-emoji {
