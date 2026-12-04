@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildDailySalesSeries, summarizeOrderItems } from "./sales-chart.js";
+import { buildDailySalesSeries, buildSalesSeries, summarizeOrderItems } from "./sales-chart.js";
 
 test("builds a seven-day order-value series and ignores older orders", () => {
     const today = new Date(2026, 11, 3, 12);
@@ -25,6 +25,29 @@ test("builds a seven-day order-value series and ignores older orders", () => {
 test("rejects orders without valid dates or totals", () => {
     assert.throws(() => buildDailySalesSeries([{ createdAt: "invalid", totalAmount: 20 }]), /valid date/);
     assert.throws(() => buildDailySalesSeries([{ createdAt: "2026-12-03", totalAmount: -1 }]), /valid date/);
+});
+
+test("builds weekly and monthly order-value series", () => {
+    const today = new Date(2026, 11, 3, 12);
+    const seriesFor = date => ({ createdAt: date.toISOString(), totalAmount: 100 });
+    const weekly = buildSalesSeries([
+        seriesFor(new Date(2026, 11, 3, 12)),
+        seriesFor(new Date(2026, 11, 1, 12)),
+        seriesFor(new Date(2026, 10, 25, 12)),
+        seriesFor(new Date(2026, 10, 25, 12))
+    ], "weekly", today);
+    const monthly = buildSalesSeries([
+        seriesFor(new Date(2026, 11, 3, 12)),
+        seriesFor(new Date(2026, 10, 25, 12)),
+        seriesFor(new Date(2026, 10, 25, 12)),
+        seriesFor(new Date(2026, 4, 25, 12))
+    ], "monthly", today);
+
+    assert.equal(weekly.length, 7);
+    assert.deepEqual(weekly.map(item => item.total), [0, 0, 0, 0, 0, 200, 200]);
+    assert.equal(monthly.length, 6);
+    assert.deepEqual(monthly.map(item => item.total), [0, 0, 0, 0, 200, 100]);
+    assert.throws(() => buildSalesSeries([], "yearly", today), /daily, weekly, or monthly/);
 });
 
 test("summarizes ordered quantities by product name", () => {
