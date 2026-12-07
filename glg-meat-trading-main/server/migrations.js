@@ -1,9 +1,3 @@
-export async function migrateCustomerMessages(connection) {
-    await connection.execute(
-        "CREATE TABLE IF NOT EXISTS customer_messages (id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, customer_id INT UNSIGNED NOT NULL, sender VARCHAR(10) NOT NULL CHECK (sender IN ('customer', 'admin')), message TEXT NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT customer_messages_customer_fk FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE, INDEX customer_messages_thread (customer_id, id))"
-    );
-}
-
 export async function migrateWholesalePrices(connection) {
     const [sausageMigrations] = await connection.execute(
         "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
@@ -243,81 +237,6 @@ export async function migrateWholesalePrices(connection) {
         );
     }
 
-    const [beefScrapImageMigration] = await connection.execute(
-        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
-        ["beef-scrap-image-2026-12"]
-    );
-    if (beefScrapImageMigration.length === 0) {
-        await connection.execute(
-            "UPDATE products SET image = ? WHERE name = ?",
-            ["assets/images/beef-scrap.png", "Beef Scrap"]
-        );
-        await connection.execute(
-            "INSERT INTO app_migrations (migration_key) VALUES (?)",
-            ["beef-scrap-image-2026-12"]
-        );
-    }
-
-    const [germanPaprikaImageMigration] = await connection.execute(
-        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
-        ["german-paprika-image-2026-12"]
-    );
-    if (germanPaprikaImageMigration.length === 0) {
-        await connection.execute(
-            "UPDATE products SET image = ? WHERE name = ?",
-            ["assets/images/german-paprika.png", "German Paprika"]
-        );
-        await connection.execute(
-            "INSERT INTO app_migrations (migration_key) VALUES (?)",
-            ["german-paprika-image-2026-12"]
-        );
-    }
-
-    const [japaneseSausageImageMigration] = await connection.execute(
-        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
-        ["japanese-sausage-image-2026-12"]
-    );
-    if (japaneseSausageImageMigration.length === 0) {
-        await connection.execute(
-            "UPDATE products SET image = ? WHERE name = ?",
-            ["assets/images/japanese-sausage.png", "Japanese Sausage"]
-        );
-        await connection.execute(
-            "INSERT INTO app_migrations (migration_key) VALUES (?)",
-            ["japanese-sausage-image-2026-12"]
-        );
-    }
-
-    const [schubligImageMigration] = await connection.execute(
-        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
-        ["chessy-schublig-image-2026-12"]
-    );
-    if (schubligImageMigration.length === 0) {
-        await connection.execute(
-            "UPDATE products SET image = ? WHERE name = ?",
-            ["assets/images/chessy-schublig.png", "Chessy Schublig"]
-        );
-        await connection.execute(
-            "INSERT INTO app_migrations (migration_key) VALUES (?)",
-            ["chessy-schublig-image-2026-12"]
-        );
-    }
-
-    const [breakfastSausageImageMigration] = await connection.execute(
-        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
-        ["breakfast-sausage-image-2026-12"]
-    );
-    if (breakfastSausageImageMigration.length === 0) {
-        await connection.execute(
-            "UPDATE products SET image = ? WHERE name = ?",
-            ["assets/images/breakfast-sausage.png", "Breakfast Sausage"]
-        );
-        await connection.execute(
-            "INSERT INTO app_migrations (migration_key) VALUES (?)",
-            ["breakfast-sausage-image-2026-12"]
-        );
-    }
-
     const [deliveryMethodColumn] = await connection.execute(
         "SELECT COLUMN_NAME FROM information_schema.columns WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?",
         ["orders", "delivery_method"]
@@ -327,16 +246,4 @@ export async function migrateWholesalePrices(connection) {
             "ALTER TABLE orders ADD COLUMN delivery_method VARCHAR(20) NOT NULL DEFAULT 'Pickup' CHECK (delivery_method IN ('Lalamove', 'Pickup'))"
         );
     }
-
-    const [deliveryAddressColumn] = await connection.execute(
-        "SELECT COLUMN_NAME FROM information_schema.columns WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?",
-        ["orders", "delivery_address"]
-    );
-    if (deliveryAddressColumn.length === 0) {
-        await connection.execute(
-            "ALTER TABLE orders ADD COLUMN delivery_address VARCHAR(500) NULL"
-        );
-    }
-
-    await migrateCustomerMessages(connection);
 }

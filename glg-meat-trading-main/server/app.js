@@ -14,6 +14,8 @@ import {
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const sessionCookieName = "glg_admin_session";
 const customerSessionCookieName = "glg_customer_session";
+const maxStockQuantity = 999999999.999;
+const maxRestockQuantity = 999999999;
 const dummyPasswordHash = bcrypt.hashSync("invalid-admin-password", 12);
 const publicOrderLimit = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -82,7 +84,6 @@ function normalizeOrder(row) {
         customerPhone: row.customer_phone,
         orderType: row.order_type,
         deliveryMethod: row.delivery_method || "Pickup",
-        deliveryAddress: row.delivery_address || null,
         paymentMethod: row.payment_method || "Cash",
         totalAmount: Number(row.total_amount),
         status: row.status,
@@ -157,6 +158,10 @@ export function createApp({
     });
     const customerSessionMiddleware = createSessionMiddleware(customerSessionCookieName);
     const adminSessionMiddleware = createSessionMiddleware(sessionCookieName);
+    const preventPrivateApiCaching = (request, response, next) => {
+        response.setHeader("Cache-Control", "no-store");
+        next();
+    };
 
     app.disable("x-powered-by");
     app.use(express.json({ limit: "100kb", strict: true }));
@@ -166,9 +171,9 @@ export function createApp({
         response.setHeader("X-Frame-Options", "DENY");
         next();
     });
-    app.use("/api/customer", customerSessionMiddleware);
-    app.use("/api/orders", customerSessionMiddleware);
-    app.use("/api/inquiries", customerSessionMiddleware);
+    app.use("/api/customer", preventPrivateApiCaching, customerSessionMiddleware);
+    app.use("/api/orders", preventPrivateApiCaching, customerSessionMiddleware);
+    app.use("/api/inquiries", preventPrivateApiCaching, customerSessionMiddleware);
     app.use("/api/admin", adminSessionMiddleware);
     app.use("/admin.html", adminSessionMiddleware);
 
@@ -198,13 +203,72 @@ export function createApp({
         }
     });
 
-    async function saveOrder(order, items, totalAmount, customerId = null) {
+    class StockUnavailableError extends Error {
+        constructor(productId, productName, availableQuantity) {
+            super(`Only ${availableQuantity.toLocaleString("en-PH", { maximumFractionDigits: 3 })} ${productName} available. Please update your cart.`);
+            this.productId = productId;
+            this.availableQuantity = availableQuantity;
+        }
+    }
+
+    class ProductUnavailableError extends Error {
+        constructor(productId) {
+            super("One or more selected products are no longer available.");
+            this.productId = productId;
+        }
+    }
+
+    async function saveOrder(order, items, totalAmount, customerId = null, reserveInventory = false) {
         const connection = await pool.getConnection();
         try {
             await connection.beginTransaction();
+            if (reserveInventory) {
+                const requestedByProduct = new Map();
+                for (const item of items) {
+                    const existing = requestedByProduct.get(item.productId);
+                    if (existing) existing.quantity += item.quantity;
+                    else requestedByProduct.set(item.productId, {
+                        quantity: item.quantity,
+                        name: item.name
+                    });
+                }
+
+                const productIds = [...requestedByProduct.keys()].sort((first, second) => first - second);
+                const placeholders = productIds.map(() => "?").join(", ");
+                const [stockRows] = await connection.execute(
+                    `SELECT id, stock_quantity FROM products WHERE id IN (${placeholders}) ORDER BY id FOR UPDATE`,
+                    productIds
+                );
+                const stockById = new Map(stockRows.map(row => [Number(row.id), row.stock_quantity]));
+                const stockUpdates = [];
+                for (const productId of productIds) {
+                    if (!stockById.has(productId)) throw new ProductUnavailableError(productId);
+                    const currentStock = stockById.get(productId);
+                    if (currentStock === null) continue;
+
+                    const availableMilliunits = Math.round(Number(currentStock) * 1000);
+                    const requestedMilliunits = requestedByProduct.get(productId).quantity * 1000;
+                    if (!Number.isFinite(availableMilliunits) || availableMilliunits < requestedMilliunits) {
+                        throw new StockUnavailableError(
+                            productId,
+                            requestedByProduct.get(productId).name,
+                            Math.max(0, availableMilliunits) / 1000
+                        );
+                    }
+                    stockUpdates.push([availableMilliunits - requestedMilliunits, productId]);
+                }
+
+                for (const [remainingMilliunits, productId] of stockUpdates) {
+                    await connection.execute(
+                        "UPDATE products SET stock_quantity = ? WHERE id = ?",
+                        [remainingMilliunits / 1000, productId]
+                    );
+                }
+            }
+
             const [insertResult] = await connection.execute(
-                "INSERT INTO orders (customer_id, customer_name, customer_phone, order_type, delivery_method, delivery_address, payment_method, total_amount, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                [customerId, order.customerName, order.customerPhone, order.orderType, order.deliveryMethod || "Pickup", order.deliveryAddress ?? null, order.paymentMethod || "Cash", totalAmount, order.orderType === "Quick Inquiry" ? "Pending Inquiry" : "Pending"]
+                "INSERT INTO orders (customer_id, customer_name, customer_phone, order_type, delivery_method, payment_method, total_amount, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                [customerId, order.customerName, order.customerPhone, order.orderType, order.deliveryMethod || "Pickup", order.paymentMethod || "Cash", totalAmount, order.orderType === "Quick Inquiry" ? "Pending Inquiry" : "Pending"]
             );
             for (const item of items) {
                 await connection.execute(
@@ -246,7 +310,15 @@ export function createApp({
         }
     }
 
-    app.post("/api/orders", attachOptionalCustomer, publicOrderLimit, async (request, response) => {
+    function requireCustomerAccount(request, response, next) {
+        if (!request.session?.customerId) {
+            response.status(401).json({ error: "Please create or sign in to a customer account before placing an order." });
+            return;
+        }
+        attachOptionalCustomer(request, response, next);
+    }
+
+    app.post("/api/orders", requireCustomerAccount, publicOrderLimit, async (request, response) => {
         let order;
         try {
             order = validateOrder(request.body);
@@ -294,9 +366,26 @@ export function createApp({
                 ...order,
                 customerName: request.customer?.full_name || order.customerName,
                 customerPhone: request.customer?.phone || order.customerPhone
-            }, items, totalAmount, request.customer?.id ?? null);
+            }, items, totalAmount, request.customer?.id ?? null, true);
             response.status(201).json({ id: Number(orderId) });
         } catch (error) {
+            if (error instanceof StockUnavailableError) {
+                response.status(409).json({
+                    error: error.message,
+                    stock: {
+                        productId: error.productId,
+                        availableQuantity: error.availableQuantity
+                    }
+                });
+                return;
+            }
+            if (error instanceof ProductUnavailableError) {
+                response.status(409).json({
+                    error: error.message,
+                    productId: error.productId
+                });
+                return;
+            }
             handleError(response, error);
         }
     });
@@ -458,7 +547,7 @@ export function createApp({
     customer.get("/orders", async (request, response) => {
         try {
             const [rows] = await pool.execute(
-                "SELECT orders.id, orders.customer_name, orders.customer_phone, orders.order_type, orders.delivery_method, orders.delivery_address, orders.payment_method, orders.total_amount, orders.status, orders.created_at, order_items.product_name, order_items.quantity, order_items.unit_price FROM orders LEFT JOIN order_items ON order_items.order_id = orders.id WHERE orders.customer_id = ? ORDER BY orders.created_at DESC, orders.id DESC",
+                "SELECT orders.id, orders.customer_name, orders.customer_phone, orders.order_type, orders.delivery_method, orders.payment_method, orders.total_amount, orders.status, orders.created_at, order_items.product_name, order_items.quantity, order_items.unit_price FROM orders LEFT JOIN order_items ON order_items.order_id = orders.id WHERE orders.customer_id = ? ORDER BY orders.created_at DESC, orders.id DESC",
                 [request.customer.id]
             );
             const orders = new Map();
@@ -477,83 +566,6 @@ export function createApp({
                 }
             }
             response.json([...orders.values()]);
-        } catch (error) {
-            handleError(response, error);
-        }
-    });
-
-    customer.get("/messages", async (request, response) => {
-        const after = request.query.after === undefined ? 0 : Number(request.query.after);
-        if (!Number.isSafeInteger(after) || after < 0) {
-            response.status(400).json({ error: "Enter a valid message cursor." });
-            return;
-        }
-
-        try {
-            const [rows] = await pool.execute(
-                "SELECT id, sender, message, created_at FROM customer_messages WHERE customer_id = ? AND id > ? ORDER BY id ASC LIMIT 100",
-                [request.customer.id, after]
-            );
-            response.json(rows.map(row => ({
-                id: Number(row.id),
-                sender: row.sender,
-                message: row.message,
-                createdAt: row.created_at
-            })));
-        } catch (error) {
-            handleError(response, error);
-        }
-    });
-
-    customer.post("/messages", async (request, response) => {
-        const message = typeof request.body?.message === "string" ? request.body.message.trim() : "";
-        if (!message || message.length > 2000) {
-            response.status(400).json({ error: "Enter a message of 1 to 2000 characters." });
-            return;
-        }
-
-        try {
-            const [result] = await pool.execute(
-                "INSERT INTO customer_messages (customer_id, sender, message) VALUES (?, 'customer', ?)",
-                [request.customer.id, message]
-            );
-            response.status(201).json({
-                id: Number(result.insertId),
-                sender: "customer",
-                message,
-                createdAt: new Date()
-            });
-        } catch (error) {
-            handleError(response, error);
-        }
-    });
-
-    customer.put("/orders/:id/cancel", async (request, response) => {
-        const id = Number(request.params.id);
-        if (!Number.isSafeInteger(id) || id < 1) {
-            response.status(400).json({ error: "Enter a valid order ID." });
-            return;
-        }
-
-        try {
-            const [result] = await pool.execute(
-                "UPDATE orders SET status = 'Cancelled' WHERE id = ? AND customer_id = ? AND status = 'Pending' AND order_type <> 'Quick Inquiry'",
-                [id, request.customer.id]
-            );
-            if (result.affectedRows === 1) {
-                response.json({ success: true, status: "Cancelled" });
-                return;
-            }
-
-            const [rows] = await pool.execute(
-                "SELECT status, order_type FROM orders WHERE id = ? AND customer_id = ? LIMIT 1",
-                [id, request.customer.id]
-            );
-            if (!rows.length) {
-                response.status(404).json({ error: "Order not found." });
-                return;
-            }
-            response.status(409).json({ error: "Only pending orders can be cancelled." });
         } catch (error) {
             handleError(response, error);
         }
@@ -638,84 +650,6 @@ export function createApp({
         }
     });
 
-    admin.get("/chats", async (request, response) => {
-        try {
-            const [rows] = await pool.execute(
-                "SELECT customers.id, customers.full_name, customers.email, (SELECT message FROM customer_messages WHERE customer_id = customers.id ORDER BY id DESC LIMIT 1) AS last_message, (SELECT created_at FROM customer_messages WHERE customer_id = customers.id ORDER BY id DESC LIMIT 1) AS last_message_at FROM customers ORDER BY last_message_at DESC, customers.full_name, customers.id"
-            );
-            response.json(rows.map(row => ({
-                customerId: Number(row.id),
-                customerName: row.full_name,
-                email: row.email,
-                lastMessage: row.last_message,
-                lastMessageAt: row.last_message_at
-            })));
-        } catch (error) {
-            handleError(response, error);
-        }
-    });
-
-    admin.get("/chats/:customerId/messages", async (request, response) => {
-        const customerId = Number(request.params.customerId);
-        const after = request.query.after === undefined ? 0 : Number(request.query.after);
-        if (!Number.isSafeInteger(customerId) || customerId < 1
-            || !Number.isSafeInteger(after) || after < 0) {
-            response.status(400).json({ error: "Enter a valid conversation and message cursor." });
-            return;
-        }
-
-        try {
-            const [rows] = await pool.execute(
-                "SELECT id, sender, message, created_at FROM customer_messages WHERE customer_id = ? AND id > ? ORDER BY id ASC LIMIT 100",
-                [customerId, after]
-            );
-            response.json(rows.map(row => ({
-                id: Number(row.id),
-                sender: row.sender,
-                message: row.message,
-                createdAt: row.created_at
-            })));
-        } catch (error) {
-            handleError(response, error);
-        }
-    });
-
-    admin.post("/chats/:customerId/messages", async (request, response) => {
-        const customerId = Number(request.params.customerId);
-        const message = typeof request.body?.message === "string" ? request.body.message.trim() : "";
-        if (!Number.isSafeInteger(customerId) || customerId < 1) {
-            response.status(400).json({ error: "Enter a valid customer ID." });
-            return;
-        }
-        if (!message || message.length > 2000) {
-            response.status(400).json({ error: "Enter a message of 1 to 2000 characters." });
-            return;
-        }
-
-        try {
-            const [customers] = await pool.execute(
-                "SELECT id FROM customers WHERE id = ? LIMIT 1",
-                [customerId]
-            );
-            if (!customers.length) {
-                response.status(404).json({ error: "Customer not found." });
-                return;
-            }
-            const [result] = await pool.execute(
-                "INSERT INTO customer_messages (customer_id, sender, message) VALUES (?, 'admin', ?)",
-                [customerId, message]
-            );
-            response.status(201).json({
-                id: Number(result.insertId),
-                sender: "admin",
-                message,
-                createdAt: new Date()
-            });
-        } catch (error) {
-            handleError(response, error);
-        }
-    });
-
     admin.get("/content", async (request, response) => {
         try {
             const [contentRows] = await pool.execute(
@@ -789,6 +723,39 @@ export function createApp({
         }
     });
 
+    admin.post("/inventory/:id/restock", async (request, response) => {
+        const id = Number(request.params.id);
+        const quantity = request.body?.quantity;
+        if (!Number.isInteger(id) || id < 1
+            || !Number.isInteger(quantity)
+            || quantity <= 0
+            || quantity > maxRestockQuantity) {
+            response.status(400).json({ error: "Enter a whole-number quantity greater than zero." });
+            return;
+        }
+        try {
+            const [result] = await pool.execute(
+                "UPDATE products SET stock_quantity = COALESCE(stock_quantity, 0) + ? WHERE id = ? AND COALESCE(stock_quantity, 0) <= ?",
+                [quantity, id, maxStockQuantity - quantity]
+            );
+            if (!result.affectedRows) {
+                const [rows] = await pool.execute(
+                    "SELECT id FROM products WHERE id = ?",
+                    [id]
+                );
+                if (!rows.length) {
+                    response.status(404).json({ error: "Product not found." });
+                    return;
+                }
+                response.status(400).json({ error: "The added quantity exceeds the maximum stock." });
+                return;
+            }
+            response.json({ success: true });
+        } catch (error) {
+            handleError(response, error);
+        }
+    });
+
     admin.put("/inventory/:id", async (request, response) => {
         const id = Number(request.params.id);
         const quantity = request.body?.stockQuantity;
@@ -797,7 +764,7 @@ export function createApp({
                 && (typeof quantity !== "number"
                     || !Number.isFinite(quantity)
                     || quantity < 0
-                    || quantity > 999999999.999))) {
+                    || quantity > maxStockQuantity))) {
             response.status(400).json({ error: "Enter a valid product and stock quantity." });
             return;
         }
@@ -822,41 +789,10 @@ export function createApp({
         }
     });
 
-    admin.put("/orders/:id/confirm", async (request, response) => {
-        const id = Number(request.params.id);
-        if (!Number.isSafeInteger(id) || id < 1) {
-            response.status(400).json({ error: "Enter a valid order ID." });
-            return;
-        }
-
-        try {
-            const [result] = await pool.execute(
-                "UPDATE orders SET status = 'Confirmed' WHERE id = ? AND status = 'Pending'",
-                [id]
-            );
-            if (result.affectedRows === 1) {
-                response.json({ success: true, status: "Confirmed" });
-                return;
-            }
-
-            const [rows] = await pool.execute(
-                "SELECT status FROM orders WHERE id = ? LIMIT 1",
-                [id]
-            );
-            if (!rows.length) {
-                response.status(404).json({ error: "Order not found." });
-                return;
-            }
-            response.status(409).json({ error: "Only pending orders can be confirmed." });
-        } catch (error) {
-            handleError(response, error);
-        }
-    });
-
     admin.get("/orders", async (request, response) => {
         try {
             const [rows] = await pool.execute(
-                "SELECT orders.id, orders.customer_name, orders.customer_phone, orders.order_type, orders.delivery_method, orders.delivery_address, orders.payment_method, orders.total_amount, orders.status, orders.created_at, order_items.product_name, order_items.quantity, order_items.unit_price FROM orders LEFT JOIN order_items ON order_items.order_id = orders.id ORDER BY orders.created_at DESC, orders.id DESC"
+                "SELECT orders.id, orders.customer_name, orders.customer_phone, orders.order_type, orders.delivery_method, orders.payment_method, orders.total_amount, orders.status, orders.created_at, order_items.product_name, order_items.quantity, order_items.unit_price FROM orders LEFT JOIN order_items ON order_items.order_id = orders.id ORDER BY orders.created_at DESC, orders.id DESC"
             );
             const orders = new Map();
             for (const row of rows) {

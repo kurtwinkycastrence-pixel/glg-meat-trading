@@ -18,11 +18,6 @@ test("validates and normalizes storefront products", () => {
     assert.equal(product.stockQuantity, null);
     assert.equal(validateProducts([{ ...defaultSiteContent.products[0], stockQuantity: 12.5 }])[0].stockQuantity, 12.5);
     assert.equal(validateProducts([defaultSiteContent.products[2]])[0].wholesalePrice, 300);
-    assert.equal(defaultSiteContent.products.find(item => item.name === "Beef Scrap").image, "assets/images/beef-scrap.png");
-    assert.equal(defaultSiteContent.products.find(item => item.name === "German Paprika").image, "assets/images/german-paprika.png");
-    assert.equal(defaultSiteContent.products.find(item => item.name === "Japanese Sausage").image, "assets/images/japanese-sausage.png");
-    assert.equal(defaultSiteContent.products.find(item => item.name === "Chessy Schublig").image, "assets/images/chessy-schublig.png");
-    assert.equal(defaultSiteContent.products.find(item => item.name === "Breakfast Sausage").image, "assets/images/breakfast-sausage.png");
     assert.throws(() => validateProducts([{
         ...defaultSiteContent.products[2],
         wholesalePrice: -1
@@ -152,13 +147,11 @@ test("normalizes valid orders and rejects invalid quantities", () => {
         customerPhone: " 09123456789 ",
         orderType: "Retail",
         deliveryMethod: "Lalamove",
-        deliveryAddress: "  123 Sample Street, Quezon City  ",
         paymentMethod: "GCash",
         items: [{ id: 1, quantity: 2 }]
     });
     assert.equal(order.customerName, "Customer");
     assert.equal(order.deliveryMethod, "Lalamove");
-    assert.equal(order.deliveryAddress, "123 Sample Street, Quezon City");
     assert.equal(order.paymentMethod, "GCash");
     assert.deepEqual(order.items, [{ id: 1, quantity: 2 }]);
     assert.equal(validateOrder({
@@ -167,40 +160,6 @@ test("normalizes valid orders and rejects invalid quantities", () => {
         orderType: "Retail",
         items: [{ id: 1, quantity: 1 }]
     }).deliveryMethod, "Pickup");
-    assert.equal(validateOrder({
-        customerName: "Customer",
-        customerPhone: "09123456789",
-        orderType: "Retail",
-        deliveryMethod: "Pickup",
-        paymentMethod: "Cash",
-        items: [{ id: 1, quantity: 1 }]
-    }).deliveryAddress, null);
-    assert.throws(() => validateOrder({
-        customerName: "Customer",
-        customerPhone: "09123456789",
-        orderType: "Retail",
-        deliveryMethod: "Lalamove",
-        paymentMethod: "GCash",
-        items: [{ id: 1, quantity: 1 }]
-    }), /delivery address/);
-    assert.throws(() => validateOrder({
-        customerName: "Customer",
-        customerPhone: "09123456789",
-        orderType: "Retail",
-        deliveryMethod: "Lalamove",
-        deliveryAddress: "123 Sample Street",
-        paymentMethod: "Cash",
-        items: [{ id: 1, quantity: 1 }]
-    }), /online payment/);
-    assert.throws(() => validateOrder({
-        customerName: "Customer",
-        customerPhone: "09123456789",
-        orderType: "Retail",
-        deliveryMethod: "Lalamove",
-        deliveryAddress: "x".repeat(501),
-        paymentMethod: "GCash",
-        items: [{ id: 1, quantity: 1 }]
-    }), /500 characters/);
     assert.throws(() => validateOrder({
         customerName: "Customer",
         customerPhone: "09123456789",

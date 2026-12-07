@@ -108,25 +108,6 @@ export function validateOrder(input) {
         throw new Error("Enter your name, contact number, order type, and at least one valid item.");
     }
 
-    const deliveryMethod = input.deliveryMethod || "Pickup";
-    const paymentMethod = input.paymentMethod || "Cash";
-    if (input.deliveryAddress !== undefined
-        && input.deliveryAddress !== null
-        && typeof input.deliveryAddress !== "string") {
-        throw new Error("Delivery address must be text.");
-    }
-    const rawDeliveryAddress = typeof input.deliveryAddress === "string" ? input.deliveryAddress : "";
-    if (rawDeliveryAddress.length > 500) {
-        throw new Error("Delivery address must be 500 characters or fewer.");
-    }
-    const deliveryAddress = rawDeliveryAddress.trim();
-    if (deliveryMethod === "Lalamove" && !deliveryAddress) {
-        throw new Error("Enter a delivery address for Lalamove.");
-    }
-    if (deliveryMethod === "Lalamove" && paymentMethod === "Cash") {
-        throw new Error("Lalamove delivery requires online payment. Choose GCash or PayMaya.");
-    }
-
     const items = input.items.map(item => {
         if (!isPlainObject(item)
             || !Number.isInteger(item.id)
@@ -143,9 +124,8 @@ export function validateOrder(input) {
         customerName: input.customerName.trim(),
         customerPhone: input.customerPhone.trim(),
         orderType: input.orderType,
-        deliveryMethod,
-        deliveryAddress: deliveryMethod === "Lalamove" ? deliveryAddress : null,
-        paymentMethod,
+        deliveryMethod: input.deliveryMethod || "Pickup",
+        paymentMethod: input.paymentMethod || "Cash",
         items
     };
 }

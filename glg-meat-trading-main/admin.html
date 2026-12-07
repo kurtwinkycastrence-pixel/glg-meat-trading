@@ -22,324 +22,155 @@
         }
     </script>
 </head>
-<body class="admin-page text-slate-800 font-sans antialiased min-h-screen">
-
-    <header class="admin-header bg-white text-slate-900 shadow-sm">
-        <div class="admin-header-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <button id="admin-mobile-nav-toggle" type="button" class="admin-mobile-nav-toggle" aria-controls="admin-shortcuts" aria-expanded="false" aria-label="Toggle admin navigation">
-                <i class="fa-solid fa-bars" aria-hidden="true"></i>
-            </button>
-            <div class="admin-welcome">
-                <strong>Welcome back, Admin!</strong>
-                <time id="admin-current-date"></time>
+<body class="admin-page bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
+    <div class="admin-app">
+        <aside id="admin-sidebar" class="admin-sidebar" aria-label="Admin navigation">
+            <a class="admin-brand" href="#overview" aria-label="GLG Meat Trading dashboard">
+                <img src="assets/images/logo.jpeg.png" alt="">
+                <span><strong>GLG MEAT TRADING</strong><small>ADMIN WORKSPACE</small></span>
+            </a>
+            <p class="admin-nav-label">WORKSPACE</p>
+            <nav class="admin-nav">
+                <a class="admin-nav-link is-active" href="#overview"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Dashboard</span></a>
+                <a class="admin-nav-link" href="#products"><i class="fa-solid fa-drumstick-bite" aria-hidden="true"></i><span>Products</span></a>
+                <a class="admin-nav-link" href="#inventory"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span>Inventory</span></a>
+                <a class="admin-nav-link" href="#orders"><i class="fa-solid fa-receipt" aria-hidden="true"></i><span>Orders &amp; Inquiries</span><span id="sidebar-order-count" class="admin-nav-count">—</span></a>
+                <a class="admin-nav-link" href="#customers"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Customers</span></a>
+                <a class="admin-nav-link" href="#analytics"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Sales &amp; Reports</span></a>
+            </nav>
+            <p class="admin-nav-label admin-nav-label--secondary">MANAGEMENT</p>
+            <nav class="admin-nav">
+                <span class="admin-nav-link is-unavailable" aria-disabled="true" title="Supplier data is not available in the current admin API"><i class="fa-solid fa-truck-field" aria-hidden="true"></i><span>Suppliers</span><small>Unavailable</small></span>
+                <span class="admin-nav-link is-unavailable" aria-disabled="true" title="User management is not available in the current admin API"><i class="fa-solid fa-user-gear" aria-hidden="true"></i><span>User Management</span><small>Unavailable</small></span>
+                <a class="admin-nav-link" href="#storefront"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Store Settings</span></a>
+            </nav>
+            <div class="admin-sidebar-bottom">
+                <a class="admin-website-link" href="index.html"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> View Storefront</a>
+                <button id="admin-sign-out" class="admin-logout" type="button"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign Out</button>
+                <div class="admin-sidebar-footnote">GLG Meat Trading<br>Novaliches, Quezon City</div>
             </div>
-            <label class="admin-search">
-                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                <input id="admin-search" type="search" placeholder="Search orders and products" aria-label="Search orders and products">
-            </label>
-            <div class="flex items-center gap-2">
-                <div class="admin-profile-chip" aria-label="Administrator account">
-                    <span class="admin-profile-avatar">A</span>
-                    <span class="hidden sm:inline">Admin</span>
+        </aside>
+        <button id="admin-mobile-overlay" class="admin-mobile-overlay" type="button" aria-label="Close navigation" tabindex="-1"></button>
+
+        <div class="admin-workspace">
+            <header class="admin-topbar">
+                <div class="admin-topbar-start">
+                    <button id="admin-menu-toggle" class="admin-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="admin-sidebar"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+                    <label class="admin-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="admin-search-input" type="search" placeholder="Search orders, customers, products..." autocomplete="off"><kbd>Ctrl K</kbd></label>
                 </div>
-                <button id="admin-sign-out" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-4 py-2 rounded-xl text-sm font-semibold">
-                    <i class="fa-solid fa-right-from-bracket sm:mr-1" aria-hidden="true"></i><span class="hidden sm:inline">Sign Out</span>
-                </button>
-                <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-white px-2 sm:px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
-                    <i class="fa-solid fa-store sm:mr-1" aria-hidden="true"></i><span class="hidden sm:inline">View Website</span>
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <div id="admin-toast" class="fixed right-4 top-4 z-50 hidden w-96 max-w-[calc(100%-2rem)] items-start gap-3 rounded-2xl border bg-white p-4 shadow-xl" role="status" aria-live="polite">
-        <i id="admin-toast-icon" class="fa-solid fa-circle-check mt-0.5 text-xl text-emerald-600" aria-hidden="true"></i>
-        <p id="admin-toast-message" class="min-w-0 flex-1 text-sm font-semibold text-slate-700"></p>
-        <button id="admin-toast-close" type="button" class="rounded-lg px-2 text-slate-500 hover:bg-slate-100" aria-label="Close notification">&times;</button>
-    </div>
-
-    <main id="admin-dashboard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-6 items-start">
-            <aside class="admin-sidebar lg:sticky lg:top-6 lg:self-start bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-                <a class="admin-sidebar-brand" href="#overview" aria-label="GLG Meat Trading dashboard">
-                    <img src="assets/images/logo.jpeg.png" alt="" class="w-10 h-10 rounded-xl object-contain">
-                    <span><strong>GLG Meat Trading</strong><small>ADMIN CONSOLE</small></span>
-                </a>
-                <h2 class="px-3 pb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Workspace</h2>
-                <nav id="admin-shortcuts" aria-label="Admin shortcuts" class="flex gap-2 overflow-x-auto lg:flex-col">
-                    <a href="#overview" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-chart-pie w-5" aria-hidden="true"></i> Dashboard</a>
-                    <a href="#sales" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-chart-line w-5" aria-hidden="true"></i> Sales &amp; Reports</a>
-                    <a href="#orders" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-receipt w-5" aria-hidden="true"></i> Orders</a>
-                    <a href="#messages" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-users w-5" aria-hidden="true"></i> Customers &amp; Chat</a>
-                    <a href="#inventory" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-boxes-stacked w-5" aria-hidden="true"></i> Inventory</a>
-                    <a href="#products" class="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-tags w-5" aria-hidden="true"></i> Products</a>
-                </nav>
-            </aside>
-
-            <div class="min-w-0 space-y-8">
-        <section id="products" class="hidden scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                    <h2 class="text-xl font-extrabold text-dark-900">Storefront Content</h2>
-                    <p class="text-slate-500 text-sm">Edit the text shown on the public website and manage products and prices.</p>
+                <div class="admin-topbar-end">
+                    <p id="admin-current-date" class="admin-current-date"></p>
+                    <a class="admin-notifications" href="#orders" aria-label="Open order notifications"><i class="fa-regular fa-bell" aria-hidden="true"></i><span id="admin-notification-count" class="admin-notification-count">—</span></a>
+                    <details class="admin-profile">
+                        <summary aria-label="Admin account menu"><span id="admin-avatar" class="admin-avatar">A</span><span class="admin-profile-copy"><strong>Administrator</strong><small id="admin-email">Loading account...</small></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="admin-profile-menu"><span id="admin-profile-email">Signed in admin</span><button type="button" onclick="document.getElementById('admin-sign-out').click()"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign Out</button></div>
+                    </details>
                 </div>
-            </div>
-            <details id="storefront-editor" class="space-y-6">
-                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-700 hover:border-brand-200 hover:bg-brand-50">
-                    <span>Edit storefront content and products</span>
-                    <span class="flex items-center gap-3">
-                        <span id="storefront-product-count" class="rounded-full bg-white px-3 py-1 text-xs text-slate-500">Loading products…</span>
-                        <i class="storefront-editor-chevron fa-solid fa-chevron-down text-xs text-brand-600 transition-transform" aria-hidden="true"></i>
-                    </span>
-                </summary>
-                <form id="store-content-form" class="space-y-6">
-                    <div id="content-fields" class="grid md:grid-cols-2 gap-4"></div>
-                    <div class="space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-                            <div>
-                                <h3 class="font-bold text-dark-900">Products</h3>
-                                <p class="text-slate-500 text-xs">Edit product details in the fields below. Save Storefront Changes to publish.</p>
+            </header>
+
+            <main id="admin-dashboard" class="admin-dashboard">
+                <section id="overview" class="admin-welcome">
+                    <div><p class="admin-eyebrow"><span></span> STORE OPERATIONS</p><h1>Welcome back, Admin!</h1><p>Your store at a glance. Here is what is happening today.</p></div>
+                    <a class="admin-primary-button" href="#orders"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Review orders</a>
+                </section>
+
+                <section class="admin-stats" aria-label="Store statistics">
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--sales"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Total Sales</p><strong id="stat-sales">Not tracked</strong><span>Payment completion is not recorded</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--revenue"><i class="fa-solid fa-peso-sign" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Total Revenue</p><strong id="stat-revenue">—</strong><span>Submitted order value, not confirmed payments</span><small id="stat-revenue-trend" class="admin-stat-trend" hidden></small></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--products"><i class="fa-solid fa-cubes-stacked" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Total Products</p><strong id="stat-products">—</strong><span>Products in the live catalog</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--orders"><i class="fa-solid fa-receipt" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Total Orders</p><strong id="stat-total-orders">—</strong><span>Excludes quick inquiries</span><small id="stat-orders-trend" class="admin-stat-trend" hidden></small></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--stock"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Low Stock Products</p><strong id="stat-low-stock">—</strong><span>Tracked stock above 0 and up to 5 units</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--customers"><i class="fa-solid fa-users" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Customer Contacts</p><strong id="stat-customers">—</strong><span>Unique order and inquiry contacts</span></div></article>
+                </section>
+
+                <section id="analytics" class="admin-panel admin-analytics">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">SALES ANALYTICS</p><h2>Order value overview</h2><p>Based on submitted orders; inquiries are excluded.</p></div><div class="admin-period-tabs" role="group" aria-label="Chart period"><button type="button" data-chart-period="day">Daily</button><button type="button" data-chart-period="week" class="is-selected">Weekly</button><button type="button" data-chart-period="month">Monthly</button></div></div>
+                    <div class="admin-analytics-summary"><div><span>Selected period value</span><strong id="analytics-revenue">—</strong></div><div><span>Orders in period</span><strong id="analytics-orders">—</strong></div><p id="analytics-comparison" class="admin-comparison"></p></div>
+                    <div id="sales-chart" class="admin-chart" role="img" aria-label="Order value trend chart"><p class="admin-empty-state">Loading order history…</p></div>
+                </section>
+
+                <section id="products" class="admin-panel admin-products-panel">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">CATALOG SNAPSHOT</p><h2>Product overview</h2><p>Live product pricing and the current tracked stock status.</p></div><a class="admin-text-link" href="#inventory">Manage inventory <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+                    <div id="product-overview-grid" class="admin-product-grid"><p class="admin-empty-state">Loading products…</p></div>
+                    <button id="product-list-toggle" class="admin-load-more" type="button" hidden>Show all products</button>
+                </section>
+
+                <section id="orders" class="admin-panel admin-table-panel">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">CUSTOMER ACTIVITY</p><h2>Recent orders &amp; inquiries</h2><p>Order records from the live database; inquiries are clearly labeled.</p></div><button type="button" class="admin-secondary-button" onclick="loadOrders()"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Refresh</button></div>
+                    <div class="admin-table-wrap"><table class="admin-data-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Products / Request</th><th>Order Date</th><th>Total</th><th>Payment Method</th><th>Order Status</th><th>Action</th></tr></thead><tbody id="orders-table-body"><tr><td colspan="8" class="admin-table-message">Loading orders from database…</td></tr></tbody></table></div>
+                </section>
+
+                <div class="admin-lower-grid">
+                    <section id="customers" class="admin-panel admin-table-panel">
+                        <div class="admin-panel-heading"><div><p class="admin-panel-kicker">CUSTOMER DIRECTORY</p><h2>Recent customer contacts</h2><p>Unique contacts found in submitted orders and inquiries.</p></div></div>
+                        <div class="admin-table-wrap"><table class="admin-data-table"><thead><tr><th>Customer</th><th>Contact</th><th>Requests</th><th>Last seen</th></tr></thead><tbody id="customers-table-body"><tr><td colspan="4" class="admin-table-message">Loading customer contacts…</td></tr></tbody></table></div>
+                    </section>
+                    <section class="admin-panel admin-activity-panel">
+                        <div class="admin-panel-heading"><div><p class="admin-panel-kicker">LIVE FEED</p><h2>Recent activity</h2><p>Derived from the order history.</p></div></div>
+                        <div id="recent-activity-list" class="admin-activity-list"><p class="admin-empty-state">Loading recent activity…</p></div>
+                    </section>
+                </div>
+
+                <section id="inventory" class="admin-panel admin-inventory-panel">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">STOCK CONTROL</p><h2>Inventory management</h2><p>Restock products or set the exact available quantity. Leave the quantity blank to mark stock as untracked.</p></div></div>
+                    <div id="inventory-grid" class="admin-inventory-grid"></div><p id="inventory-message" class="admin-feedback" role="status"></p>
+                </section>
+
+                <section id="storefront" class="admin-panel admin-storefront-panel">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">WEBSITE SETTINGS</p><h2>Storefront Content</h2><p>Edit the text and product catalog shown on the public website.</p></div></div>
+                    <form id="store-content-form" class="admin-storefront-form">
+                        <div id="content-fields" class="admin-content-fields"></div>
+                        <section class="admin-catalog-editor" aria-labelledby="product-catalog-heading">
+                            <div class="admin-catalog-toolbar">
+                                <div>
+                                    <h3 id="product-catalog-heading">Product catalog</h3>
+                                    <p>Edit products using the fields below.</p>
+                                    <p id="product-catalog-count" class="admin-catalog-count" aria-live="polite"></p>
+                                </div>
+                                <button id="add-catalog-product" class="admin-secondary-button" type="button">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Add product
+                                </button>
                             </div>
-                            <button id="add-product" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold">Add Product</button>
-                        </div>
-                        <div id="products-editor" class="grid md:grid-cols-2 gap-4"></div>
-                    </div>
-                    <p id="store-content-message" class="text-sm" role="status"></p>
-                    <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold">Save Storefront Changes</button>
-                </form>
-            </details>
-        </section>
-
-        
-        <section id="overview" class="scroll-mt-6 space-y-4">
-            <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <h2 class="text-2xl font-extrabold text-dark-900">Dashboard Overview</h2>
-                    <p class="text-sm text-slate-500">Live summaries from your orders, catalog, inventory, and customer chats.</p>
-                </div>
-            </div>
-            <div class="admin-stat-grid grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                <article class="admin-stat-card"><span class="admin-stat-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span><p>Total Orders</p><strong id="stat-order-count">0</strong><small>Quick inquiries excluded</small></article>
-                <article class="admin-stat-card"><span class="admin-stat-icon"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i></span><p>Quick Inquiries</p><strong id="stat-inquiry-count">0</strong><small>Identified separately from orders</small></article>
-                <article class="admin-stat-card"><span class="admin-stat-icon"><i class="fa-solid fa-peso-sign" aria-hidden="true"></i></span><p>Submitted Order Value</p><strong id="stat-order-value">Loading…</strong><small>Not a confirmed payment total</small></article>
-                <article class="admin-stat-card"><span class="admin-stat-icon"><i class="fa-solid fa-tags" aria-hidden="true"></i></span><p>Total Products</p><strong id="stat-product-count">Loading…</strong><small>Published catalog products</small></article>
-                <article class="admin-stat-card"><span class="admin-stat-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span><p>Low Stock Products</p><strong id="stat-low-stock">Loading…</strong><small>Five units or fewer</small></article>
-                <article class="admin-stat-card"><span class="admin-stat-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span><p>Customer Chat Accounts</p><strong id="stat-chat-customers">Loading…</strong><small>Accounts with conversations</small></article>
-                <article class="admin-stat-card"><span class="admin-stat-icon"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></span><p>Wholesale &amp; Bulk Requests</p><strong id="stat-wholesale">0</strong><small>From submitted order records</small></article>
-                <article class="admin-stat-card admin-stat-muted"><span class="admin-stat-icon"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></span><p>Paid Sales</p><strong>Not tracked</strong><small>No payment-confirmation data is available</small></article>
-            </div>
-            <div class="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-                <section class="admin-panel">
-                    <div class="admin-panel-heading">
-                        <div><h3>Product Overview</h3><p>Catalog pricing and live stock status</p></div>
-                        <a href="#products" class="admin-panel-link">Manage products <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                    </div>
-                    <div id="dashboard-products" class="admin-product-grid">
-                        <p class="py-5 text-sm text-slate-500">Loading products…</p>
-                    </div>
+                            <label class="admin-catalog-search" for="catalog-product-search">
+                                Search products
+                                <input id="catalog-product-search" type="search" placeholder="Search by name or category">
+                            </label>
+                            <div id="product-catalog-list" class="admin-catalog-list"></div>
+                        </section>
+                        <p id="store-content-message" class="admin-feedback" role="status"></p>
+                        <button type="submit" class="admin-primary-button"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save storefront changes</button>
+                    </form>
                 </section>
-                <section class="admin-panel">
-                    <div class="admin-panel-heading"><div><h3>Recent Activity</h3><p>Latest orders and inquiries</p></div></div>
-                    <div id="recent-activity" class="admin-activity-list"><p class="py-5 text-sm text-slate-500">Loading activity…</p></div>
-                </section>
-            </div>
-        </section>
-
-        <section id="sales" class="hidden scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                    <h2 class="text-lg font-bold text-dark-900">Sales</h2>
-                    <p class="text-slate-500 text-xs">Total value of submitted orders, including pending orders. This is not a confirmed payment total.</p>
-                </div>
-                <div id="sales-total-order-value" class="text-2xl font-extrabold text-brand-600" aria-live="polite">Loading…</div>
-            </div>
-            <figure class="mt-8">
-                <figcaption class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <h3 class="font-bold text-dark-900">Daily Order Value</h3>
-                    <div class="admin-sales-periods" role="group" aria-label="Sales chart period">
-                        <button type="button" data-sales-period="daily" aria-pressed="true">Daily</button>
-                        <button type="button" data-sales-period="weekly" aria-pressed="false">Weekly</button>
-                        <button type="button" data-sales-period="monthly" aria-pressed="false">Monthly</button>
-                    </div>
-                </figcaption>
-                <div id="sales-chart" class="grid grid-cols-7 items-end gap-2 sm:gap-4" role="img" aria-label="Bar graph of daily order value for the last seven days">
-                    <p class="col-span-7 py-12 text-center text-sm text-slate-500">Loading sales graph…</p>
-                </div>
-                <p id="sales-period-caption" class="mt-3 text-xs text-slate-500">Last 7 days, including pending orders.</p>
-            </figure>
-            <section class="mt-8 border-t border-slate-200 pt-6">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div>
-                        <h3 class="font-bold text-dark-900">Items in Orders</h3>
-                        <p class="text-slate-500 text-xs">Product quantities from all submitted orders, including pending orders.</p>
-                    </div>
-                    <div id="sales-total-item-count" class="text-lg font-extrabold text-dark-900" aria-live="polite">Loading items…</div>
-                </div>
-                <div id="sales-product-breakdown" class="mt-4 divide-y divide-slate-100">
-                    <p class="py-4 text-sm text-slate-500">Loading item summary…</p>
-                </div>
-            </section>
-        </section>
-
-        <section id="orders" class="hidden scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-6 border-b border-slate-200 flex justify-between items-center">
-                <div>
-                    <h3 class="text-lg font-bold text-dark-900">Customer Orders & Inquiries</h3>
-                    <p class="text-slate-500 text-xs">Live feed of orders submitted through the website.</p>
-                </div>
-                <button onclick="loadOrders()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold transition">
-                    <i class="fa-solid fa-rotate mr-1"></i> Refresh Feed
-                </button>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
-                            <th class="p-4">Customer</th>
-                            <th class="p-4">Contact</th>
-                            <th class="p-4">Type</th>
-                            <th class="p-4">Delivery Method</th>
-                            <th class="p-4">Delivery Address</th>
-                            <th class="p-4">Payment Method</th>
-                            <th class="p-4">Items Ordered / Inquiry</th>
-                            <th class="p-4">Total Amount</th>
-                            <th class="p-4">Status</th>
-                            <th class="p-4">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="orders-table-body" class="divide-y divide-slate-100 text-sm">
-                        <tr><td colspan="10" class="p-8 text-center text-slate-400">Loading orders from database...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <section id="messages" class="hidden scroll-mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 class="text-lg font-bold text-dark-900">Customer Messages</h2>
-                    <p class="text-xs text-slate-500">Chat with registered customers. New messages refresh automatically.</p>
-                </div>
-                <button id="refresh-admin-chats" type="button" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">
-                    <i class="fa-solid fa-rotate mr-1"></i> Refresh
-                </button>
-            </div>
-            <div class="mt-5 grid gap-4 md:grid-cols-[minmax(14rem,0.8fr)_2fr]">
-                <aside>
-                    <h3 class="mb-2 px-1 text-xs font-bold uppercase tracking-wide text-slate-500">Chats</h3>
-                    <div id="admin-chat-customers" class="max-h-[34rem] space-y-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2" aria-label="Customer conversations">
-                        <p class="p-3 text-sm text-slate-500">Loading customers…</p>
-                    </div>
-                </aside>
-                <div class="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
-                    <header class="flex min-h-[4.5rem] items-center gap-3 border-b border-slate-200 px-4 py-3">
-                        <div id="admin-chat-avatar" class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">?</div>
-                        <div class="min-w-0">
-                            <h3 id="admin-chat-title" class="truncate text-sm font-bold text-dark-900">Select a customer to start chatting</h3>
-                            <p id="admin-chat-subtitle" class="text-xs text-slate-500">Customer conversation</p>
-                        </div>
-                    </header>
-                    <div id="admin-chat-messages" class="flex h-80 flex-col gap-3 overflow-y-auto bg-[#f0f2f5] p-4 sm:h-96 sm:p-5" role="log" aria-live="polite">
-                        <p id="admin-chat-empty" class="pt-8 text-center text-sm text-slate-500">Choose a customer from the list.</p>
-                    </div>
-                    <div class="border-t border-slate-200 p-3 sm:px-4">
-                        <p id="admin-chat-status" class="mb-2 min-h-4 text-xs text-slate-500" role="status" aria-live="polite"></p>
-                        <form id="admin-chat-form" class="flex items-end gap-2 sm:gap-3">
-                            <label class="sr-only" for="admin-chat-input">Reply to customer</label>
-                            <textarea id="admin-chat-input" rows="1" maxlength="2000" required placeholder="Aa" class="min-h-11 min-w-0 flex-1 resize-y rounded-full bg-[#f0f2f5] px-5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" disabled></textarea>
-                            <button type="submit" aria-label="Send message" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#0084ff] text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50" disabled>
-                                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="inventory" class="hidden scroll-mt-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
-            <div class="flex justify-between items-center">
-                <div>
-                    <h3 class="text-lg font-bold text-dark-900">Inventory Stock Status</h3>
-                    <p class="text-slate-500 text-xs">Status: 0 is No Stock, 1–5 is Low, 6–15 is Moderate, and above 15 is Good. Leave quantity blank to mark it as untracked.</p>
-                </div>
-            </div>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="inventory-grid"></div>
-            <p id="inventory-message" class="text-sm" role="status"></p>
-        </section>
-
-            </div>
+            </main>
         </div>
-    </main>
+    </div>
+    <dialog id="order-details-modal" class="admin-order-dialog" aria-labelledby="order-details-title"><div class="admin-dialog-heading"><div><p class="admin-panel-kicker">ORDER DETAILS</p><h2 id="order-details-title">Request details</h2></div><button type="button" class="admin-dialog-close" data-close-order-dialog aria-label="Close order details"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><div id="order-details-content" class="admin-dialog-content"></div></dialog>
 
     <script type="module">
-        import { getInventoryStatus } from "./js/inventory-status.js";
-        import { buildSalesSeries, summarizeOrderItems } from "./js/sales-chart.js";
         import { defaultSiteContent } from "./js/site-content.js";
 
         const contentMessage = document.getElementById("store-content-message");
         const contentForm = document.getElementById("store-content-form");
-        const productsEditor = document.getElementById("products-editor");
-        const addProductButton = document.getElementById("add-product");
-        const storefrontProductCount = document.getElementById("storefront-product-count");
-        const storefrontEditor = document.getElementById("storefront-editor");
-        const adminToast = document.getElementById("admin-toast");
-        const adminToastIcon = document.getElementById("admin-toast-icon");
-        const adminToastMessage = document.getElementById("admin-toast-message");
-        let adminToastTimeout;
+        const orderBody = document.getElementById("orders-table-body");
+        const customerBody = document.getElementById("customers-table-body");
+        const activityList = document.getElementById("recent-activity-list");
+        const chartContainer = document.getElementById("sales-chart");
+        const orderDialog = document.getElementById("order-details-modal");
+        const lowStockThreshold = 5;
         const productCategories = [
             { value: "beef", label: "Beef" },
             { value: "wagyu", label: "Wagyu" },
-            { value: "sausages", label: "Sausages" },
+            { value: "sausages", label: "Sausages & Processed" },
             { value: "imported-steaks", label: "Imported Steaks" },
             { value: "local-steaks", label: "Local Steaks" },
             { value: "seafood", label: "Seafood" }
         ];
+        let products = null;
         let nextProductId = 1;
-        const adminChatCustomers = document.getElementById("admin-chat-customers");
-        const adminChatMessages = document.getElementById("admin-chat-messages");
-        const adminChatTitle = document.getElementById("admin-chat-title");
-        const adminChatAvatar = document.getElementById("admin-chat-avatar");
-        const adminChatSubtitle = document.getElementById("admin-chat-subtitle");
-        const adminChatStatus = document.getElementById("admin-chat-status");
-        const adminChatForm = document.getElementById("admin-chat-form");
-        const adminChatInput = document.getElementById("admin-chat-input");
-        let selectedChatCustomerId = null;
-        let selectedChatCustomerName = "";
-        let adminChatCursor = 0;
-        const adminRenderedChatIds = new Set();
-        let adminChatListLoading = false;
-        let adminChatMessagesLoading = false;
-        let activeAdminPageId = "overview";
-        let adminOrders = [];
-        let catalogProducts = [];
-        let inventoryProducts = [];
-        let currentSalesPeriod = "daily";
-
-        document.getElementById("admin-current-date").textContent = new Intl.DateTimeFormat("en-PH", {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-            year: "numeric"
-        }).format(new Date());
-
-        function showToast(message, type = "success") {
-            const styles = {
-                success: { border: "border-emerald-200", icon: "fa-circle-check", color: "text-emerald-600" },
-                error: { border: "border-red-200", icon: "fa-circle-exclamation", color: "text-red-600" },
-                info: { border: "border-slate-200", icon: "fa-circle-info", color: "text-brand-600" }
-            };
-            const style = styles[type] || styles.info;
-            adminToast.className = `fixed right-4 top-4 z-50 flex w-96 max-w-[calc(100%-2rem)] items-start gap-3 rounded-2xl border bg-white p-4 shadow-xl ${style.border}`;
-            adminToastIcon.className = `fa-solid ${style.icon} mt-0.5 text-xl ${style.color}`;
-            adminToastMessage.textContent = message;
-            window.clearTimeout(adminToastTimeout);
-            adminToastTimeout = window.setTimeout(() => adminToast.classList.add("hidden"), 5000);
-        }
-
-        document.getElementById("admin-toast-close").addEventListener("click", () => {
-            window.clearTimeout(adminToastTimeout);
-            adminToast.classList.add("hidden");
-        });
+        let inventory = null;
+        let orders = null;
+        let chartPeriod = "week";
+        let showAllProducts = false;
 
         function escapeHtml(value) {
             return String(value).replace(/[&<>"']/g, character => ({
@@ -351,114 +182,30 @@
             })[character]);
         }
 
-        function formatCurrency(value) {
-            return `₱${Number(value).toLocaleString("en-PH", { maximumFractionDigits: 2 })}`;
+        function formatMoney(value) {
+            return new Intl.NumberFormat("en-PH", {
+                style: "currency",
+                currency: "PHP",
+                maximumFractionDigits: 0
+            }).format(Number(value) || 0);
         }
 
-        function renderSalesChart(orders) {
-            const salesChart = document.getElementById("sales-chart");
-            const series = buildSalesSeries(orders, currentSalesPeriod);
-            const maxSales = Math.max(...series.map(item => item.total), 0);
-            const captions = {
-                daily: "Last 7 days, including pending orders.",
-                weekly: "Last 7 weeks, including pending orders.",
-                monthly: "Last 6 months, including pending orders."
-            };
-            const labels = {
-                daily: "Daily Order Value",
-                weekly: "Weekly Order Value",
-                monthly: "Monthly Order Value"
-            };
-            salesChart.className = "grid items-end gap-2 sm:gap-4";
-            salesChart.style.gridTemplateColumns = `repeat(${series.length}, minmax(0, 1fr))`;
-            salesChart.setAttribute(
-                "aria-label",
-                `${labels[currentSalesPeriod]}: ${series.map(item => `${item.label} ${formatCurrency(item.total)}`).join(", ")}`
+        function formatDate(value, options = { month: "short", day: "numeric", year: "numeric" }) {
+            const date = new Date(value);
+            return Number.isNaN(date.getTime())
+                ? "Date unavailable"
+                : new Intl.DateTimeFormat("en-PH", options).format(date);
+        }
+
+        function orderDate(order) {
+            const date = new Date(order.createdAt);
+            return Number.isNaN(date.getTime()) ? null : date;
+        }
+
+        function sortedOrders(records = orders || []) {
+            return [...records].sort((first, second) =>
+                (orderDate(second)?.getTime() || 0) - (orderDate(first)?.getTime() || 0)
             );
-            salesChart.innerHTML = series.map(item => {
-                const height = item.total === 0 || maxSales === 0 ? 0 : Math.max((item.total / maxSales) * 100, 4);
-                const compactTotal = `₱${item.total.toLocaleString("en-PH", { notation: "compact", maximumFractionDigits: 1 })}`;
-                return `
-                    <div class="grid min-w-0 grid-rows-[1.25rem_10rem_1.25rem] justify-items-center gap-1" aria-label="${escapeHtml(item.label)}: ${formatCurrency(item.total)}">
-                        <span class="max-w-full truncate text-[10px] font-semibold text-slate-600" title="${formatCurrency(item.total)}">${compactTotal}</span>
-                        <div class="flex h-full w-full items-end overflow-hidden rounded-t-lg bg-slate-100">
-                            <div class="w-full rounded-t-lg bg-brand-600 transition-all" style="height: ${height}%"></div>
-                        </div>
-                        <span class="text-[10px] text-slate-500">${escapeHtml(item.label)}</span>
-                    </div>`;
-            }).join("");
-            document.querySelector("#sales figcaption h3").textContent = labels[currentSalesPeriod];
-            document.getElementById("sales-period-caption").textContent = captions[currentSalesPeriod];
-            document.querySelectorAll("[data-sales-period]").forEach(button => {
-                button.setAttribute("aria-pressed", String(button.dataset.salesPeriod === currentSalesPeriod));
-            });
-        }
-
-        function renderDashboardProducts() {
-            const container = document.getElementById("dashboard-products");
-            if (!catalogProducts.length) {
-                container.innerHTML = `<p class="py-5 text-sm text-slate-500">No catalog products available.</p>`;
-                document.getElementById("stat-product-count").textContent = "0";
-                return;
-            }
-            document.getElementById("stat-product-count").textContent = catalogProducts.length.toLocaleString();
-            container.innerHTML = catalogProducts.slice(0, 6).map(product => {
-                const inventory = inventoryProducts.find(item => Number(item.id) === Number(product.id));
-                const status = getInventoryStatus(inventory ? inventory.stockQuantity : null);
-                const image = typeof product.image === "string" ? product.image.trim() : "";
-                const imageMarkup = /^(assets\/|\/|https?:\/\/)/i.test(image)
-                    ? `<img src="${escapeHtml(image)}" alt="" loading="lazy">`
-                    : `<span class="admin-product-emoji" aria-hidden="true">${escapeHtml(image || "🥩")}</span>`;
-                const stockLabel = inventory && inventory.stockQuantity !== null
-                    ? `${inventory.stockQuantity.toLocaleString()} ${escapeHtml(product.unit || inventory.unit || "units")}`
-                    : "Not tracked";
-                return `
-                    <article class="admin-product-card">
-                        <div class="admin-product-image">${imageMarkup}</div>
-                        <div class="admin-product-copy">
-                            <strong title="${escapeHtml(product.name)}">${escapeHtml(product.name)}</strong>
-                            <span>${escapeHtml(product.category || "Meat products")}</span>
-                            <span class="admin-product-price">${formatCurrency(product.price)}</span>
-                            <span class="admin-product-stock">${stockLabel}</span>
-                            <span class="admin-stock-badge ${escapeHtml(status.className)}">${escapeHtml(status.label)}</span>
-                        </div>
-                    </article>`;
-            }).join("");
-        }
-
-        function renderRecentActivity(orders) {
-            const container = document.getElementById("recent-activity");
-            const latest = [...orders]
-                .filter(order => order.createdAt && !Number.isNaN(new Date(order.createdAt).getTime()))
-                .sort((first, second) => new Date(second.createdAt) - new Date(first.createdAt))
-                .slice(0, 5);
-            container.innerHTML = latest.length
-                ? latest.map(order => {
-                    const isInquiry = order.orderType === "Quick Inquiry";
-                    const date = new Date(order.createdAt);
-                    return `
-                        <article class="admin-activity-item">
-                            <span class="admin-activity-icon ${isInquiry ? "is-inquiry" : ""}">
-                                <i class="fa-solid ${isInquiry ? "fa-comment-dots" : "fa-receipt"}" aria-hidden="true"></i>
-                            </span>
-                            <div>
-                                <strong>${isInquiry ? "New inquiry received" : "New order received"}</strong>
-                                <p>${escapeHtml(order.customerName || "Customer")} · ${escapeHtml(order.orderType || "Order")}</p>
-                                <time datetime="${date.toISOString()}">${escapeHtml(date.toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" }))}</time>
-                            </div>
-                        </article>`;
-                }).join("")
-                : `<p class="py-5 text-sm text-slate-500">No recent orders or inquiries.</p>`;
-        }
-
-        function applyAdminSearch() {
-            const query = document.getElementById("admin-search").value.trim().toLocaleLowerCase();
-            document.querySelectorAll("#orders-table-body tr").forEach(row => {
-                row.hidden = query !== "" && !row.textContent.toLocaleLowerCase().includes(query);
-            });
-            document.querySelectorAll("#products-editor [data-product-card]").forEach(card => {
-                card.hidden = query !== "" && !card.textContent.toLocaleLowerCase().includes(query);
-            });
         }
 
         async function request(url, options = {}) {
@@ -491,232 +238,138 @@
             return result;
         }
 
-        function appendAdminChatMessage(message) {
-            if (adminRenderedChatIds.has(message.id)) return;
-            adminRenderedChatIds.add(message.id);
-            const isAdminMessage = message.sender === "admin";
-            const row = document.createElement("div");
-            row.dataset.chatMessageId = String(message.id);
-            row.className = isAdminMessage ? "flex justify-end" : "flex items-end gap-2";
-            if (!isAdminMessage) {
-                const avatar = document.createElement("span");
-                avatar.className = "grid h-7 w-7 shrink-0 place-items-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-700";
-                avatar.textContent = "C";
-                row.append(avatar);
-            }
-            const group = document.createElement("div");
-            group.className = "max-w-[82%]";
-            const bubble = document.createElement("article");
-            bubble.className = isAdminMessage
-                ? "rounded-2xl rounded-br-md bg-[#0084ff] px-4 py-2.5 text-sm text-white"
-                : "rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm";
-            const content = document.createElement("p");
-            content.className = "whitespace-pre-wrap break-words";
-            content.textContent = message.message;
-            const timestamp = document.createElement("time");
-            timestamp.className = `mt-1 block px-2 text-[10px] text-slate-500 ${isAdminMessage ? "text-right" : ""}`;
-            timestamp.dateTime = new Date(message.createdAt).toISOString();
-            timestamp.textContent = new Date(message.createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-            bubble.append(content);
-            group.append(bubble, timestamp);
-            row.append(group);
-            adminChatMessages.append(row);
-            document.getElementById("admin-chat-empty").classList.add("hidden");
-            adminChatMessages.scrollTop = adminChatMessages.scrollHeight;
-        }
-
-        async function loadAdminConversations() {
-            if (adminChatListLoading) return;
-            adminChatListLoading = true;
-            try {
-                const customers = await request("/api/admin/chats");
-                document.getElementById("stat-chat-customers").textContent = customers.length.toLocaleString();
-                adminChatCustomers.innerHTML = customers.length
-                    ? customers.map(customer => {
-                        const initials = customer.customerName.split(/\s+/).slice(0, 2).map(name => name[0]).join("").toUpperCase();
-                        const lastMessageTime = customer.lastMessageAt
-                            ? new Date(customer.lastMessageAt).toLocaleDateString()
-                            : "";
-                        return `
-                            <button type="button" data-chat-customer="${escapeHtml(customer.customerId)}" data-chat-name="${escapeHtml(customer.customerName)}" class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition ${customer.customerId === selectedChatCustomerId ? "bg-blue-50" : "hover:bg-slate-50"}">
-                                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">${escapeHtml(initials)}</span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="flex items-center justify-between gap-2">
-                                        <span class="truncate text-sm font-bold text-dark-900">${escapeHtml(customer.customerName)}</span>
-                                        <span class="shrink-0 text-[10px] text-slate-400">${escapeHtml(lastMessageTime)}</span>
-                                    </span>
-                                    <span class="block truncate text-xs text-slate-500">${escapeHtml(customer.email)}</span>
-                                    <span class="mt-1 block truncate text-xs text-slate-600">${escapeHtml(customer.lastMessage || "Start a conversation")}</span>
-                                </span>
-                            </button>`;
-                    }).join("")
-                    : `<p class="p-3 text-sm text-slate-500">No customer accounts yet.</p>`;
-                if (selectedChatCustomerId !== null) {
-                    const selected = customers.find(customer => customer.customerId === selectedChatCustomerId);
-                    if (selected) {
-                        selectedChatCustomerName = selected.customerName;
-                        adminChatTitle.textContent = `${selected.customerName} · ${selected.email}`;
-                        adminChatAvatar.textContent = selected.customerName.split(/\s+/).slice(0, 2).map(name => name[0]).join("").toUpperCase();
-                        adminChatSubtitle.textContent = "Customer · Messages update automatically";
-                    }
-                }
-            } catch (error) {
-                console.error("Could not load customer conversations:", error);
-                document.getElementById("stat-chat-customers").textContent = "Unavailable";
-                adminChatStatus.textContent = error.message;
-                adminChatStatus.className = "mt-3 text-sm text-red-600";
-            } finally {
-                adminChatListLoading = false;
-            }
-        }
-
-        async function loadAdminChatMessages() {
-            if (selectedChatCustomerId === null || adminChatMessagesLoading || document.visibilityState === "hidden") return;
-            adminChatMessagesLoading = true;
-            try {
-                const messages = await request(
-                    `/api/admin/chats/${selectedChatCustomerId}/messages?after=${adminChatCursor}`
-                );
-                for (const message of messages) {
-                    appendAdminChatMessage(message);
-                    adminChatCursor = Math.max(adminChatCursor, message.id);
-                }
-                if (messages.length) adminChatStatus.textContent = "";
-            } catch (error) {
-                console.error("Could not load chat messages:", error);
-                adminChatStatus.textContent = error.message;
-                adminChatStatus.className = "mt-3 text-sm text-red-600";
-            } finally {
-                adminChatMessagesLoading = false;
-            }
-        }
-
-        async function refreshAdminChats() {
-            await loadAdminConversations();
-            await loadAdminChatMessages();
-        }
-
-        adminChatCustomers.addEventListener("click", event => {
-            const button = event.target.closest("[data-chat-customer]");
-            if (!button) return;
-            selectedChatCustomerId = Number(button.dataset.chatCustomer);
-            selectedChatCustomerName = button.dataset.chatName;
-            adminChatCursor = 0;
-            adminRenderedChatIds.clear();
-            adminChatMessages.querySelectorAll("[data-chat-message-id]").forEach(message => message.remove());
-            document.getElementById("admin-chat-empty").classList.remove("hidden");
-            adminChatTitle.textContent = selectedChatCustomerName;
-            adminChatAvatar.textContent = selectedChatCustomerName.split(/\s+/).slice(0, 2).map(name => name[0]).join("").toUpperCase();
-            adminChatSubtitle.textContent = "Customer · Messages update automatically";
-            document.getElementById("admin-chat-empty").textContent = "No messages yet. Send a message to start the conversation.";
-            adminChatInput.disabled = false;
-            adminChatForm.querySelector('button[type="submit"]').disabled = false;
-            adminChatStatus.textContent = "";
-            loadAdminConversations();
-            loadAdminChatMessages();
-        });
-
-        document.getElementById("refresh-admin-chats").addEventListener("click", refreshAdminChats);
-
-        adminChatForm.addEventListener("submit", async event => {
-            event.preventDefault();
-            if (selectedChatCustomerId === null) return;
-            const message = adminChatInput.value.trim();
-            if (!message) return;
-            const button = adminChatForm.querySelector('button[type="submit"]');
-            button.disabled = true;
-            adminChatStatus.textContent = "Sending message…";
-            try {
-                const sentMessage = await request(`/api/admin/chats/${selectedChatCustomerId}/messages`, {
-                    method: "POST",
-                    body: JSON.stringify({ message })
-                });
-                adminChatInput.value = "";
-                appendAdminChatMessage(sentMessage);
-                await loadAdminChatMessages();
-                adminChatStatus.textContent = "Message sent.";
-                adminChatStatus.className = "mt-3 text-sm text-emerald-700";
-            } catch (error) {
-                adminChatStatus.textContent = error.message;
-                adminChatStatus.className = "mt-3 text-sm text-red-600";
-            } finally {
-                button.disabled = selectedChatCustomerId === null;
-            }
-        });
-
         function buildContentEditor(content) {
             const fields = document.getElementById("content-fields");
             fields.innerHTML = Object.entries(defaultSiteContent)
                 .filter(([key]) => key !== "products")
                 .map(([key]) => `
-                    <label class="block text-sm font-semibold text-slate-700">
+                    <label>
                         ${escapeHtml(key.replace(/([A-Z])/g, " $1").replace(/^./, letter => letter.toUpperCase()))}
-                        <textarea id="content-${escapeHtml(key)}" rows="2" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 font-normal">${escapeHtml(content[key] ?? defaultSiteContent[key])}</textarea>
+                        <textarea id="content-${escapeHtml(key)}" rows="2">${escapeHtml(content[key] ?? defaultSiteContent[key])}</textarea>
                     </label>
                 `).join("");
-            const products = content.products?.length ? content.products : defaultSiteContent.products;
-            nextProductId = Math.max(...products.map(product => Number(product.id) || 0)) + 1;
-            productsEditor.innerHTML = products.map(renderProductCard).join("");
-            updateProductEditorControls();
+            renderProductCatalog(content.products);
         }
 
-        function renderProductCard(product) {
+        function renderCatalogProduct(product, open = false) {
+            const id = Number(product.id);
             const categoryOptions = productCategories.map(category => `
-                <option value="${category.value}"${product.category === category.value ? " selected" : ""}>${category.label}</option>
+                <option value="${category.value}" ${product.category === category.value ? "selected" : ""}>${category.label}</option>
             `).join("");
-            const field = (name, label, value, options = {}) => `
-                <label class="block text-xs font-semibold text-slate-600">
-                    ${label}
-                    <input data-product-field="${name}" type="${options.type || "text"}"${options.required ? " required" : ""}${options.min !== undefined ? ` min="${options.min}"` : ""}${options.max !== undefined ? ` max="${options.max}"` : ""}${options.step ? ` step="${options.step}"` : ""}${options.maxLength ? ` maxlength="${options.maxLength}"` : ""} value="${escapeHtml(value ?? "")}"${options.placeholder ? ` placeholder="${options.placeholder}"` : ""} class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-normal">
-                </label>
-            `;
             return `
-                <article data-product-card data-product-id="${escapeHtml(product.id)}" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                    <div class="flex items-center justify-between gap-3">
-                        <h4 data-product-title class="font-bold text-sm text-dark-900">${escapeHtml(product.name || "New product")}</h4>
-                        <button type="button" data-remove-product class="text-red-700 hover:bg-red-50 px-3 py-1.5 rounded-lg text-xs font-semibold">Remove</button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        ${field("name", "Product name", product.name, { required: true, maxLength: 180 })}
-                        <label class="block text-xs font-semibold text-slate-600">
-                            Category
-                            <select data-product-field="category" required class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-normal">${categoryOptions}</select>
+                <details class="admin-catalog-item" data-product-editor-row data-product-id="${id}" ${open ? "open" : ""}>
+                    <summary class="admin-catalog-summary">
+                        <span>
+                            <strong data-product-summary-name>${escapeHtml(product.name || "New product")}</strong>
+                            <small data-product-summary-meta></small>
+                        </span>
+                        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                    </summary>
+                    <div class="admin-catalog-fields">
+                        <label>
+                            Product name
+                            <input type="text" data-product-field="name" maxlength="180" required value="${escapeHtml(product.name || "")}">
                         </label>
-                        ${field("price", "Retail price (₱)", product.price, { type: "number", required: true, min: 0, max: 9999999999, step: "any" })}
-                        ${field("wholesalePrice", "Wholesale price (₱)", product.wholesalePrice, { type: "number", min: 0, max: 9999999999, step: "any", placeholder: "Not available" })}
-                        ${field("unit", "Unit", product.unit, { required: true, maxLength: 100, placeholder: "per order, 1 kg, etc." })}
-                        ${field("image", "Image (file path or emoji)", product.image, { required: true, maxLength: 500, placeholder: "assets/images/product.png or 🥩" })}
+                        <label>
+                            Category
+                            <select data-product-field="category" required>${categoryOptions}</select>
+                        </label>
+                        <label>
+                            Retail price (PHP)
+                            <input type="number" data-product-field="price" min="0" max="9999999999" step="any" required value="${escapeHtml(product.price ?? 0)}">
+                        </label>
+                        <label>
+                            Wholesale price (PHP)
+                            <input type="number" data-product-field="wholesalePrice" min="0" max="9999999999" step="any" value="${escapeHtml(product.wholesalePrice ?? "")}" placeholder="Optional">
+                        </label>
+                        <label>
+                            Price unit
+                            <input type="text" data-product-field="unit" maxlength="100" required value="${escapeHtml(product.unit || "per order")}">
+                        </label>
+                        <label>
+                            Product image file or emoji
+                            <input type="text" data-product-field="image" maxlength="500" required value="${escapeHtml(product.image || "")}" placeholder="Image path or emoji">
+                        </label>
+                        <label class="admin-catalog-description">
+                            Description
+                            <textarea data-product-field="desc" maxlength="2000" rows="3">${escapeHtml(product.desc || "")}</textarea>
+                        </label>
+                        <div class="admin-catalog-actions">
+                            <button type="button" class="admin-remove-product" data-remove-catalog-product>Remove product</button>
+                        </div>
                     </div>
-                    <label class="block text-xs font-semibold text-slate-600">
-                        Description
-                        <textarea data-product-field="desc" rows="2" maxlength="2000" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-normal">${escapeHtml(product.desc ?? "")}</textarea>
-                    </label>
-                </article>
-            `;
+                </details>`;
         }
 
-        function updateProductEditorControls() {
-            const count = productsEditor.querySelectorAll("[data-product-card]").length;
-            storefrontProductCount.textContent = `${count} product${count === 1 ? "" : "s"}`;
-            addProductButton.disabled = count >= 200;
-            addProductButton.title = addProductButton.disabled ? "A maximum of 200 products can be published." : "";
+        function updateProductCatalog() {
+            const list = document.getElementById("product-catalog-list");
+            const query = document.getElementById("catalog-product-search").value.trim().toLowerCase();
+            const rows = Array.from(list.querySelectorAll("[data-product-editor-row]"));
+            let visibleCount = 0;
+            rows.forEach(row => {
+                const name = row.querySelector('[data-product-field="name"]').value.trim();
+                const category = row.querySelector('[data-product-field="category"]');
+                const categoryLabel = category.selectedOptions[0]?.textContent || "";
+                const price = row.querySelector('[data-product-field="price"]').value;
+                const wholesalePrice = row.querySelector('[data-product-field="wholesalePrice"]').value;
+                const removeButton = row.querySelector("[data-remove-catalog-product]");
+                row.querySelector("[data-product-summary-name]").textContent = name || "New product";
+                row.querySelector("[data-product-summary-meta]").textContent =
+                    `${categoryLabel} · ${formatMoney(price)} retail${wholesalePrice ? ` · ${formatMoney(wholesalePrice)} wholesale` : ""}`;
+                removeButton.setAttribute("aria-label", `Remove ${name || "new product"}`);
+                row.hidden = Boolean(query) && !`${name} ${categoryLabel}`.toLowerCase().includes(query);
+                if (!row.hidden) visibleCount += 1;
+                removeButton.disabled = rows.length <= 1;
+            });
+            document.getElementById("product-catalog-count").textContent =
+                query ? `${visibleCount} of ${rows.length} products` : `${rows.length} products`;
         }
 
-        async function loadContent() {
-            contentMessage.textContent = "Loading published content…";
-            try {
-                const content = await request("/api/admin/content");
-                catalogProducts = Array.isArray(content.products) ? content.products : [];
-                buildContentEditor(content);
-                renderDashboardProducts();
-                contentMessage.textContent = "Published storefront content loaded.";
-                contentMessage.className = "text-sm text-slate-600";
-            } catch (error) {
-                console.error("Could not load storefront content:", error);
-                contentMessage.textContent = error.message;
-                contentMessage.className = "text-sm text-red-700";
-                showToast(error.message, "error");
+        function renderProductCatalog(catalog) {
+            if (!Array.isArray(catalog) || catalog.length === 0) {
+                throw new Error("The storefront API returned no product catalog.");
             }
+            const list = document.getElementById("product-catalog-list");
+            list.innerHTML = catalog.map((product, index) => renderCatalogProduct(product, index === 0)).join("");
+            updateProductCatalog();
+        }
+
+        function readProductCatalog() {
+            const rows = Array.from(document.querySelectorAll("[data-product-editor-row]"));
+            if (rows.length === 0) throw new Error("Add at least one product to the catalog.");
+            return rows.map(row => {
+                const readField = name => row.querySelector(`[data-product-field="${name}"]`).value.trim();
+                const id = Number(row.dataset.productId);
+                const name = readField("name");
+                const category = readField("category");
+                const priceValue = readField("price");
+                const wholesalePriceValue = readField("wholesalePrice");
+                const price = Number(priceValue);
+                const wholesalePrice = wholesalePriceValue === "" ? null : Number(wholesalePriceValue);
+                const unit = readField("unit");
+                const image = readField("image");
+                const desc = readField("desc");
+                const existing = products?.find(product => product.id === id);
+
+                if (!Number.isInteger(id) || id < 1 || !name || !category
+                    || priceValue === "" || !Number.isFinite(price) || price < 0
+                    || (wholesalePrice !== null && (!Number.isFinite(wholesalePrice) || wholesalePrice < 0))
+                    || !unit || !image) {
+                    throw new Error(`Complete the required fields for ${name || "each product"} and use valid prices.`);
+                }
+
+                return {
+                    id,
+                    name,
+                    category,
+                    price,
+                    wholesalePrice,
+                    unit,
+                    image,
+                    desc,
+                    stockQuantity: existing?.stockQuantity ?? null
+                };
+            });
         }
 
         function readContentForm() {
@@ -724,206 +377,522 @@
             Object.keys(defaultSiteContent).filter(key => key !== "products").forEach(key => {
                 content[key] = document.getElementById(`content-${key}`).value.trim();
             });
-            content.products = [...productsEditor.querySelectorAll("[data-product-card]")].map(card => {
-                const value = name => card.querySelector(`[data-product-field="${name}"]`).value.trim();
-                const wholesalePrice = value("wholesalePrice");
-                return {
-                    id: Number(card.dataset.productId),
-                    name: value("name"),
-                    category: value("category"),
-                    price: Number(value("price")),
-                    wholesalePrice: wholesalePrice === "" ? null : Number(wholesalePrice),
-                    unit: value("unit"),
-                    image: value("image"),
-                    desc: value("desc"),
-                    stockQuantity: null
-                };
-            });
+            content.products = readProductCatalog();
             return content;
         }
 
-        async function loadOrders() {
-            const tbody = document.getElementById("orders-table-body");
-            const salesChart = document.getElementById("sales-chart");
-            tbody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-slate-400">Loading orders...</td></tr>`;
-            try {
-                const orders = await request("/api/admin/orders");
-                adminOrders = orders;
-                renderSalesChart(orders);
-                renderRecentActivity(orders);
-                const itemSummary = summarizeOrderItems(orders);
-                document.getElementById("sales-total-item-count").innerText = `${itemSummary.totalItems.toLocaleString()} ${itemSummary.totalItems === 1 ? "item" : "items"}`;
-                document.getElementById("sales-product-breakdown").innerHTML = itemSummary.products.length
-                    ? itemSummary.products.map(product => `
-                        <div class="flex items-center justify-between gap-4 py-3">
-                            <span class="min-w-0 truncate text-sm font-semibold text-slate-700">${escapeHtml(product.name)}</span>
-                            <span class="shrink-0 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">${product.quantity.toLocaleString()} ${product.quantity === 1 ? "item" : "items"}</span>
-                        </div>
-                    `).join("")
-                    : `<p class="py-4 text-sm text-slate-500">No items in submitted orders yet.</p>`;
-                if (orders.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-slate-400">No orders or inquiries received yet.</td></tr>`;
-                    document.getElementById("stat-order-count").innerText = "0";
-                    document.getElementById("stat-inquiry-count").innerText = "0";
-                    document.getElementById("stat-wholesale").innerText = "0";
-                    document.getElementById("sales-total-order-value").innerText = "₱0";
-                    document.getElementById("stat-order-value").innerText = "₱0";
-                    applyAdminSearch();
-                    return;
-                }
-                const orderCount = orders.filter(order => order.orderType !== "Quick Inquiry").length;
-                const inquiryCount = orders.length - orderCount;
-                const wholesaleCount = orders.filter(order => (order.orderType || "").includes("Wholesale")).length;
-                const totalOrderValue = orders.reduce((total, order) =>
-                    total + (order.status === "Cancelled" ? 0 : Number(order.totalAmount || 0)), 0);
-                tbody.innerHTML = orders.map(order => {
-                    const status = order.status || "Pending";
-                    const statusClass = status === "Confirmed"
-                        ? "bg-emerald-100 text-emerald-800"
-                        : status === "Pending"
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-slate-100 text-slate-700";
-                    const itemsHtml = order.items.map(item =>
-                        `<div class="text-xs">• ${escapeHtml(item.name || "Item")} (${escapeHtml(item.qty || 0)}x)</div>`
-                    ).join("");
+        document.getElementById("catalog-product-search").addEventListener("input", updateProductCatalog);
+        document.getElementById("product-catalog-list").addEventListener("input", updateProductCatalog);
+        document.getElementById("product-catalog-list").addEventListener("change", updateProductCatalog);
+        document.getElementById("product-catalog-list").addEventListener("click", event => {
+            const button = event.target instanceof Element
+                ? event.target.closest("[data-remove-catalog-product]")
+                : null;
+            if (!button) return;
+
+            const rows = document.querySelectorAll("[data-product-editor-row]");
+            if (rows.length <= 1) return;
+            const row = button.closest("[data-product-editor-row]");
+            const name = row.querySelector('[data-product-field="name"]').value.trim() || "this product";
+            if (!window.confirm(`Remove ${name} from the catalog?`)) return;
+
+            row.remove();
+            updateProductCatalog();
+            contentMessage.textContent = "Product removed. Save storefront changes to publish.";
+            contentMessage.className = "admin-feedback";
+        });
+        document.getElementById("add-catalog-product").addEventListener("click", () => {
+            const list = document.getElementById("product-catalog-list");
+            const rows = Array.from(list.querySelectorAll("[data-product-editor-row]"));
+            if (rows.length >= 200) {
+                contentMessage.textContent = "The catalog can contain up to 200 products.";
+                contentMessage.className = "admin-feedback is-error";
+                return;
+            }
+
+            const id = nextProductId++;
+            document.getElementById("catalog-product-search").value = "";
+            list.insertAdjacentHTML("beforeend", renderCatalogProduct({
+                id,
+                name: "",
+                category: "beef",
+                price: 0,
+                wholesalePrice: null,
+                unit: "per order",
+                image: "🥩",
+                desc: "",
+                stockQuantity: null
+            }, true));
+            updateProductCatalog();
+            const addedRow = list.lastElementChild;
+            addedRow.scrollIntoView({ behavior: "smooth", block: "center" });
+            addedRow.querySelector('[data-product-field="name"]').focus({ preventScroll: true });
+            contentMessage.textContent = "New product added. Complete its details, then save storefront changes.";
+            contentMessage.className = "admin-feedback";
+        });
+
+        function getProductStock(product) {
+            const stockRecord = inventory?.find(item => item.id === product.id);
+            return stockRecord ? stockRecord.stockQuantity : product.stockQuantity ?? null;
+        }
+
+        function stockState(quantity) {
+            if (quantity === null || quantity === undefined) return { label: "Untracked", className: "untracked" };
+            if (Number(quantity) <= 0) return { label: "Out of stock", className: "out" };
+            if (Number(quantity) <= lowStockThreshold) return { label: "Low stock", className: "low" };
+            return { label: "In stock", className: "in" };
+        }
+
+        function renderProductOverview() {
+            const grid = document.getElementById("product-overview-grid");
+            const toggle = document.getElementById("product-list-toggle");
+            if (!products) return;
+            const query = document.getElementById("admin-search-input").value.trim().toLowerCase();
+            const matches = products.filter(product =>
+                `${product.name} ${product.category}`.toLowerCase().includes(query)
+            );
+            const visible = showAllProducts || query ? matches : matches.slice(0, 8);
+            if (matches.length === 0) {
+                grid.innerHTML = `<p class="admin-empty-state">No products match your search.</p>`;
+            } else {
+                grid.innerHTML = visible.map(product => {
+                    const quantity = getProductStock(product);
+                    const stock = stockState(quantity);
+                    const hasImage = typeof product.image === "string"
+                        && product.image.startsWith("assets/images/")
+                        && !product.image.includes("..");
+                    const image = hasImage
+                        ? `<img src="${escapeHtml(product.image)}" alt="" loading="lazy">`
+                        : `<span aria-hidden="true">${escapeHtml(product.image || "🥩")}</span>`;
+                    const retailPrice = Number(product.price) > 0
+                        ? formatMoney(product.price)
+                        : "Wholesale only";
                     return `
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="p-4 font-bold text-dark-900">${escapeHtml(order.customerName || "N/A")}</td>
-                            <td class="p-4 text-slate-600">${escapeHtml(order.customerPhone || "N/A")}</td>
-                            <td class="p-4"><span class="bg-brand-50 text-brand-700 text-xs px-2.5 py-1 rounded-md font-semibold">${escapeHtml(order.orderType || "Retail")}</span></td>
-                            <td class="p-4">${escapeHtml(order.deliveryMethod || "Pickup")}</td>
-                            <td class="p-4 text-slate-600">${escapeHtml(order.deliveryAddress || "—")}</td>
-                            <td class="p-4">${escapeHtml(order.paymentMethod || "Cash")}</td>
-                            <td class="p-4">${itemsHtml}</td>
-                            <td class="p-4 font-bold text-dark-900">₱${Number(order.totalAmount || 0).toLocaleString()}</td>
-                            <td class="p-4"><span class="${statusClass} text-xs px-2.5 py-1 rounded-md font-semibold">${escapeHtml(status)}</span></td>
-                            <td class="p-4">${status === "Pending"
-                                ? `<button type="button" data-confirm-order="${escapeHtml(order.id)}" class="whitespace-nowrap rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-60">Confirm Order</button>`
-                                : `<span class="text-xs text-slate-400">—</span>`}</td>
-                        </tr>`;
+                        <article class="admin-product-card">
+                            <div class="admin-product-image">${image}</div>
+                            <div class="admin-product-details">
+                                <span class="admin-product-category">${escapeHtml(String(product.category || "Product").replace(/[-_]/g, " "))}</span>
+                                <h3>${escapeHtml(product.name)}</h3>
+                                <strong>${retailPrice}</strong>
+                                <p>${quantity === null || quantity === undefined ? "Stock not tracked" : `${Number(quantity).toLocaleString()} ${escapeHtml(product.unit || "units")} available`}</p>
+                                <span class="admin-stock-badge is-${stock.className}">${stock.label}</span>
+                            </div>
+                        </article>`;
                 }).join("");
-                document.getElementById("stat-order-count").innerText = orderCount.toLocaleString();
-                document.getElementById("stat-inquiry-count").innerText = inquiryCount.toLocaleString();
-                document.getElementById("stat-wholesale").innerText = wholesaleCount;
-                document.getElementById("sales-total-order-value").innerText = formatCurrency(totalOrderValue);
-                document.getElementById("stat-order-value").innerText = formatCurrency(totalOrderValue);
-                applyAdminSearch();
-            } catch (error) {
-                console.error("Could not load orders:", error);
-                tbody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-red-500">${escapeHtml(error.message)}</td></tr>`;
-                document.getElementById("sales-total-order-value").innerText = "Unavailable";
-                document.getElementById("stat-order-value").innerText = "Unavailable";
-                document.getElementById("stat-order-count").innerText = "Unavailable";
-                document.getElementById("stat-inquiry-count").innerText = "Unavailable";
-                document.getElementById("recent-activity").innerHTML = `<p class="py-5 text-sm text-red-600">Could not load activity.</p>`;
-                salesChart.innerHTML = `<p class="col-span-7 py-12 text-center text-sm text-red-600">Could not load sales graph.</p>`;
-                document.getElementById("sales-total-item-count").innerText = "Unavailable";
-                document.getElementById("sales-product-breakdown").innerHTML = `<p class="py-4 text-sm text-red-600">Could not load item summary.</p>`;
-                showToast(error.message, "error");
+            }
+            toggle.hidden = matches.length <= 8 || Boolean(query);
+            toggle.textContent = showAllProducts ? "Show fewer products" : `Show all ${matches.length} products`;
+        }
+
+        function renderInventory() {
+            const grid = document.getElementById("inventory-grid");
+            if (!inventory) return;
+            grid.innerHTML = inventory.map(product => {
+                const stock = stockState(product.stockQuantity);
+                return `
+                    <form class="inventory-form" data-product-id="${product.id}">
+                        <div class="admin-inventory-product">
+                            <span class="admin-inventory-icon"><i class="fa-solid fa-box" aria-hidden="true"></i></span>
+                            <div><h3>${escapeHtml(product.name)}</h3><p>${escapeHtml(product.unit.replace(/^per\s+/i, ""))}</p></div>
+                            <span class="admin-stock-badge is-${stock.className}">${stock.label}</span>
+                        </div>
+                        <label>Available quantity<input name="stockQuantity" type="number" min="0" max="999999999" step="1" value="${product.stockQuantity ?? ""}" aria-label="Available stock for ${escapeHtml(product.name)}" placeholder="Not tracked"></label>
+                        <button type="submit" data-stock-action="set"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Set quantity</button>
+                        <div class="inventory-restock-controls">
+                            <label>Add quantity<input name="addQuantity" type="number" min="1" max="999999999" step="1" inputmode="numeric" aria-label="Whole quantity to add for ${escapeHtml(product.name)}" placeholder="Amount to add"></label>
+                            <button type="submit" data-stock-action="add"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add stock</button>
+                        </div>
+                    </form>`;
+            }).join("");
+            renderProductOverview();
+            updateDashboardStats();
+        }
+
+        function getOrderProducts(order) {
+            return (order.items || []).map(item => item.name || "Item").join(", ");
+        }
+
+        function renderOrders() {
+            if (!orders) return;
+            const query = document.getElementById("admin-search-input").value.trim().toLowerCase();
+            const matches = sortedOrders().filter(order =>
+                `${order.id} ${order.customerName} ${order.customerPhone} ${order.orderType} ${getOrderProducts(order)}`
+                    .toLowerCase().includes(query)
+            );
+            const visible = matches.slice(0, 8);
+            if (visible.length === 0) {
+                orderBody.innerHTML = `<tr><td colspan="8" class="admin-table-message">${query ? "No requests match your search." : "No orders or inquiries received yet."}</td></tr>`;
+                return;
+            }
+            orderBody.innerHTML = visible.map(order => {
+                const isInquiry = order.orderType === "Quick Inquiry";
+                const itemText = isInquiry
+                    ? (order.items || []).map(item => (item.name || "No inquiry message").replace(/^Inquiry:\s*/i, "")).join(" ")
+                    : getOrderProducts(order);
+                const status = String(order.status || "Pending");
+                const statusClass = status.toLowerCase().includes("complete")
+                    ? "is-complete"
+                    : status.toLowerCase().includes("pending")
+                        ? "is-pending"
+                        : "is-neutral";
+                return `
+                    <tr>
+                        <td><span class="admin-order-id">#${escapeHtml(order.id)}</span><span class="admin-entry-badge ${isInquiry ? "admin-entry-badge--inquiry" : "admin-entry-badge--order"}">${isInquiry ? "Inquiry" : "Order"}</span></td>
+                        <td><strong class="admin-table-primary">${escapeHtml(order.customerName || "N/A")}</strong><small class="admin-table-secondary">${escapeHtml(order.customerPhone || "Contact unavailable")}</small></td>
+                        <td class="${isInquiry ? "admin-inquiry-cell" : ""}">${escapeHtml(itemText || "No products recorded")}</td>
+                        <td>${formatDate(order.createdAt, { month: "short", day: "numeric", year: "numeric" })}</td>
+                        <td class="admin-amount-cell">${isInquiry ? "—" : formatMoney(order.totalAmount)}</td>
+                        <td>${isInquiry ? "—" : escapeHtml(order.paymentMethod || "Not recorded")}</td>
+                        <td><span class="admin-order-status ${statusClass}">${escapeHtml(status)}</span></td>
+                        <td><button class="admin-view-order" type="button" data-order-id="${escapeHtml(order.id)}">View <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button></td>
+                    </tr>`;
+            }).join("");
+        }
+
+        function customerRecords() {
+            const customers = new Map();
+            for (const order of orders || []) {
+                const phone = String(order.customerPhone || "").trim();
+                const name = String(order.customerName || "Customer").trim();
+                const normalizedPhone = phone.replace(/\D/g, "");
+                const key = normalizedPhone ? `phone:${normalizedPhone}` : `name:${name.toLowerCase()}`;
+                const existing = customers.get(key) || { name, phone, requests: 0, latest: null };
+                existing.requests += 1;
+                const date = orderDate(order);
+                if (date && (!existing.latest || date > existing.latest)) existing.latest = date;
+                if (orderDate(order) && (!existing.name || existing.name === "Customer")) existing.name = name;
+                customers.set(key, existing);
+            }
+            return [...customers.values()].sort((first, second) =>
+                (second.latest?.getTime() || 0) - (first.latest?.getTime() || 0)
+            );
+        }
+
+        function renderCustomers() {
+            if (!orders) return;
+            const query = document.getElementById("admin-search-input").value.trim().toLowerCase();
+            const records = customerRecords().filter(customer =>
+                `${customer.name} ${customer.phone}`.toLowerCase().includes(query)
+            ).slice(0, 6);
+            customerBody.innerHTML = records.length
+                ? records.map(customer => `
+                    <tr><td><strong class="admin-table-primary">${escapeHtml(customer.name)}</strong></td><td>${escapeHtml(customer.phone || "Not provided")}</td><td>${customer.requests}</td><td>${customer.latest ? formatDate(customer.latest) : "Date unavailable"}</td></tr>
+                `).join("")
+                : `<tr><td colspan="4" class="admin-table-message">${query ? "No customer contacts match your search." : "No customer contacts recorded yet."}</td></tr>`;
+        }
+
+        function renderRecentActivity() {
+            if (!orders) return;
+            const recent = sortedOrders().slice(0, 5);
+            activityList.innerHTML = recent.length
+                ? recent.map(order => {
+                    const isInquiry = order.orderType === "Quick Inquiry";
+                    return `
+                        <article class="admin-activity-item">
+                            <span class="admin-activity-icon ${isInquiry ? "is-inquiry" : ""}"><i class="fa-solid ${isInquiry ? "fa-message" : "fa-bag-shopping"}" aria-hidden="true"></i></span>
+                            <div><strong>${isInquiry ? "New inquiry received" : "New order received"}</strong><p>${escapeHtml(order.customerName || "Customer")} · #${escapeHtml(order.id)}</p><time>${formatDate(order.createdAt, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time></div>
+                        </article>`;
+                }).join("")
+                : `<p class="admin-empty-state">No recent order or inquiry activity.</p>`;
+        }
+
+        function updateTrend(id, current, previous, label) {
+            const element = document.getElementById(id);
+            if (previous <= 0) {
+                element.hidden = true;
+                return;
+            }
+            const change = ((current - previous) / previous) * 100;
+            const direction = change > 0 ? "up" : change < 0 ? "down" : "flat";
+            element.className = `admin-stat-trend is-${direction}`;
+            element.textContent = `${change > 0 ? "+" : ""}${change.toFixed(1)}% ${label}`;
+            element.hidden = false;
+        }
+
+        function updateDashboardStats() {
+            if (orders) {
+                const placedOrders = orders.filter(order => order.orderType !== "Quick Inquiry");
+                const allTimeValue = placedOrders.reduce((total, order) => total + (Number(order.totalAmount) || 0), 0);
+                document.getElementById("stat-total-orders").textContent = String(placedOrders.length);
+                document.getElementById("stat-revenue").textContent = formatMoney(allTimeValue);
+                document.getElementById("stat-customers").textContent = String(customerRecords().length);
+
+                const now = Date.now();
+                const currentStart = now - 30 * 24 * 60 * 60 * 1000;
+                const previousStart = now - 60 * 24 * 60 * 60 * 1000;
+                const currentOrders = placedOrders.filter(order => (orderDate(order)?.getTime() || 0) >= currentStart);
+                const previousOrders = placedOrders.filter(order => {
+                    const date = orderDate(order)?.getTime() || 0;
+                    return date >= previousStart && date < currentStart;
+                });
+                updateTrend("stat-orders-trend", currentOrders.length, previousOrders.length, "vs prior 30 days");
+                const currentValue = currentOrders.reduce((sum, order) => sum + (Number(order.totalAmount) || 0), 0);
+                const previousValue = previousOrders.reduce((sum, order) => sum + (Number(order.totalAmount) || 0), 0);
+                updateTrend("stat-revenue-trend", currentValue, previousValue, "vs prior 30 days");
+
+                const pendingCount = orders.filter(order => String(order.status || "").toLowerCase().includes("pending")).length;
+                document.getElementById("admin-notification-count").textContent = String(pendingCount);
+                document.getElementById("sidebar-order-count").textContent = String(pendingCount);
+                renderOrders();
+                renderCustomers();
+                renderRecentActivity();
+                renderSalesChart();
+            }
+            if (products) document.getElementById("stat-products").textContent = String(products.length);
+            if (inventory) {
+                const lowStockCount = inventory.filter(product =>
+                    product.stockQuantity !== null
+                    && product.stockQuantity > 0
+                    && product.stockQuantity <= lowStockThreshold
+                ).length;
+                document.getElementById("stat-low-stock").textContent = String(lowStockCount);
             }
         }
 
-        document.getElementById("orders-table-body").addEventListener("click", async event => {
-            const button = event.target.closest("[data-confirm-order]");
-            if (!button) return;
-            const orderId = Number(button.dataset.confirmOrder);
-            if (!Number.isSafeInteger(orderId) || orderId < 1) {
-                showToast("Invalid order selected.", "error");
+        function dateKey(date, period) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            if (period === "month") return `${year}-${month}`;
+            return `${year}-${month}-${day}`;
+        }
+
+        function startOfPeriod(date, period) {
+            const start = new Date(date);
+            start.setHours(0, 0, 0, 0);
+            if (period === "month") {
+                start.setDate(1);
+            } else if (period === "week") {
+                start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+            }
+            return start;
+        }
+
+        function movePeriod(date, period, amount) {
+            const moved = new Date(date);
+            if (period === "month") moved.setMonth(moved.getMonth() + amount);
+            else moved.setDate(moved.getDate() + amount * (period === "week" ? 7 : 1));
+            return moved;
+        }
+
+        function periodLabel(date, period) {
+            if (period === "month") return new Intl.DateTimeFormat("en", { month: "short" }).format(date);
+            if (period === "week") return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(date);
+            return new Intl.DateTimeFormat("en", { weekday: "short" }).format(date);
+        }
+
+        function renderSalesChart() {
+            if (!orders) return;
+            const count = chartPeriod === "day" ? 7 : chartPeriod === "week" ? 8 : 12;
+            const currentEnd = startOfPeriod(new Date(), chartPeriod);
+            const currentStarts = Array.from({ length: count }, (_, index) =>
+                movePeriod(currentEnd, chartPeriod, index - count + 1)
+            );
+            const previousStarts = currentStarts.map((_, index) =>
+                movePeriod(currentStarts[0], chartPeriod, index - count)
+            );
+            const orderRecords = orders.filter(order => order.orderType !== "Quick Inquiry" && orderDate(order));
+            const sumForBucket = start => orderRecords
+                .filter(order => dateKey(startOfPeriod(orderDate(order), chartPeriod), chartPeriod) === dateKey(start, chartPeriod))
+                .reduce((sum, order) => sum + (Number(order.totalAmount) || 0), 0);
+            const currentValues = currentStarts.map(sumForBucket);
+            const previousValues = previousStarts.map(sumForBucket);
+            const currentTotal = currentValues.reduce((sum, value) => sum + value, 0);
+            const currentOrderCount = orderRecords.filter(order => {
+                const key = dateKey(startOfPeriod(orderDate(order), chartPeriod), chartPeriod);
+                return currentStarts.some(start => dateKey(start, chartPeriod) === key);
+            }).length;
+            const previousTotal = previousValues.reduce((sum, value) => sum + value, 0);
+            document.getElementById("analytics-revenue").textContent = formatMoney(currentTotal);
+            document.getElementById("analytics-orders").textContent = String(currentOrderCount);
+            const comparison = document.getElementById("analytics-comparison");
+            if (previousTotal > 0) {
+                const change = ((currentTotal - previousTotal) / previousTotal) * 100;
+                comparison.className = `admin-comparison is-${change > 0 ? "up" : change < 0 ? "down" : "flat"}`;
+                comparison.textContent = `${change > 0 ? "+" : ""}${change.toFixed(1)}% order value vs previous period`;
+            } else {
+                comparison.className = "admin-comparison";
+                comparison.textContent = "No previous-period order value available for comparison.";
+            }
+            if (orderRecords.length === 0) {
+                chartContainer.innerHTML = `<p class="admin-empty-state">No order value data available yet. The chart will appear when customer orders are submitted.</p>`;
                 return;
             }
-            if (!window.confirm(`Confirm order #${orderId}?`)) return;
 
-            button.disabled = true;
-            button.textContent = "Confirming…";
+            const width = 840;
+            const height = 270;
+            const left = 64;
+            const right = 18;
+            const top = 20;
+            const bottom = 42;
+            const plotWidth = width - left - right;
+            const plotHeight = height - top - bottom;
+            const maximum = Math.max(1, ...currentValues, ...previousValues) * 1.15;
+            const coordinates = values => values.map((value, index) => ({
+                x: left + (plotWidth * index) / Math.max(1, values.length - 1),
+                y: top + plotHeight * (1 - value / maximum),
+                value
+            }));
+            const currentPoints = coordinates(currentValues);
+            const previousPoints = coordinates(previousValues);
+            const pathFor = points => points.map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ");
+            const gridLines = [0, 0.5, 1].map(ratio => {
+                const y = top + plotHeight * ratio;
+                return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="admin-chart-gridline"/><text x="${left - 10}" y="${y + 4}" text-anchor="end" class="admin-chart-axis-label">${escapeHtml(formatMoney(maximum * (1 - ratio)))}</text>`;
+            }).join("");
+            const xLabels = currentStarts.map((date, index) =>
+                `<text x="${currentPoints[index].x}" y="${height - 12}" text-anchor="middle" class="admin-chart-axis-label">${escapeHtml(periodLabel(date, chartPeriod))}</text>`
+            ).join("");
+            const dots = currentPoints.map(point =>
+                `<circle cx="${point.x}" cy="${point.y}" r="3.5" class="admin-chart-dot"><title>${escapeHtml(formatMoney(point.value))}</title></circle>`
+            ).join("");
+            chartContainer.innerHTML = `
+                <div class="admin-chart-legend"><span><i></i> Current period</span><span class="is-previous"><i></i> Previous period</span></div>
+                <svg viewBox="0 0 ${width} ${height}" class="admin-chart-svg" role="img" aria-label="${chartPeriod} order value compared with the previous period">
+                    ${gridLines}
+                    <path d="${pathFor(previousPoints)}" class="admin-chart-line admin-chart-line--previous"/>
+                    <path d="${pathFor(currentPoints)}" class="admin-chart-line"/>
+                    ${dots}${xLabels}
+                </svg>`;
+        }
+
+        function renderOrderDetails(order) {
+            const isInquiry = order.orderType === "Quick Inquiry";
+            const items = (order.items || []).map(item => {
+                const name = isInquiry
+                    ? (item.name || "No inquiry message").replace(/^Inquiry:\s*/i, "")
+                    : item.name || "Item";
+                return `<li><span>${escapeHtml(name)}</span>${isInquiry ? "" : `<strong>${escapeHtml(item.qty || 0)} ×</strong>`}</li>`;
+            }).join("");
+            document.getElementById("order-details-content").innerHTML = `
+                <div class="admin-detail-grid">
+                    <div><span>Request type</span><strong>${isInquiry ? "Quick inquiry" : `Order · ${escapeHtml(order.orderType || "Retail")}`}</strong></div>
+                    <div><span>Order ID</span><strong>#${escapeHtml(order.id)}</strong></div>
+                    <div><span>Customer</span><strong>${escapeHtml(order.customerName || "N/A")}</strong></div>
+                    <div><span>Contact</span><strong>${escapeHtml(order.customerPhone || "N/A")}</strong></div>
+                    <div><span>Date received</span><strong>${formatDate(order.createdAt)}</strong></div>
+                    <div><span>Status</span><strong>${escapeHtml(order.status || "Pending")}</strong></div>
+                    ${isInquiry ? "" : `<div><span>Delivery</span><strong>${escapeHtml(order.deliveryMethod || "Pickup")}</strong></div><div><span>Payment method</span><strong>${escapeHtml(order.paymentMethod || "Not recorded")}</strong></div><div><span>Order total</span><strong>${formatMoney(order.totalAmount)}</strong></div>`}
+                </div>
+                <div class="admin-detail-items"><h3>${isInquiry ? "Inquiry message" : "Products"}</h3><ul>${items || "<li>No items were recorded.</li>"}</ul></div>`;
+            document.getElementById("order-details-title").textContent = isInquiry ? "Inquiry details" : "Order details";
+            orderDialog.showModal();
+        }
+
+        async function loadContent() {
+            contentMessage.textContent = "Loading published content…";
             try {
-                await request(`/api/admin/orders/${orderId}/confirm`, {
-                    method: "PUT",
-                    body: "{}"
-                });
-                showToast(`Order #${orderId} confirmed.`);
-                await loadOrders();
+                const content = await request("/api/admin/content");
+                if (!Array.isArray(content.products)) throw new Error("The storefront API returned no product catalog.");
+                products = content.products;
+                    nextProductId = Math.max(nextProductId, ...products.map(product => product.id + 1));
+                buildContentEditor(content);
+                renderProductOverview();
+                updateDashboardStats();
+                contentMessage.textContent = "Published storefront content loaded.";
+                contentMessage.className = "admin-feedback is-success";
             } catch (error) {
-                console.error("Could not confirm order:", error);
-                button.disabled = false;
-                button.textContent = "Confirm Order";
-                showToast(error.message, "error");
+                console.error("Could not load storefront content:", error);
+                contentMessage.textContent = error.message;
+                contentMessage.className = "admin-feedback is-error";
+                document.getElementById("product-overview-grid").innerHTML = `<p class="admin-empty-state is-error">${escapeHtml(error.message)}</p>`;
             }
-        });
+        }
+
+        async function loadOrders() {
+            orderBody.innerHTML = `<tr><td colspan="8" class="admin-table-message">Loading recent activity…</td></tr>`;
+            try {
+                orders = await request("/api/admin/orders");
+                if (!Array.isArray(orders)) throw new Error("The orders API returned an invalid response.");
+                updateDashboardStats();
+            } catch (error) {
+                console.error("Could not load orders:", error);
+                orders = null;
+                orderBody.innerHTML = `<tr><td colspan="8" class="admin-table-message is-error">${escapeHtml(error.message)}</td></tr>`;
+                customerBody.innerHTML = `<tr><td colspan="4" class="admin-table-message is-error">${escapeHtml(error.message)}</td></tr>`;
+                activityList.innerHTML = `<p class="admin-empty-state is-error">${escapeHtml(error.message)}</p>`;
+                chartContainer.innerHTML = `<p class="admin-empty-state is-error">${escapeHtml(error.message)}</p>`;
+            }
+        }
 
         async function loadInventory() {
             const grid = document.getElementById("inventory-grid");
             try {
-                const products = await request("/api/admin/inventory");
-                inventoryProducts = products;
-                const lowStockCount = inventoryProducts.filter(product =>
-                    product.stockQuantity !== null && product.stockQuantity <= 5
-                ).length;
-                document.getElementById("stat-low-stock").textContent = lowStockCount.toLocaleString();
-                renderDashboardProducts();
-                grid.innerHTML = products.map(product => {
-                    const status = getInventoryStatus(product.stockQuantity);
-                    return `
-                    <form class="inventory-form bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" data-product-id="${product.id}">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                            <h4 class="font-bold text-sm text-dark-900">${escapeHtml(product.name)}</h4>
-                            <p class="text-xs text-slate-500">Unit: ${escapeHtml(product.unit.replace(/^per\s+/i, ""))}</p>
-                            </div>
-                            <span class="shrink-0 rounded-full px-3 py-1 text-xs font-bold ${status.className}">${status.label}</span>
-                        </div>
-                        <div class="flex gap-2">
-                            <input type="number" min="0" max="999999999.999" step="0.001" value="${product.stockQuantity ?? ""}" aria-label="Stock quantity for ${escapeHtml(product.name)}" placeholder="Not tracked" class="min-w-0 flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                            <button type="submit" class="bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs px-3 py-1.5 rounded-lg font-semibold">Save</button>
-                        </div>
-                    </form>
-                    `;
-                }).join("");
+                inventory = await request("/api/admin/inventory");
+                if (!Array.isArray(inventory)) throw new Error("The inventory API returned an invalid response.");
+                renderInventory();
             } catch (error) {
                 console.error("Could not load inventory:", error);
-                grid.innerHTML = `<p class="text-sm text-red-600">${escapeHtml(error.message)}</p>`;
-                showToast(error.message, "error");
+                inventory = null;
+                grid.innerHTML = `<p class="admin-empty-state is-error">${escapeHtml(error.message)}</p>`;
             }
         }
 
-        addProductButton.addEventListener("click", () => {
-            if (productsEditor.querySelectorAll("[data-product-card]").length >= 200) return;
-            const product = {
-                id: nextProductId++,
-                name: "",
-                category: "beef",
-                price: "",
-                wholesalePrice: null,
-                unit: "per order",
-                image: "🥩",
-                desc: ""
-            };
-            productsEditor.insertAdjacentHTML("beforeend", renderProductCard(product));
-            productsEditor.querySelector(`[data-product-id="${product.id}"] [data-product-field="name"]`).focus();
-            updateProductEditorControls();
+        document.getElementById("admin-current-date").textContent = new Intl.DateTimeFormat("en-PH", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+        }).format(new Date());
+
+        document.getElementById("admin-search-input").addEventListener("input", () => {
+            renderOrders();
+            renderCustomers();
+            renderProductOverview();
+        });
+        document.getElementById("product-list-toggle").addEventListener("click", () => {
+            showAllProducts = !showAllProducts;
+            renderProductOverview();
         });
 
-        productsEditor.addEventListener("click", event => {
-            const removeButton = event.target.closest("[data-remove-product]");
-            if (!removeButton) return;
-            if (productsEditor.querySelectorAll("[data-product-card]").length <= 1) {
-                contentMessage.textContent = "At least one product must remain.";
-                contentMessage.className = "text-sm text-red-700";
-                return;
+        document.querySelectorAll("[data-chart-period]").forEach(button => {
+            button.addEventListener("click", () => {
+                chartPeriod = button.dataset.chartPeriod;
+                document.querySelectorAll("[data-chart-period]").forEach(tab =>
+                    tab.classList.toggle("is-selected", tab === button)
+                );
+                renderSalesChart();
+            });
+        });
+
+        const sidebar = document.getElementById("admin-sidebar");
+        const menuToggle = document.getElementById("admin-menu-toggle");
+        const mobileOverlay = document.getElementById("admin-mobile-overlay");
+        function closeMobileNavigation() {
+            sidebar.classList.remove("is-open");
+            mobileOverlay.classList.remove("is-visible");
+            menuToggle.setAttribute("aria-expanded", "false");
+        }
+        sidebar.addEventListener("click", event => {
+            const link = event.target.closest("a.admin-nav-link");
+            if (!link) return;
+            document.querySelectorAll(".admin-nav-link.is-active").forEach(active => active.classList.remove("is-active"));
+            link.classList.add("is-active");
+            closeMobileNavigation();
+        });
+        menuToggle.addEventListener("click", () => {
+            const isOpen = sidebar.classList.toggle("is-open");
+            mobileOverlay.classList.toggle("is-visible", isOpen);
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+        mobileOverlay.addEventListener("click", closeMobileNavigation);
+        document.addEventListener("keydown", event => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+                event.preventDefault();
+                document.getElementById("admin-search-input").focus();
             }
-            const card = removeButton.closest("[data-product-card]");
-            const name = card.querySelector('[data-product-field="name"]').value.trim() || "this product";
-            if (!window.confirm(`Remove ${name} from the product list? It will be deleted from the storefront when you save.`)) return;
-            card.remove();
-            contentMessage.textContent = `${name} removed. Save Storefront Changes to publish.`;
-            contentMessage.className = "text-sm text-slate-600";
-            showToast(`${name} removed. Save your changes to publish.`, "info");
-            updateProductEditorControls();
+            if (event.key === "Escape") closeMobileNavigation();
         });
 
-        productsEditor.addEventListener("input", event => {
-            const nameField = event.target.closest('[data-product-field="name"]');
-            if (!nameField) return;
-            nameField.closest("[data-product-card]").querySelector("[data-product-title]").textContent = nameField.value.trim() || "New product";
+        orderBody.addEventListener("click", event => {
+            const button = event.target.closest("[data-order-id]");
+            if (!button) return;
+            const order = orders?.find(item => String(item.id) === button.dataset.orderId);
+            if (order) renderOrderDetails(order);
+        });
+        document.querySelector("[data-close-order-dialog]").addEventListener("click", () => orderDialog.close());
+        orderDialog.addEventListener("click", event => {
+            if (event.target === orderDialog) orderDialog.close();
         });
 
         document.getElementById("admin-sign-out").addEventListener("click", async () => {
@@ -933,122 +902,84 @@
             } catch (error) {
                 console.error("Admin sign-out failed:", error);
                 contentMessage.textContent = error.message;
-                contentMessage.className = "text-sm text-red-700";
-                showToast(error.message, "error");
+                contentMessage.className = "admin-feedback is-error";
+                document.getElementById("storefront").scrollIntoView({ behavior: "smooth" });
             }
         });
-
-        const adminNavigationLinks = [...document.querySelectorAll('nav[aria-label="Admin shortcuts"] a')];
-
-        function showAdminPage(pageId) {
-            const activeLink = adminNavigationLinks.find(link => link.hash === `#${pageId}`)
-                || adminNavigationLinks.find(link => link.hash === "#overview");
-            const activePageId = activeLink.hash.slice(1);
-            activeAdminPageId = activePageId;
-            adminNavigationLinks.forEach(link => {
-                const isActive = link === activeLink;
-                document.getElementById(link.hash.slice(1)).classList.toggle("hidden", !isActive);
-                if (isActive) {
-                    link.setAttribute("aria-current", "page");
-                } else {
-                    link.removeAttribute("aria-current");
-                }
-                link.classList.toggle("bg-brand-50", isActive);
-                link.classList.toggle("text-brand-700", isActive);
-            });
-            if (activePageId === "products") storefrontEditor.open = true;
-            if (activePageId === "messages") refreshAdminChats();
-        }
-
-        adminNavigationLinks.forEach(link => {
-            link.addEventListener("click", event => {
-                event.preventDefault();
-                if (window.location.hash !== link.hash) {
-                    window.history.pushState(null, "", link.hash);
-                }
-                showAdminPage(link.hash.slice(1));
-                document.querySelector(".admin-sidebar").classList.remove("is-open");
-                document.getElementById("admin-mobile-nav-toggle").setAttribute("aria-expanded", "false");
-            });
-        });
-        document.getElementById("admin-mobile-nav-toggle").addEventListener("click", event => {
-            const sidebar = document.querySelector(".admin-sidebar");
-            const isOpen = sidebar.classList.toggle("is-open");
-            event.currentTarget.setAttribute("aria-expanded", String(isOpen));
-        });
-        document.querySelectorAll("[data-sales-period]").forEach(button => {
-            button.addEventListener("click", () => {
-                currentSalesPeriod = button.dataset.salesPeriod;
-                renderSalesChart(adminOrders);
-            });
-        });
-        document.getElementById("admin-search").addEventListener("input", applyAdminSearch);
-        window.addEventListener("popstate", () => {
-            showAdminPage(window.location.hash.slice(1) || "overview");
-        });
-        showAdminPage(window.location.hash.slice(1) || "overview");
-        window.setInterval(() => {
-            if (activeAdminPageId === "messages" && document.visibilityState === "visible") {
-                refreshAdminChats();
-            }
-        }, 5000);
 
         document.getElementById("inventory-grid").addEventListener("submit", async event => {
             const form = event.target;
             if (!form.matches(".inventory-form")) return;
             event.preventDefault();
             const productId = Number(form.dataset.productId);
-            const input = form.querySelector("input");
-            const quantity = input.value.trim() === "" ? null : Number(input.value);
+            const action = event.submitter?.dataset.stockAction || "set";
+            const input = form.elements.namedItem(action === "add" ? "addQuantity" : "stockQuantity");
+            const value = input.value.trim();
             const message = document.getElementById("inventory-message");
             message.textContent = "";
             try {
-                await request(`/api/admin/inventory/${productId}`, {
-                    method: "PUT",
-                    body: JSON.stringify({ stockQuantity: quantity })
-                });
-                message.textContent = "Inventory quantity saved.";
-                message.className = "text-sm text-emerald-700";
-                showToast("Stock quantity saved.");
+                if (action === "add") {
+                    const quantity = Number(value);
+                    if (!Number.isInteger(quantity) || quantity <= 0) {
+                        throw new Error("Enter a whole-number quantity greater than zero.");
+                    }
+                    await request(`/api/admin/inventory/${productId}/restock`, {
+                        method: "POST",
+                        body: JSON.stringify({ quantity })
+                    });
+                    message.textContent = "Stock added to inventory.";
+                    input.value = "";
+                } else {
+                    const quantity = value === "" ? null : Number(value);
+                    await request(`/api/admin/inventory/${productId}`, {
+                        method: "PUT",
+                        body: JSON.stringify({ stockQuantity: quantity })
+                    });
+                    message.textContent = "Available quantity saved.";
+                }
+                message.className = "admin-feedback is-success";
                 await loadInventory();
             } catch (error) {
                 console.error("Could not save inventory quantity:", error);
                 message.textContent = error.message;
-                message.className = "text-sm text-red-700";
-                showToast(error.message, "error");
+                message.className = "admin-feedback is-error";
             }
         });
 
         contentForm.addEventListener("submit", async event => {
             event.preventDefault();
-            contentMessage.className = "text-sm text-slate-600";
+            contentMessage.className = "admin-feedback";
             try {
+                const content = readContentForm();
                 await request("/api/admin/content", {
                     method: "PUT",
-                    body: JSON.stringify(readContentForm())
+                    body: JSON.stringify(content)
                 });
-                await loadInventory();
+                products = content.products;
                 contentMessage.textContent = "Storefront changes saved and published.";
-                contentMessage.className = "text-sm text-emerald-700";
-                showToast("Storefront changes saved and published.");
+                contentMessage.className = "admin-feedback is-success";
+                renderProductOverview();
+                updateDashboardStats();
             } catch (error) {
                 console.error("Could not save storefront content:", error);
                 contentMessage.textContent = error.message;
-                contentMessage.className = "text-sm text-red-700";
-                showToast(error.message, "error");
+                contentMessage.className = "admin-feedback is-error";
             }
         });
 
         window.loadOrders = loadOrders;
 
         try {
-            await request("/api/admin/session");
-            await Promise.all([loadContent(), loadOrders(), loadInventory(), loadAdminConversations()]);
+            const adminSession = await request("/api/admin/session");
+            const adminEmail = adminSession.email || "Administrator";
+            document.getElementById("admin-email").textContent = adminEmail;
+            document.getElementById("admin-profile-email").textContent = adminEmail;
+            document.getElementById("admin-avatar").textContent = adminEmail.slice(0, 1).toUpperCase();
+            await Promise.all([loadContent(), loadOrders(), loadInventory()]);
         } catch (error) {
             console.error("Could not verify admin session:", error);
             contentMessage.textContent = error.message;
-            contentMessage.className = "text-sm text-red-700";
-            showToast(error.message, "error");
+            contentMessage.className = "admin-feedback is-error";
         }
     </script>
 </body>

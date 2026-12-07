@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen">
+<body class="customer-page bg-slate-950 text-slate-100 font-sans antialiased min-h-screen">
     <header class="sticky top-0 z-40 bg-slate-950/95 text-white border-b border-slate-800 shadow-sm backdrop-blur">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <a href="index.html" class="flex items-center gap-3">
@@ -74,7 +74,6 @@
                     <button id="show-login" type="button" class="font-bold text-red-400 hover:text-red-300 hover:underline">Sign in</button>
                 </p>
             </form>
-            <p class="text-center text-xs text-slate-500">Admin? <a href="admin-login.html" class="font-semibold text-slate-300 hover:text-white hover:underline">Go to admin sign in</a></p>
         </section>
 
         <section id="customer-account" class="hidden space-y-6">
@@ -85,31 +84,6 @@
                 </div>
                 <button id="customer-sign-out" type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition">Sign Out</button>
             </div>
-            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-black/20">
-                <header class="flex items-center gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
-                    <div class="relative shrink-0">
-                        <img src="assets/images/logo.jpeg.png" alt="" class="h-11 w-11 rounded-full border border-slate-200 object-contain">
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <h2 class="truncate text-base font-bold text-slate-900">GLG Meat Trading</h2>
-                        <p class="text-xs text-slate-500">Customer Support · Replies update automatically</p>
-                    </div>
-                    <i class="fa-solid fa-circle-info text-lg text-blue-500" aria-hidden="true"></i>
-                </header>
-                <div id="customer-chat-messages" class="h-80 space-y-3 overflow-y-auto bg-[#f0f2f5] p-4 sm:h-96 sm:p-6" role="log" aria-live="polite">
-                    <p id="customer-chat-empty" class="pt-8 text-center text-sm text-slate-500">Start a conversation with GLG admin.</p>
-                </div>
-                <div class="border-t border-slate-200 bg-white p-3 sm:px-5">
-                    <p id="customer-chat-status" class="mb-2 min-h-4 text-xs text-slate-500" role="status" aria-live="polite"></p>
-                    <form id="customer-chat-form" class="flex items-end gap-2 sm:gap-3">
-                        <label class="sr-only" for="customer-chat-input">Your message</label>
-                        <textarea id="customer-chat-input" rows="1" maxlength="2000" required placeholder="Aa" class="min-h-11 min-w-0 flex-1 resize-y rounded-full bg-[#f0f2f5] px-5 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea>
-                        <button type="submit" aria-label="Send message" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#0084ff] text-white transition hover:bg-blue-600 disabled:cursor-wait disabled:opacity-60">
-                            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-                        </button>
-                    </form>
-                </div>
-            </section>
             <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-xl shadow-black/20 p-6">
                 <h2 class="text-xl font-extrabold text-white">My Order History</h2>
                 <p class="text-sm text-slate-400 mt-1">Orders placed while signed in will appear here.</p>
@@ -132,14 +106,17 @@
         const registerForm = document.getElementById("customer-register-form");
         const authMessage = document.getElementById("customer-auth-message");
         const ordersMessage = document.getElementById("customer-orders-message");
-        const customerChatMessages = document.getElementById("customer-chat-messages");
-        const customerChatStatus = document.getElementById("customer-chat-status");
-        const customerChatForm = document.getElementById("customer-chat-form");
-        const customerChatInput = document.getElementById("customer-chat-input");
-        let customerChatCursor = 0;
-        let customerChatTimer = null;
-        let customerChatLoading = false;
-        const customerRenderedChatIds = new Set();
+        const returnTo = (() => {
+            const requested = new URLSearchParams(window.location.search).get("redirect");
+            if (!requested) return null;
+            try {
+                const target = new URL(requested, window.location.origin);
+                if (target.origin !== window.location.origin || target.pathname === "/customer.html") return null;
+                return `${target.pathname}${target.search}${target.hash}`;
+            } catch {
+                return null;
+            }
+        })();
 
         function setAuthMessage(message, className = "text-sm text-red-400") {
             authMessage.textContent = message;
@@ -163,6 +140,7 @@
             const response = await fetch(url, {
                 ...options,
                 credentials: "same-origin",
+                cache: "no-store",
                 headers: {
                     "Content-Type": "application/json",
                     "X-Requested-With": "XMLHttpRequest",
@@ -181,10 +159,6 @@
         }
 
         function showLogin() {
-            if (customerChatTimer !== null) {
-                window.clearInterval(customerChatTimer);
-                customerChatTimer = null;
-            }
             accountPanel.classList.add("hidden");
             authPanel.classList.remove("hidden");
             registerForm.classList.add("hidden");
@@ -200,99 +174,15 @@
             document.getElementById("customer-profile").innerHTML =
                 `<strong>${escapeHtml(customer.fullName)}</strong><br>${escapeHtml(customer.email)} · ${escapeHtml(customer.phone)}`;
             loadOrders();
-            startCustomerChat();
         }
 
-        function appendCustomerChatMessage(message) {
-            if (customerRenderedChatIds.has(message.id)) return;
-            customerRenderedChatIds.add(message.id);
-            const isCustomerMessage = message.sender === "customer";
-            const row = document.createElement("div");
-            row.dataset.chatMessageId = String(message.id);
-            row.className = isCustomerMessage ? "flex justify-end" : "flex items-end gap-2";
-            if (!isCustomerMessage) {
-                const avatar = document.createElement("span");
-                avatar.className = "grid h-7 w-7 shrink-0 place-items-center rounded-full bg-red-700 text-[10px] font-bold text-white";
-                avatar.textContent = "GLG";
-                row.append(avatar);
+        function completeAuthentication(customer) {
+            if (returnTo) {
+                window.location.replace(returnTo);
+                return;
             }
-            const group = document.createElement("div");
-            group.className = "max-w-[82%]";
-            const bubble = document.createElement("article");
-            bubble.className = isCustomerMessage
-                ? "rounded-2xl rounded-br-md bg-[#0084ff] px-4 py-2.5 text-sm text-white"
-                : "rounded-2xl rounded-bl-md bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm";
-            const content = document.createElement("p");
-            content.className = "whitespace-pre-wrap break-words";
-            content.textContent = message.message;
-            const timestamp = document.createElement("time");
-            timestamp.className = `mt-1 block px-2 text-[10px] text-slate-500 ${isCustomerMessage ? "text-right" : ""}`;
-            timestamp.dateTime = new Date(message.createdAt).toISOString();
-            timestamp.textContent = new Date(message.createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-            bubble.append(content);
-            group.append(bubble, timestamp);
-            row.append(group);
-            customerChatMessages.append(row);
-            document.getElementById("customer-chat-empty").classList.add("hidden");
-            customerChatMessages.scrollTop = customerChatMessages.scrollHeight;
+            showAccount(customer);
         }
-
-        async function loadCustomerChat() {
-            if (customerChatLoading || document.visibilityState === "hidden") return;
-            customerChatLoading = true;
-            try {
-                const messages = await request(`/api/customer/messages?after=${customerChatCursor}`);
-                for (const message of messages) {
-                    appendCustomerChatMessage(message);
-                    customerChatCursor = Math.max(customerChatCursor, message.id);
-                }
-                customerChatStatus.textContent = "";
-                customerChatStatus.className = "text-sm text-slate-400 mt-3";
-            } catch (error) {
-                console.error("Could not load customer chat:", error);
-                customerChatStatus.textContent = error.message;
-                customerChatStatus.className = "text-sm text-red-400 mt-3";
-            } finally {
-                customerChatLoading = false;
-            }
-        }
-
-        function startCustomerChat() {
-            if (customerChatTimer !== null) window.clearInterval(customerChatTimer);
-            customerChatCursor = 0;
-            customerChatLoading = false;
-            customerRenderedChatIds.clear();
-            customerChatMessages.querySelectorAll("[data-chat-message-id]").forEach(message => message.remove());
-            document.getElementById("customer-chat-empty").classList.remove("hidden");
-            loadCustomerChat();
-            customerChatTimer = window.setInterval(loadCustomerChat, 5000);
-        }
-
-        customerChatForm.addEventListener("submit", async event => {
-            event.preventDefault();
-            const message = customerChatInput.value.trim();
-            if (!message) return;
-
-            const button = customerChatForm.querySelector('button[type="submit"]');
-            button.disabled = true;
-            customerChatStatus.textContent = "Sending message…";
-            try {
-                const sentMessage = await request("/api/customer/messages", {
-                    method: "POST",
-                    body: JSON.stringify({ message })
-                });
-                customerChatInput.value = "";
-                appendCustomerChatMessage(sentMessage);
-                await loadCustomerChat();
-                customerChatStatus.textContent = "Message sent.";
-                customerChatStatus.className = "text-sm text-emerald-400 mt-3";
-            } catch (error) {
-                customerChatStatus.textContent = error.message;
-                customerChatStatus.className = "text-sm text-red-400 mt-3";
-            } finally {
-                button.disabled = false;
-            }
-        });
 
         async function loadOrders() {
             ordersMessage.textContent = "Loading your orders…";
@@ -318,15 +208,9 @@
                         </div>
                         <p class="text-sm text-slate-300 mt-1">${escapeHtml(order.orderType)} · ${escapeHtml(order.status)}</p>
                         <p class="text-sm text-slate-600 mt-1">Delivery: ${escapeHtml(order.deliveryMethod || "Pickup")}</p>
-                        ${order.deliveryAddress ? `<p class="text-sm text-slate-600 mt-1">Delivery address: ${escapeHtml(order.deliveryAddress)}</p>` : ""}
                         <p class="text-sm text-slate-600 mt-1">Payment: ${escapeHtml(order.paymentMethod || "Cash")}</p>
                         <ul class="text-sm text-slate-200 mt-3 list-disc list-inside">${items}</ul>
-                        <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-                            <p class="font-bold">Total: ₱${Number(order.totalAmount).toLocaleString()}</p>
-                            ${order.status === "Pending" && order.orderType !== "Quick Inquiry"
-                                ? `<button type="button" data-cancel-order="${escapeHtml(order.id)}" class="rounded-lg border border-red-800 px-3 py-2 text-sm font-semibold text-red-300 transition hover:bg-red-950">Cancel Order</button>`
-                                : ""}
-                        </div>
+                        <p class="font-bold mt-3">Total: ₱${Number(order.totalAmount).toLocaleString()}</p>
                     </article>`;
                 }).join("");
             } catch (error) {
@@ -335,25 +219,6 @@
                 ordersMessage.className = "text-sm text-red-400 mt-5";
             }
         }
-
-        document.getElementById("customer-orders").addEventListener("click", async event => {
-            const button = event.target.closest("[data-cancel-order]");
-            if (!button || button.disabled) return;
-            if (!window.confirm("Cancel this pending order? This cannot be undone.")) return;
-
-            button.disabled = true;
-            try {
-                await request(`/api/customer/orders/${encodeURIComponent(button.dataset.cancelOrder)}/cancel`, {
-                    method: "PUT",
-                    body: "{}"
-                });
-                await loadOrders();
-            } catch (error) {
-                ordersMessage.textContent = error.message;
-                ordersMessage.className = "text-sm text-red-400 mt-5";
-                button.disabled = false;
-            }
-        });
 
         document.getElementById("show-register").addEventListener("click", () => {
             setAuthMessage("");
@@ -374,7 +239,7 @@
             setAuthMessage("Signing in…", "text-sm text-slate-300");
             try {
                 const data = Object.fromEntries(new FormData(loginForm));
-                showAccount(await request("/api/customer/login", {
+                completeAuthentication(await request("/api/customer/login", {
                     method: "POST",
                     body: JSON.stringify(data)
                 }));
@@ -389,7 +254,7 @@
             setAuthMessage("Creating your account…", "text-sm text-slate-300");
             try {
                 const data = Object.fromEntries(new FormData(registerForm));
-                showAccount(await request("/api/customer/register", {
+                completeAuthentication(await request("/api/customer/register", {
                     method: "POST",
                     body: JSON.stringify(data)
                 }));
@@ -410,7 +275,7 @@
         });
 
         try {
-            showAccount(await request("/api/customer/session"));
+            completeAuthentication(await request("/api/customer/session"));
         } catch (error) {
             if (!error.message.startsWith("Please sign in")
                 && !error.message.startsWith("Your customer session has expired")
