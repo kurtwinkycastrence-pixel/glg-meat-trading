@@ -241,6 +241,7 @@
             </div>
         </div>
     </header>
+    <div id="cart-notification" class="cart-notification" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 
     <section id="home" class="relative text-white py-20 lg:py-28 overflow-hidden hero-meat-bg">
         <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fecaca_1px,transparent_1px)] [background-size:16px_16px]"></div>
@@ -439,6 +440,18 @@
                     <p class="product-details-unit">Unit: <span data-product-unit></span></p>
                     <h3>Description</h3>
                     <p class="product-details-description" data-product-description></p>
+                    <div class="product-details-quantity">
+                        <label for="product-quantity-input">Quantity to add</label>
+                        <div class="product-details-quantity-control">
+                            <button type="button" data-product-quantity-decrement aria-label="Decrease quantity">-</button>
+                            <input id="product-quantity-input" type="number" min="1" max="999" step="1" value="1" inputmode="numeric" data-product-quantity aria-label="Quantity to add">
+                            <button type="button" data-product-quantity-increment aria-label="Increase quantity">+</button>
+                        </div>
+                    </div>
+                    <button type="button" class="product-details-add-button" data-product-add>
+                        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                        <span>Add to cart</span>
+                    </button>
                 </div>
             </div>
         </section>

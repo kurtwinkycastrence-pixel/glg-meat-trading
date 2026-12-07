@@ -450,6 +450,97 @@ select {
     white-space: pre-wrap;
 }
 
+.product-details-quantity {
+    margin-top: 1.25rem;
+}
+
+.product-details-quantity > label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #334155;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.product-details-quantity-control {
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.7rem;
+}
+
+.product-details-quantity-control button,
+.product-details-quantity-control input {
+    width: 2.75rem;
+    height: 2.75rem;
+    background: #fff;
+    color: #1f2937;
+    text-align: center;
+}
+
+.product-details-quantity-control button {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.product-details-quantity-control button:disabled {
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.product-details-quantity-control input {
+    width: 3.5rem;
+    border-right: 1px solid #e2e8f0;
+    border-left: 1px solid #e2e8f0;
+    appearance: textfield;
+}
+
+.product-details-quantity-control input::-webkit-inner-spin-button,
+.product-details-quantity-control input::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+.product-details-add-button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    margin-top: 1rem;
+    padding: 0.7rem 1rem;
+    border-radius: 0.7rem;
+    background: #8d302b;
+    color: #fff;
+    font-weight: 700;
+}
+
+.product-details-add-button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.cart-notification {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1000;
+    max-width: calc(100vw - 2rem);
+    padding: 0.9rem 1.15rem;
+    border: 1px solid #86efac;
+    border-radius: 0.75rem;
+    background: #166534;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+    pointer-events: none;
+}
+
+.cart-notification[hidden] {
+    display: none;
+}
+
 .cart-drawer-panel {
     height: 100%;
     min-height: 0;

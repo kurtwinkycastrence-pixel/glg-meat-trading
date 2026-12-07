@@ -7,6 +7,8 @@ export let cart = [];
 let currentFilter = 'all';
 let activeProduct = null;
 let activeGalleryIndex = 0;
+let productDetailsQuantity = 1;
+let cartNotificationTimer = null;
 
 const productImagePaths = {
     "Hungarian Cheese": "assets/images/cheese.png",
@@ -95,14 +97,6 @@ function renderProductDetails() {
     modal.querySelector("[data-product-unit]").textContent = activeProduct.unit;
     modal.querySelector("[data-product-description]").textContent = activeProduct.desc;
 
-    const orderType = document.getElementById("order-type")?.value || "Retail";
-    const quantity = cart.find(item => item.id === activeProduct.id)?.qty || 1;
-    const wholesaleOnly = Number(activeProduct.price) === 0 && Number(activeProduct.wholesalePrice) > 0;
-    const price = wholesaleOnly && quantity < 10
-        ? "Wholesale only (10+)"
-        : `₱${priceForOrderType(activeProduct, orderType, quantity).toLocaleString()}`;
-    modal.querySelector("[data-product-price]").textContent = price;
-
     const thumbnails = modal.querySelector("[data-product-thumbnails]");
     thumbnails.replaceChildren();
     for (let index = 0; index < 4; index += 1) {
@@ -126,12 +120,53 @@ function renderProductDetails() {
         }
         thumbnails.append(button);
     }
+
+    updateProductDetailsQuantityUI();
+}
+
+function updateProductDetailsQuantityUI() {
+    const modal = document.getElementById("product-details-modal");
+    if (!modal || !activeProduct) return;
+
+    const quantityInput = modal.querySelector("[data-product-quantity]");
+    const decrementButton = modal.querySelector("[data-product-quantity-decrement]");
+    const incrementButton = modal.querySelector("[data-product-quantity-increment]");
+    const addButton = modal.querySelector("[data-product-add]");
+    const cartQuantity = cart.find(item => item.id === activeProduct.id)?.qty || 0;
+    const maxAddQuantity = Math.max(0, 999 - cartQuantity);
+    productDetailsQuantity = Math.min(
+        Math.max(1, productDetailsQuantity),
+        Math.max(1, maxAddQuantity)
+    );
+
+    quantityInput.min = "1";
+    quantityInput.max = String(maxAddQuantity);
+    quantityInput.value = String(productDetailsQuantity);
+    quantityInput.disabled = maxAddQuantity === 0;
+    decrementButton.disabled = maxAddQuantity === 0 || productDetailsQuantity <= 1;
+    incrementButton.disabled = maxAddQuantity === 0 || productDetailsQuantity >= maxAddQuantity;
+
+    const orderType = document.getElementById("order-type")?.value || "Retail";
+    const orderQuantity = cartQuantity + (maxAddQuantity === 0 ? 0 : productDetailsQuantity);
+    const wholesaleOnly = Number(activeProduct.price) === 0 && Number(activeProduct.wholesalePrice) > 0;
+    const price = wholesaleOnly && orderQuantity < 10
+        ? "Wholesale only (10+)"
+        : `₱${priceForOrderType(activeProduct, orderType, orderQuantity).toLocaleString()}`;
+    modal.querySelector("[data-product-price]").textContent = price;
+
+    addButton.disabled = maxAddQuantity === 0;
+    addButton.querySelector("span").textContent = maxAddQuantity === 0
+        ? "Maximum available in cart"
+        : productDetailsQuantity > 1
+            ? `Add ${productDetailsQuantity} to cart`
+            : "Add to cart";
 }
 
 export function openProductDetails(id) {
     activeProduct = products.find(product => product.id === id) || null;
     if (!activeProduct) return;
     activeGalleryIndex = 0;
+    productDetailsQuantity = 1;
     renderProductDetails();
     const modal = document.getElementById("product-details-modal");
     modal?.classList.remove("hidden");
@@ -157,6 +192,41 @@ document.getElementById("product-details-modal")?.addEventListener("click", even
         closeProductDetails();
     }
 });
+
+document.getElementById("product-details-modal")
+    ?.querySelector("[data-product-quantity]")
+    ?.addEventListener("input", event => {
+        const input = event.currentTarget;
+        const quantity = Number(input.value);
+        if (!input.value || !Number.isInteger(quantity) || quantity < 1) {
+            document.getElementById("product-details-modal")
+                ?.querySelector("[data-product-add]")
+                ?.setAttribute("disabled", "");
+            return;
+        }
+        productDetailsQuantity = quantity;
+        updateProductDetailsQuantityUI();
+    });
+
+document.getElementById("product-details-modal")
+    ?.querySelector("[data-product-quantity-decrement]")
+    ?.addEventListener("click", () => {
+        productDetailsQuantity = Math.max(1, productDetailsQuantity - 1);
+        updateProductDetailsQuantityUI();
+    });
+
+document.getElementById("product-details-modal")
+    ?.querySelector("[data-product-quantity-increment]")
+    ?.addEventListener("click", () => {
+        productDetailsQuantity = Math.min(999, productDetailsQuantity + 1);
+        updateProductDetailsQuantityUI();
+    });
+
+document.getElementById("product-details-modal")
+    ?.querySelector("[data-product-add]")
+    ?.addEventListener("click", () => {
+        if (activeProduct) addToCart(activeProduct.id, productDetailsQuantity);
+    });
 
 function renderCategoryFilters() {
     const container = document.getElementById('category-filters');
@@ -222,7 +292,7 @@ export function renderProducts(filter = 'all', searchQuery = '') {
                         </div>
                     </div>
                 </button>
-                <button type="button" onclick="addToCart(${p.id})" aria-label="Add ${escapeHtml(p.name)} to cart" title="Add to cart" class="catalog-add-button">
+                <button type="button" data-product-id="${p.id}" aria-label="View details and choose quantity for ${escapeHtml(p.name)}" title="View details and choose quantity" class="catalog-add-button">
                     <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
                 </button>
             </article>
@@ -239,6 +309,9 @@ export function renderProducts(filter = 'all', searchQuery = '') {
     grid.querySelectorAll(".catalog-product-details-trigger").forEach(button => {
         button.addEventListener("click", () => openProductDetails(Number(button.dataset.productId)));
     });
+    grid.querySelectorAll(".catalog-add-button").forEach(button => {
+        button.addEventListener("click", () => openProductDetails(Number(button.dataset.productId)));
+    });
 }
 
 export function filterCategory(cat) {
@@ -252,14 +325,34 @@ export function searchProducts() {
     renderProducts(currentFilter, query);
 }
 
-export function addToCart(id) {
+function showCartNotification(message) {
+    const notification = document.getElementById("cart-notification");
+    if (!notification) return;
+
+    notification.textContent = message;
+    notification.hidden = false;
+    if (cartNotificationTimer !== null) window.clearTimeout(cartNotificationTimer);
+    cartNotificationTimer = window.setTimeout(() => {
+        notification.hidden = true;
+        cartNotificationTimer = null;
+    }, 3000);
+}
+
+export function addToCart(id, quantity = 1) {
     const product = products.find(p => p.id === id);
+    if (!product || !Number.isInteger(quantity) || quantity < 1) return false;
     const existing = cart.find(item => item.id === id);
-    if (existing) existing.qty += 1;
-    else cart.push({ ...product, qty: 1 });
+    if ((existing?.qty || 0) + quantity > 999) {
+        window.alert("The maximum order quantity is 999.");
+        return false;
+    }
+    if (activeProduct?.id === id) closeProductDetails();
+    if (existing) existing.qty += quantity;
+    else cart.push({ ...product, qty: quantity });
     updateCartUI();
     renderProducts(currentFilter, document.getElementById('search-input')?.value || '');
-    openCart();
+    showCartNotification(`${product.name} has been added to your cart.`);
+    return true;
 }
 
 export function updateCartUI() {
