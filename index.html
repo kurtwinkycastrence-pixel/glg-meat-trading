@@ -9,14 +9,27 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <style>
+        .hero-feature-carousel {
+            width: 100%;
+            max-width: 34rem;
+            min-width: 0;
+            margin-inline: auto;
+        }
+
         .hero-feature-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
             align-items: stretch;
-            grid-auto-rows: minmax(16rem, 1fr);
+        }
+
+        .hero-feature-card[hidden] {
+            display: none !important;
         }
 
         .hero-feature-card {
             display: flex;
             min-width: 0;
+            min-height: 27rem;
             flex-direction: column;
             gap: 0.85rem;
             padding: 1rem;
@@ -26,6 +39,10 @@
             color: #f8fafc;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
             backdrop-filter: blur(12px);
+        }
+
+        .hero-feature-card:not([hidden]) {
+            animation: hero-feature-enter 350ms ease both;
         }
 
         .hero-feature-image {
@@ -53,6 +70,84 @@
         .hero-feature-copy h3,
         .hero-feature-copy p {
             margin: 0;
+        }
+
+        .hero-feature-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            margin-top: 0.85rem;
+        }
+
+        .hero-feature-control {
+            display: grid;
+            width: 2.6rem;
+            height: 2.6rem;
+            flex: 0 0 auto;
+            place-items: center;
+            border: 1px solid #e6d9c7;
+            border-radius: 999px;
+            background: #fffaf1;
+            color: #463f32;
+            cursor: pointer;
+            transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+        }
+
+        .hero-feature-control:hover {
+            transform: translateY(-1px);
+            background: #f3e8d6;
+        }
+
+        .hero-feature-control:focus-visible,
+        .hero-feature-dot:focus-visible {
+            outline: 3px solid #b77932;
+            outline-offset: 3px;
+        }
+
+        .hero-feature-dots {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .hero-feature-dot {
+            width: 0.55rem;
+            height: 0.55rem;
+            padding: 0;
+            border: 0;
+            border-radius: 999px;
+            background: #d7cdbd;
+            cursor: pointer;
+            transition: width 180ms ease, background-color 180ms ease;
+        }
+
+        .hero-feature-dot[aria-current="true"] {
+            width: 1.45rem;
+            background: #a44a25;
+        }
+
+        @keyframes hero-feature-enter {
+            from {
+                opacity: 0.65;
+                transform: translateY(0.35rem);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-feature-card:not([hidden]) {
+                animation: none;
+            }
+
+            .hero-feature-control,
+            .hero-feature-dot {
+                transition: none;
+            }
         }
 
         .catalog-category-section + .catalog-category-section {
@@ -191,20 +286,7 @@
         }
     </script>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased">
-
-    <div class="bg-dark-900 text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-            <div class="flex items-center gap-4">
-                <span><i class="fa-solid fa-location-dot text-brand-600 mr-1"></i> <span data-copy="topLocation">Armani St., Novaliches, Quezon City</span></span>
-                <span class="hidden md:inline"><i class="fa-solid fa-clock text-brand-600 mr-1"></i> <span data-copy="topHours">Mon - Sat: 8:00 AM - 6:00 PM</span></span>
-            </div>
-            <div class="flex items-center gap-4">
-                <span><i class="fa-solid fa-phone text-brand-600 mr-1"></i> <span data-copy="topInquiries">Wholesale & Retail Inquiries</span></span>
-                <a href="admin.html" class="bg-slate-800 text-brand-400 px-2.5 py-1 rounded hover:bg-slate-700 font-semibold transition"><i class="fa-solid fa-lock mr-1"></i> <span data-copy="adminLink">Admin Dashboard</span></a>
-            </div>
-        </div>
-    </div>
+<body class="storefront-page bg-slate-950 text-slate-100 font-sans antialiased">
 
     <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
@@ -238,6 +320,7 @@
                     <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
                     <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-brand-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
                 </button>
+                <span id="cart-live-region" class="sr-only" aria-live="polite"></span>
             </div>
         </div>
     </header>
@@ -265,47 +348,66 @@
                     </a>
                 </div>
             </div>
-            <div class="hero-feature-grid grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <article class="hero-feature-card">
-                    <div class="hero-feature-image">
-                        <img src="assets/images/localsteak.jpeg.png" alt="Premium steak cut" loading="eager">
+            <div class="hero-feature-carousel" data-hero-carousel role="region" aria-label="Featured core products" aria-roledescription="carousel">
+                <div id="hero-feature-slides" class="hero-feature-grid">
+                    <article class="hero-feature-card" data-hero-slide aria-roledescription="slide" aria-label="Slide 1 of 4">
+                        <div class="hero-feature-image">
+                            <img src="assets/images/localsteak.jpeg.png" alt="Premium steak cut" loading="eager">
+                        </div>
+                        <div class="hero-feature-copy">
+                            <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-utensils" aria-hidden="true"></i></div>
+                            <h3 class="font-bold text-lg" data-copy="feature1Title">Steaks & Beef</h3>
+                            <p class="text-white/80 text-xs" data-copy="feature1Description">USDA Ribeye, T-Bone, Meltique, Saikoro cubes & Brazilian cuts.</p>
+                        </div>
+                    </article>
+                    <article class="hero-feature-card" data-hero-slide aria-roledescription="slide" aria-label="Slide 2 of 4" hidden>
+                        <div class="hero-feature-image">
+                            <img src="assets/images/seafoods.jpeg.png" alt="Fresh salmon fillets" loading="eager">
+                        </div>
+                        <div class="hero-feature-copy">
+                            <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-fish" aria-hidden="true"></i></div>
+                            <h3 class="font-bold text-lg" data-copy="feature2Title">Fresh Seafood</h3>
+                            <p class="text-white/80 text-xs" data-copy="feature2Description">Atlantic salmon fillets, salmon belly, and premium tuna cuts.</p>
+                        </div>
+                    </article>
+                    <article class="hero-feature-card" data-hero-slide aria-roledescription="slide" aria-label="Slide 3 of 4" hidden>
+                        <div class="hero-feature-image">
+                            <img src="assets/images/sausage.jpeg.png" alt="Packaged sausages" loading="eager">
+                        </div>
+                        <div class="hero-feature-copy">
+                            <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-fire" aria-hidden="true"></i></div>
+                            <h3 class="font-bold text-lg" data-copy="feature3Title">Sausages & Processed</h3>
+                            <p class="text-white/80 text-xs" data-copy="feature3Description">Cheesy Hungarian sausage, Japanese sausage, and chicken variants.</p>
+                        </div>
+                    </article>
+                    <article class="hero-feature-card" data-hero-slide aria-roledescription="slide" aria-label="Slide 4 of 4" hidden>
+                        <div class="hero-feature-image">
+                            <img src="assets/images/background.jpeg.png" alt="Selection of meat cuts" loading="eager">
+                        </div>
+                        <div class="hero-feature-copy">
+                            <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-store" aria-hidden="true"></i></div>
+                            <h3 class="font-bold text-lg" data-copy="feature4Title">Wholesale & Retail</h3>
+                            <p class="text-white/80 text-xs" data-copy="feature4Description">Serving home cooks, restaurants, and bulk ton orders.</p>
+                        </div>
+                    </article>
+                </div>
+                <div class="hero-feature-controls">
+                    <button type="button" class="hero-feature-control" data-hero-prev aria-label="Previous featured item" aria-controls="hero-feature-slides">
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <div class="hero-feature-dots" role="group" aria-label="Choose a featured item">
+                        <button type="button" class="hero-feature-dot" data-hero-dot aria-label="Show featured item 1" aria-current="true"></button>
+                        <button type="button" class="hero-feature-dot" data-hero-dot aria-label="Show featured item 2" aria-current="false"></button>
+                        <button type="button" class="hero-feature-dot" data-hero-dot aria-label="Show featured item 3" aria-current="false"></button>
+                        <button type="button" class="hero-feature-dot" data-hero-dot aria-label="Show featured item 4" aria-current="false"></button>
                     </div>
-                    <div class="hero-feature-copy">
-                        <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-utensils" aria-hidden="true"></i></div>
-                        <h3 class="font-bold text-lg" data-copy="feature1Title">Steaks & Beef</h3>
-                        <p class="text-white/80 text-xs" data-copy="feature1Description">USDA Ribeye, T-Bone, Meltique, Saikoro cubes & Brazilian cuts.</p>
-                    </div>
-                </article>
-                <article class="hero-feature-card">
-                    <div class="hero-feature-image">
-                        <img src="assets/images/seafoods.jpeg.png" alt="Fresh salmon fillets" loading="eager">
-                    </div>
-                    <div class="hero-feature-copy">
-                        <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-fish" aria-hidden="true"></i></div>
-                        <h3 class="font-bold text-lg" data-copy="feature2Title">Fresh Seafood</h3>
-                        <p class="text-white/80 text-xs" data-copy="feature2Description">Atlantic salmon fillets, salmon belly, and premium tuna cuts.</p>
-                    </div>
-                </article>
-                <article class="hero-feature-card">
-                    <div class="hero-feature-image">
-                        <img src="assets/images/sausage.jpeg.png" alt="Packaged sausages" loading="eager">
-                    </div>
-                    <div class="hero-feature-copy">
-                        <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-fire" aria-hidden="true"></i></div>
-                        <h3 class="font-bold text-lg" data-copy="feature3Title">Sausages & Processed</h3>
-                        <p class="text-white/80 text-xs" data-copy="feature3Description">Cheesy Hungarian sausage, Japanese sausage, and chicken variants.</p>
-                    </div>
-                </article>
-                <article class="hero-feature-card">
-                    <div class="hero-feature-image">
-                        <img src="assets/images/background.jpeg.png" alt="Selection of meat cuts" loading="eager">
-                    </div>
-                    <div class="hero-feature-copy">
-                        <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-store" aria-hidden="true"></i></div>
-                        <h3 class="font-bold text-lg" data-copy="feature4Title">Wholesale & Retail</h3>
-                        <p class="text-white/80 text-xs" data-copy="feature4Description">Serving home cooks, restaurants, and bulk ton orders.</p>
-                    </div>
-                </article>
+                    <button type="button" class="hero-feature-control" data-hero-toggle aria-label="Pause slideshow" aria-pressed="false" aria-controls="hero-feature-slides">
+                        <i class="fa-solid fa-pause" data-hero-toggle-icon aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="hero-feature-control" data-hero-next aria-label="Next featured item" aria-controls="hero-feature-slides">
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </section>
@@ -422,6 +524,19 @@
         </div>
     </footer>
 
+    <div class="bg-dark-900 text-slate-300 text-xs py-2 px-4 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="flex items-center gap-4">
+                <span><i class="fa-solid fa-location-dot text-brand-600 mr-1"></i> <span data-copy="topLocation">Armani St., Novaliches, Quezon City</span></span>
+                <span class="hidden md:inline"><i class="fa-solid fa-clock text-brand-600 mr-1"></i> <span data-copy="topHours">Mon - Sat: 8:00 AM - 6:00 PM</span></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span><i class="fa-solid fa-phone text-brand-600 mr-1"></i> <span data-copy="topInquiries">Wholesale & Retail Inquiries</span></span>
+                <a href="admin-login.html" class="bg-slate-800 text-brand-400 px-2.5 py-1 rounded hover:bg-slate-700 font-semibold transition"><i class="fa-solid fa-lock mr-1"></i> <span data-copy="adminLink">Admin Dashboard</span></a>
+            </div>
+        </div>
+    </div>
+
     <div id="product-details-modal" class="product-details-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="product-details-name">
         <div class="product-details-backdrop"></div>
         <section class="product-details-panel">
@@ -432,19 +547,19 @@
             <div class="product-details-content">
                 <div class="product-details-gallery">
                     <div class="product-details-preview" data-product-preview></div>
-                    <div class="product-details-thumbnails" data-product-thumbnails aria-label="Product photos"></div>
                 </div>
                 <div class="product-details-copy">
                     <h2 id="product-details-name" data-product-name></h2>
                     <p class="product-details-price" data-product-price></p>
                     <p class="product-details-unit">Unit: <span data-product-unit></span></p>
+                    <p class="product-details-stock" data-product-stock aria-live="polite"></p>
                     <h3>Description</h3>
                     <p class="product-details-description" data-product-description></p>
                     <div class="product-details-quantity">
                         <label for="product-quantity-input">Quantity to add</label>
                         <div class="product-details-quantity-control">
                             <button type="button" data-product-quantity-decrement aria-label="Decrease quantity">-</button>
-                            <input id="product-quantity-input" type="number" min="1" max="999" step="1" value="1" inputmode="numeric" data-product-quantity aria-label="Quantity to add">
+                            <input id="product-quantity-input" type="number" min="1" step="1" value="1" inputmode="numeric" data-product-quantity aria-label="Quantity to add">
                             <button type="button" data-product-quantity-increment aria-label="Increase quantity">+</button>
                         </div>
                     </div>
@@ -462,46 +577,105 @@
         <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
             <div class="cart-drawer-panel w-screen max-w-md bg-slate-900 text-slate-100 shadow-2xl flex flex-col">
                 <div class="cart-drawer-header p-6 bg-dark-900 text-white flex items-center justify-between">
-                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-cart-shopping text-brand-500"></i> <span data-copy="cartHeading">Inquiry & Order Cart</span></h3>
+                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-cart-shopping text-brand-500"></i> <span>Shopping Cart</span></h3>
                     <button onclick="closeCart()" class="text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <div class="cart-drawer-items flex-1 overflow-y-auto p-6 space-y-4" id="cart-items-container"></div>
-                <div class="cart-drawer-checkout p-6 bg-slate-800 border-t border-slate-700 space-y-4">
-                    <div class="flex justify-between items-center font-bold text-lg text-white">
-                        <span>Estimated Total:</span>
-                        <span id="cart-total" class="text-brand-600">₱0.00</span>
-                    </div>
-                    <div class="space-y-3 pt-2 border-t border-slate-700">
-                        <input type="text" id="order-name" data-placeholder="orderNamePlaceholder" placeholder="Full Name / Business Name *" class="w-full bg-slate-900 text-white placeholder-slate-400 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
-                        <input type="text" id="order-phone" data-placeholder="orderPhonePlaceholder" placeholder="Contact Number (Viber/Mobile) *" class="w-full bg-slate-900 text-white placeholder-slate-400 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
-                        <select id="order-type" class="w-full bg-slate-900 text-white border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
-                            <option value="Retail" data-copy="orderRetailOption">Retail Purchase</option>
-                            <option value="Wholesale" data-copy="orderWholesaleOption">Wholesale / Restaurant Supply</option>
-                            <option value="Bulk Ton Order" data-copy="orderBulkOption">Bulk / Ton Order</option>
-                        </select>
-                        <label for="payment-method" class="block text-xs font-semibold text-slate-600">Mode of Payment</label>
-                        <select id="payment-method" class="w-full bg-slate-900 text-white border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
-                            <option value="Cash">Cash</option>
-                            <option value="GCash">GCash</option>
-                            <option value="PayMaya">PayMaya (Maya)</option>
-                        </select>
-                        
-                        <button onclick="submitOrderToDatabase()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-paper-plane"></i> <span data-copy="orderSubmit">Submit to Admin Dashboard</span>
-                        </button>
-                        
-                        <button onclick="sendViaWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm">
-                            <i class="fa-brands fa-whatsapp text-lg"></i> <span data-copy="whatsappSubmit">Send Order via WhatsApp / Viber</span>
+                <div id="cart-review-stage" class="cart-drawer-stage flex flex-col min-h-0 flex-1">
+                    <div class="cart-drawer-items flex-1 overflow-y-auto p-6 space-y-4" id="cart-items-container"></div>
+                    <div class="cart-drawer-review-footer p-6 bg-slate-800 border-t border-slate-700 space-y-4">
+                        <div class="flex justify-between items-center font-bold text-lg text-white">
+                            <span>Estimated Total:</span>
+                            <span id="cart-total" class="text-brand-600">₱0.00</span>
+                        </div>
+                        <button id="proceed-to-checkout" type="button" onclick="proceedToCheckout()" disabled class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-brand-600/30">
+                            Proceed to checkout
                         </button>
                     </div>
+                </div>
+                <div id="cart-checkout-stage" class="cart-drawer-checkout hidden p-6 bg-slate-800 border-t border-slate-700 space-y-4">
+                    <button type="button" onclick="backToCart()" class="cart-back-button"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to cart</button>
+                    <section class="checkout-order-review" aria-labelledby="checkout-order-heading">
+                        <h4 id="checkout-order-heading">Review your items</h4>
+                        <div id="checkout-order-summary" class="checkout-order-summary"></div>
+                        <div class="checkout-order-total"><span>Total</span><strong id="checkout-total">₱0.00</strong></div>
+                    </section>
+                    <section class="checkout-transaction-details" aria-labelledby="checkout-details-heading">
+                        <h4 id="checkout-details-heading">Transaction details</h4>
+                        <div class="space-y-3">
+                            <input type="text" id="order-name" data-placeholder="orderNamePlaceholder" placeholder="Full Name / Business Name *" aria-label="Account name" readonly class="w-full bg-slate-900 text-white placeholder-slate-400 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                            <input type="text" id="order-phone" data-placeholder="orderPhonePlaceholder" placeholder="Contact Number (Viber/Mobile) *" aria-label="Account phone number" readonly class="w-full bg-slate-900 text-white placeholder-slate-400 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                            <select id="order-type" class="w-full bg-slate-900 text-white border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                                <option value="Retail" data-copy="orderRetailOption">Retail Purchase</option>
+                                <option value="Wholesale" data-copy="orderWholesaleOption">Wholesale / Restaurant Supply</option>
+                                <option value="Bulk Ton Order" data-copy="orderBulkOption">Bulk / Ton Order</option>
+                            </select>
+                            <label for="delivery-method" class="block text-xs font-semibold text-slate-600" data-copy="deliveryMethodLabel">Mode of Delivery</label>
+                            <select id="delivery-method" class="w-full bg-slate-900 text-white border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                                <option value="Lalamove" data-copy="deliveryLalamove">Lalamove</option>
+                                <option value="Pickup" data-copy="deliveryPickup">Pickup</option>
+                            </select>
+                            <label id="pickup-schedule-field" class="hidden text-xs font-semibold text-slate-300" for="pickup-schedule">
+                                Preferred pickup date and time (optional)
+                                <input id="pickup-schedule" type="datetime-local" class="mt-1 w-full bg-slate-900 text-white border border-slate-700 rounded-xl px-4 py-2.5 text-sm">
+                            </label>
+                            <label for="payment-method" class="block text-xs font-semibold text-slate-600">Mode of Payment</label>
+                            <select id="payment-method" class="w-full bg-slate-900 text-white border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                                <option value="Cash">Cash</option>
+                                <option value="GCash">GCash</option>
+                                <option value="PayMaya">PayMaya (Maya)</option>
+                            </select>
+                            <p id="payment-guidance" class="text-xs leading-relaxed text-slate-300" role="status"></p>
+                            <button type="button" onclick="submitOrderToDatabase()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> <span>Place order</span>
+                            </button>
+                            <button type="button" onclick="sendViaWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm">
+                                <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i> <span data-copy="whatsappSubmit">Send Order via WhatsApp / Viber</span>
+                            </button>
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>
     </div>
 
     <script type="module">
-        import { renderProducts, searchProducts, setProducts, setStorefrontCopy, products, cart, updateCartUI, closeCart } from "./js/app.js";
+        import { renderProducts, searchProducts, setProducts, setStorefrontCopy, products, cart, updateCartUI, closeCart, updateProductStock, getWhatsAppOrderUrl, setCartAccessGuard } from "./js/app.js";
         import { defaultSiteContent } from "./js/site-content.js";
+
+        let currentCustomer = null;
+        let customerSessionCheck = null;
+        let accountPromptRequired = false;
+        const orderSubmissionStorageKey = "glg-order-submission";
+        const pendingCartActions = [];
+        const pendingCartProductKey = "glg-pending-cart-product";
+
+        function requireCustomerForCart(productId, quantity = 1) {
+            const liveRegion = document.getElementById("cart-live-region");
+            if (currentCustomer) return true;
+
+            accountPromptRequired = true;
+            if (Number.isInteger(productId) && productId > 0
+                && Number.isInteger(quantity) && quantity > 0) {
+                pendingCartActions.push({ productId, quantity });
+            }
+            liveRegion.textContent = "Checking your customer account…";
+            refreshCustomerSession();
+            return false;
+        }
+
+        function redirectToCustomerAccount(pendingActions) {
+            if (pendingActions.length > 0) {
+                sessionStorage.setItem(pendingCartProductKey, JSON.stringify(pendingActions));
+            } else {
+                sessionStorage.removeItem(pendingCartProductKey);
+            }
+            const returnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+            const accountUrl = new URL("/customer.html", window.location.origin);
+            accountUrl.searchParams.set("redirect", returnTo);
+            window.location.assign(accountUrl.toString());
+        }
+
+        setCartAccessGuard(requireCustomerForCart);
 
         function applySiteContent(content) {
             setStorefrontCopy(content);
@@ -530,10 +704,17 @@
         async function request(url, options = {}) {
             const response = await fetch(url, {
                 ...options,
+                credentials: "same-origin",
+                cache: "no-store",
                 headers: { "Content-Type": "application/json", ...options.headers }
             });
             const result = await response.json();
-            if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+            if (!response.ok) {
+                const error = new Error(result.error || "The request could not be completed.");
+                error.status = response.status;
+                error.data = result;
+                throw error;
+            }
             return result;
         }
 
@@ -545,23 +726,166 @@
             }
         }
 
-        async function loadCustomerSession() {
-            try {
-                const customer = await request("/api/customer/session");
-                document.getElementById("order-name").value = customer.fullName;
-                document.getElementById("order-phone").value = customer.phone;
-                document.querySelectorAll("#customer-login-link span").forEach(label => {
-                    label.textContent = "My Account";
+        function refreshCustomerSession() {
+            if (customerSessionCheck) return customerSessionCheck;
+
+            customerSessionCheck = request("/api/customer/session")
+                .then(customer => {
+                    currentCustomer = customer;
+                    accountPromptRequired = false;
+                    document.getElementById("order-name").value = customer.fullName;
+                    document.getElementById("order-phone").value = customer.phone;
+                    document.querySelectorAll("#customer-login-link span").forEach(label => {
+                        label.textContent = "My Account";
+                    });
+                    for (const action of pendingCartActions.splice(0)) {
+                        window.addToCart(action.productId, action.quantity);
+                    }
+                    const storedCartActions = sessionStorage.getItem(pendingCartProductKey);
+                    if (storedCartActions) {
+                        sessionStorage.removeItem(pendingCartProductKey);
+                        let parsedActions;
+                        try {
+                            parsedActions = JSON.parse(storedCartActions);
+                        } catch {
+                            parsedActions = Number(storedCartActions);
+                        }
+                        const actions = Array.isArray(parsedActions)
+                            ? parsedActions
+                            : Number.isInteger(parsedActions)
+                                ? [{ productId: parsedActions, quantity: 1 }]
+                                : [];
+                        for (const action of actions) {
+                            if (Number.isInteger(action?.productId) && action.productId > 0
+                                && Number.isInteger(action.quantity) && action.quantity > 0) {
+                                window.addToCart(action.productId, action.quantity);
+                            }
+                        }
+                    }
+                    return customer;
+                })
+                .catch(error => {
+                    if (error.status === 401) {
+                        currentCustomer = null;
+                        const pendingActions = pendingCartActions.splice(0);
+                        const shouldPromptForAccount = accountPromptRequired;
+                        accountPromptRequired = false;
+                        if (pendingActions.length > 0 || shouldPromptForAccount) {
+                            redirectToCustomerAccount(pendingActions);
+                        }
+                        return null;
+                    }
+                    const liveRegion = document.getElementById("cart-live-region");
+                    if (pendingCartActions.length > 0) {
+                        pendingCartActions.length = 0;
+                        liveRegion.textContent = `Unable to verify your customer account: ${error.message}`;
+                    }
+                    accountPromptRequired = false;
+                    if (window.location.protocol !== "file:") {
+                        console.error("Could not restore customer session:", error);
+                    }
+                    return null;
+                })
+                .finally(() => {
+                    customerSessionCheck = null;
                 });
-            } catch (error) {
-                if (!error.message.startsWith("Please sign in")
-                    && !error.message.startsWith("Your customer session has expired")) {
-                    console.error("Could not restore customer session:", error);
+            return customerSessionCheck;
+        }
+
+        function initializeHeroSlideshow() {
+            const carousel = document.querySelector("[data-hero-carousel]");
+            if (!carousel) return;
+
+            const slides = Array.from(carousel.querySelectorAll("[data-hero-slide]"));
+            const dots = Array.from(carousel.querySelectorAll("[data-hero-dot]"));
+            const previousButton = carousel.querySelector("[data-hero-prev]");
+            const nextButton = carousel.querySelector("[data-hero-next]");
+            const toggleButton = carousel.querySelector("[data-hero-toggle]");
+            const toggleIcon = carousel.querySelector("[data-hero-toggle-icon]");
+            if (slides.length < 2 || dots.length !== slides.length
+                || !previousButton || !nextButton || !toggleButton || !toggleIcon) return;
+
+            let activeIndex = slides.findIndex(slide => !slide.hidden);
+            if (activeIndex < 0) activeIndex = 0;
+            let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            let pointerPaused = false;
+            let focusPaused = false;
+            let timer = null;
+
+            function showSlide(index) {
+                activeIndex = (index + slides.length) % slides.length;
+                slides.forEach((slide, slideIndex) => {
+                    slide.hidden = slideIndex !== activeIndex;
+                    slide.setAttribute("aria-label", `Slide ${slideIndex + 1} of ${slides.length}`);
+                });
+                dots.forEach((dot, dotIndex) => {
+                    dot.setAttribute("aria-current", String(dotIndex === activeIndex));
+                });
+            }
+
+            function syncPauseButton() {
+                toggleIcon.classList.toggle("fa-play", paused);
+                toggleIcon.classList.toggle("fa-pause", !paused);
+                toggleButton.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
+                toggleButton.setAttribute("aria-pressed", String(paused));
+            }
+
+            function syncTimer() {
+                if (timer !== null) {
+                    window.clearInterval(timer);
+                    timer = null;
+                }
+                if (!paused && !pointerPaused && !focusPaused && !document.hidden) {
+                    timer = window.setInterval(() => showSlide(activeIndex + 1), 5000);
                 }
             }
+
+            showSlide(activeIndex);
+            syncPauseButton();
+            syncTimer();
+            previousButton.addEventListener("click", () => {
+                showSlide(activeIndex - 1);
+                syncTimer();
+            });
+            nextButton.addEventListener("click", () => {
+                showSlide(activeIndex + 1);
+                syncTimer();
+            });
+            dots.forEach((dot, index) => {
+                dot.addEventListener("click", () => {
+                    showSlide(index);
+                    syncTimer();
+                });
+            });
+            toggleButton.addEventListener("click", () => {
+                paused = !paused;
+                if (!paused) focusPaused = false;
+                syncPauseButton();
+                syncTimer();
+            });
+            carousel.addEventListener("mouseenter", () => {
+                pointerPaused = true;
+                syncTimer();
+            });
+            carousel.addEventListener("mouseleave", () => {
+                pointerPaused = false;
+                syncTimer();
+            });
+            carousel.addEventListener("focusin", () => {
+                focusPaused = true;
+                syncTimer();
+            });
+            carousel.addEventListener("focusout", event => {
+                if (!(event.relatedTarget instanceof Node) || !carousel.contains(event.relatedTarget)) {
+                    focusPaused = false;
+                    syncTimer();
+                }
+            });
+            document.addEventListener("visibilitychange", syncTimer);
         }
 
         renderProducts();
+        initializeHeroSlideshow();
         const headerSearchForm = document.getElementById("header-product-search");
         const headerSearchInput = document.getElementById("header-search-input");
         const catalogSearchInput = document.getElementById("search-input");
@@ -579,33 +903,130 @@
             document.getElementById("products").scrollIntoView({ behavior: "smooth" });
         });
 
-        window.submitOrderToDatabase = async function() {
-            if (cart.length === 0) { alert('Your cart is empty.'); return; }
+        const paymentMethodSelect = document.getElementById("payment-method");
+        const deliveryMethodSelect = document.getElementById("delivery-method");
+        const paymentGuidance = document.getElementById("payment-guidance");
+        function updatePaymentGuidance() {
+            const isCash = paymentMethodSelect.value === "Cash";
+            document.getElementById("pickup-schedule-field").classList.toggle("hidden", deliveryMethodSelect.value !== "Pickup");
+            deliveryMethodSelect.querySelector('option[value="Lalamove"]').disabled = isCash;
+            if (isCash && deliveryMethodSelect.value === "Lalamove") {
+                deliveryMethodSelect.value = "Pickup";
+            }
+            paymentGuidance.textContent = isCash
+                ? "Cash is available for store pickup only. Staff may prepare your order before payment, but it can only be collected after an administrator records payment and marks it ready."
+                : paymentMethodSelect.value === "GCash"
+                    ? "Send the full product total to GCash 09126891418 (Kurt Winky Casrtrence). Submit your payment amount and transaction reference in My Account. Lalamove fees are paid directly to Lalamove."
+                    : "Send the full product total to Maya 09931331813 (Kurt Winky Casrtrence). Submit your payment amount and transaction reference in My Account. Lalamove fees are paid directly to Lalamove.";
+        }
+        paymentMethodSelect.addEventListener("change", updatePaymentGuidance);
+        deliveryMethodSelect.addEventListener("change", updatePaymentGuidance);
+        updatePaymentGuidance();
+
+        async function createCartOrder() {
+            if (cart.length === 0) throw new Error("Your cart is empty.");
+            if (!currentCustomer) throw new Error("Please sign in to your customer account before placing an order.");
             const name = document.getElementById('order-name').value.trim();
             const phone = document.getElementById('order-phone').value.trim();
             const orderType = document.getElementById('order-type').value;
             const paymentMethod = document.getElementById('payment-method').value;
 
-            if (!name || !phone) { alert('Please provide your name and contact number.'); return; }
+            if (!name || !phone) throw new Error('Please provide your name and contact number.');
 
+            const order = {
+                customerName: name,
+                customerPhone: phone,
+                orderType,
+                deliveryMethod: document.getElementById('delivery-method').value,
+                paymentMethod,
+                pickupSchedule: document.getElementById("delivery-method").value === "Pickup"
+                    ? document.getElementById("pickup-schedule").value
+                    : "",
+                items: cart.map(item => ({ id: item.id, quantity: item.qty }))
+            };
+            const fingerprint = JSON.stringify(order);
+            let previousSubmission;
+            const storedSubmission = sessionStorage.getItem(orderSubmissionStorageKey);
+            if (storedSubmission) {
+                try {
+                    previousSubmission = JSON.parse(storedSubmission);
+                } catch {
+                    sessionStorage.removeItem(orderSubmissionStorageKey);
+                }
+            }
+            const hasReusableKey = previousSubmission?.fingerprint === fingerprint
+                && typeof previousSubmission.key === "string"
+                && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(previousSubmission.key);
+            const idempotencyKey = hasReusableKey
+                ? previousSubmission.key
+                : window.crypto.randomUUID();
+            if (!hasReusableKey) {
+                sessionStorage.setItem(orderSubmissionStorageKey, JSON.stringify({
+                    fingerprint,
+                    key: idempotencyKey
+                }));
+            }
+
+            return request("/api/orders", {
+                method: "POST",
+                headers: { "Idempotency-Key": idempotencyKey },
+                body: fingerprint
+            });
+        }
+
+        function clearSubmittedCart() {
+            sessionStorage.removeItem(orderSubmissionStorageKey);
+            cart.length = 0;
+            updateCartUI();
+            renderProducts();
+            document.getElementById("cart-review-stage").classList.remove("hidden");
+            document.getElementById("cart-checkout-stage").classList.add("hidden");
+            closeCart();
+        }
+
+        window.proceedToCheckout = function() {
+            if (cart.length === 0 || !requireCustomerForCart()) return;
+            document.getElementById("cart-review-stage").classList.add("hidden");
+            document.getElementById("cart-checkout-stage").classList.remove("hidden");
+            document.getElementById("cart-checkout-stage").scrollTop = 0;
+            document.getElementById("order-type").focus();
+        };
+
+        window.backToCart = function() {
+            document.getElementById("cart-checkout-stage").classList.add("hidden");
+            document.getElementById("cart-review-stage").classList.remove("hidden");
+            document.getElementById("proceed-to-checkout").focus();
+        };
+
+        function handleOrderError(error) {
+            if (error.status === 409 && error.data?.stock) {
+                const { productId, availableQuantity } = error.data.stock;
+                updateProductStock(productId, availableQuantity);
+            }
+            console.error("Could not submit order:", error);
+            alert(error.message || 'Error submitting your order. Please try again.');
+        }
+
+        window.submitOrderToDatabase = async function() {
             try {
-                await request("/api/orders", {
-                    method: "POST",
-                    body: JSON.stringify({
-                    customerName: name,
-                    customerPhone: phone,
-                    orderType: orderType,
-                    paymentMethod,
-                        items: cart.map(item => ({ id: item.id, quantity: item.qty }))
-                    })
-                });
-                alert('Order / Inquiry submitted successfully to GLG Admin Dashboard!');
-                cart.length = 0;
-                updateCartUI();
-                closeCart();
-            } catch (e) {
-                console.error("Could not submit order:", e);
-                alert(e.message || 'Error submitting your order. Please try again.');
+                const { id } = await createCartOrder();
+                await loadSiteContent();
+                alert(`Order #${id} submitted. Track it in My Account. For GCash or Maya, pay the full product total and submit the amount and transaction reference in your order history. Lalamove booking stays locked until payment is verified and the order is ready.`);
+                clearSubmittedCart();
+            } catch (error) {
+                handleOrderError(error);
+            }
+        };
+
+        window.sendViaWhatsApp = async function() {
+            try {
+                const whatsappUrl = getWhatsAppOrderUrl();
+                await createCartOrder();
+                await loadSiteContent();
+                clearSubmittedCart();
+                window.location.assign(whatsappUrl);
+            } catch (error) {
+                handleOrderError(error);
             }
         };
 
@@ -629,7 +1050,7 @@
         };
 
         loadSiteContent();
-        loadCustomerSession();
+        refreshCustomerSession();
     </script>
 </body>
 </html>

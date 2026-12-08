@@ -1,5 +1,5 @@
 import "dotenv/config";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import { createPool } from "../server/database.js";
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;

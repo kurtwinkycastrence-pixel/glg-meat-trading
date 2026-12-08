@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import { defaultSiteContent } from "../js/site-content.js";
 import {
     validateInquiry,
+    validateIdempotencyKey,
+    validateFulfillmentHandoff,
+    validateLalamoveBookingUrl,
     validateOrder,
+    validatePaymentRejection,
+    validatePaymentSubmission,
     validateProducts,
     validateSiteContent
 } from "./validation.js";
@@ -16,7 +21,10 @@ test("validates and normalizes storefront products", () => {
     assert.equal(product.wholesalePrice, 775);
     assert.equal(product.desc, defaultSiteContent.products[0].desc);
     assert.equal(product.stockQuantity, null);
-    assert.equal(validateProducts([{ ...defaultSiteContent.products[0], stockQuantity: 12.5 }])[0].stockQuantity, 12.5);
+    assert.equal(validateProducts([{ ...defaultSiteContent.products[0], stockQuantity: 12 }])[0].stockQuantity, 12);
+    assert.throws(() => validateProducts([
+        { ...defaultSiteContent.products[0], stockQuantity: 12.5 }
+    ]), /invalid fields/);
     assert.equal(validateProducts([defaultSiteContent.products[2]])[0].wholesalePrice, 300);
     assert.throws(() => validateProducts([{
         ...defaultSiteContent.products[2],
@@ -146,12 +154,20 @@ test("normalizes valid orders and rejects invalid quantities", () => {
         customerName: "  Customer  ",
         customerPhone: " 09123456789 ",
         orderType: "Retail",
+        deliveryMethod: "Lalamove",
         paymentMethod: "GCash",
         items: [{ id: 1, quantity: 2 }]
     });
     assert.equal(order.customerName, "Customer");
+    assert.equal(order.deliveryMethod, "Lalamove");
     assert.equal(order.paymentMethod, "GCash");
     assert.deepEqual(order.items, [{ id: 1, quantity: 2 }]);
+    assert.equal(validateOrder({
+        customerName: "Customer",
+        customerPhone: "09123456789",
+        orderType: "Retail",
+        items: [{ id: 1, quantity: 1 }]
+    }).deliveryMethod, "Pickup");
     assert.throws(() => validateOrder({
         customerName: "Customer",
         customerPhone: "09123456789",
@@ -165,6 +181,100 @@ test("normalizes valid orders and rejects invalid quantities", () => {
         paymentMethod: "Crypto",
         items: [{ id: 1, quantity: 1 }]
     }), /valid item/);
+    assert.throws(() => validateOrder({
+        customerName: "Customer",
+        customerPhone: "09123456789",
+        orderType: "Retail",
+        deliveryMethod: "Courier",
+        items: [{ id: 1, quantity: 1 }]
+    }), /valid item/);
+    assert.throws(() => validateOrder({
+        customerName: "Customer",
+        customerPhone: "09123456789",
+        orderType: "Retail",
+        deliveryMethod: "Lalamove",
+        paymentMethod: "Cash",
+        items: [{ id: 1, quantity: 1 }]
+    }), /Lalamove orders must use GCash or PayMaya/);
+});
+
+test("accepts a UUID idempotency key and rejects missing or malformed keys", () => {
+    assert.equal(
+        validateIdempotencyKey("A0B1C2D3-E4F5-4678-9ABC-0123456789AB"),
+        "a0b1c2d3-e4f5-4678-9abc-0123456789ab"
+    );
+    assert.throws(() => validateIdempotencyKey(undefined), /Idempotency-Key UUID/);
+    assert.throws(() => validateIdempotencyKey("not-a-uuid"), /Idempotency-Key UUID/);
+});
+
+test("validates complete payment details and required rejection reasons", () => {
+    assert.deepEqual(validatePaymentSubmission({
+        amountPaid: 950,
+        transactionReference: " TXN-123 "
+    }), {
+        amountPaid: 950,
+        transactionReference: "TXN-123"
+    });
+    assert.throws(() => validatePaymentSubmission({
+        amountPaid: 949,
+        transactionReference: " "
+    }), /full amount paid/);
+    assert.equal(validatePaymentRejection({ reason: "Amount mismatch" }), "Amount mismatch");
+    assert.throws(() => validatePaymentRejection({ reason: " " }), /rejection reason/);
+});
+
+test("requires an HTTPS Lalamove booking or tracking link", () => {
+    assert.equal(
+        validateLalamoveBookingUrl({ bookingUrl: "https://www.lalamove.com/en-ph/order/test" }),
+        "https://www.lalamove.com/en-ph/order/test"
+    );
+    assert.throws(() => validateLalamoveBookingUrl({ bookingUrl: "http://example.com/order" }), /valid HTTPS Lalamove/);
+});
+
+test("requires verified, order-matched fulfillment handoff details", () => {
+    const pickupOrder = { id: 82, delivery_method: "Pickup" };
+    const pickup = validateFulfillmentHandoff({
+        orderNumber: "82",
+        verified: true,
+        pickupSchedule: "Dec 12, 2026 10:00 AM",
+        authorizedCollector: "Jamie Customer"
+    }, pickupOrder);
+    assert.equal(pickup.authorizedCollector, "Jamie Customer");
+    assert.equal(pickup.riderName, null);
+    assert.throws(() => validateFulfillmentHandoff({
+        orderNumber: "83",
+        verified: true,
+        pickupSchedule: "Saturday",
+        authorizedCollector: "Jamie Customer"
+    }, pickupOrder), /order number must match/);
+    assert.throws(() => validateFulfillmentHandoff({
+        orderNumber: "82",
+        verified: false,
+        pickupSchedule: "Saturday",
+        authorizedCollector: "Jamie Customer"
+    }, pickupOrder), /Confirm that the rider or collector/);
+
+    const rider = validateFulfillmentHandoff({
+        orderNumber: "83",
+        verified: true,
+        riderName: "Rider One",
+        riderPhone: "09123456789",
+        vehicleType: "Motorcycle",
+        plateNumber: "ABC123",
+        bookingReference: "LM-123",
+        trackingUrl: "https://www.lalamove.com/en-ph/track/123"
+    }, { id: 83, delivery_method: "Lalamove" });
+    assert.equal(rider.bookingReference, "LM-123");
+    assert.throws(() => validateFulfillmentHandoff({
+        orderNumber: "83",
+        verified: true,
+        riderName: "Rider One",
+        riderPhone: "09123456789",
+        vehicleType: "Motorcycle",
+        plateNumber: "ABC123",
+        bookingReference: "LM-123",
+        trackingUrl: "https://example.com/track"
+    }, { id: 83, delivery_method: "Lalamove" }), /HTTPS Lalamove/);
 });
 
 test("requires contact details and a non-empty inquiry message", () => {

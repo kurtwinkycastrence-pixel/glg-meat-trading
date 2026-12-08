@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Sign In | GLG Meat Trading</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#fef2f2', 100: '#fee2e2', 200: '#fecaca', 400: '#f87171', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c', 900: '#7f1d1d' },
+                        dark: { 800: '#1e293b', 900: '#0f172a' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="admin-login-page bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
+    <header class="bg-dark-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img src="assets/images/logo.jpeg.png" alt="GLG Meat Trading logo" class="brand-logo w-10 h-10 rounded-xl object-contain shadow-none">
+                <div>
+                    <span class="text-lg font-extrabold tracking-tight block leading-none">ADMIN SIGN IN</span>
+                    <span class="text-xs text-slate-400">GLG Meat Trading - Novaliches, QC</span>
+                </div>
+            </div>
+            <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition">View Website</a>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 py-16">
+        <form id="admin-login-form" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+            <div>
+                <h1 class="text-2xl font-extrabold text-dark-900">Admin Sign In</h1>
+                <p class="text-sm text-slate-500 mt-2">Sign in to manage the storefront, inventory, and customer orders.</p>
+            </div>
+            <p id="admin-auth-message" class="text-sm text-red-700" role="alert" aria-live="polite"></p>
+            <label class="block text-sm font-semibold text-slate-700">
+                Email
+                <input id="admin-email" name="email" type="email" autocomplete="username" required class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-3 font-normal">
+            </label>
+            <label class="block text-sm font-semibold text-slate-700">
+                Password
+                <div class="relative mt-1">
+                    <input id="admin-password" name="password" type="password" autocomplete="current-password" required class="w-full border border-slate-300 rounded-xl px-3 py-3 pr-16 font-normal">
+                    <button type="button" data-password-toggle aria-controls="admin-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 px-3 text-sm font-semibold text-slate-500 hover:text-slate-900">Show</button>
+                </div>
+            </label>
+            <button id="admin-sign-in" type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-xl font-bold">Sign in</button>
+        </form>
+    </main>
+
+    <script type="module">
+        import { initializePasswordToggles } from "./js/password-toggle.js";
+
+        initializePasswordToggles();
+        const form = document.getElementById("admin-login-form");
+        const message = document.getElementById("admin-auth-message");
+        const submitButton = document.getElementById("admin-sign-in");
+
+        async function request(url, options = {}) {
+            if (window.location.protocol === "file:") {
+                throw new Error("Admin sign-in needs the app server. Run `npm.cmd start` in the project folder, then open the server URL printed in the terminal and add `/admin-login.html`. Do not open this file directly.");
+            }
+            const response = await fetch(url, {
+                ...options,
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    ...options.headers
+                }
+            });
+            const text = await response.text();
+            let result;
+            try {
+                result = text ? JSON.parse(text) : {};
+            } catch {
+                throw new Error("Could not read the server response. Make sure the app server is running.");
+            }
+            if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+            return result;
+        }
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            submitButton.disabled = true;
+            message.textContent = "Signing in…";
+            try {
+                await request("/api/admin/login", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        email: document.getElementById("admin-email").value,
+                        password: document.getElementById("admin-password").value
+                    })
+                });
+                form.reset();
+                window.location.replace("/admin.html");
+            } catch (error) {
+                message.textContent = error.message;
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+        try {
+            await request("/api/admin/session");
+            window.location.replace("/admin.html");
+        } catch (error) {
+            if (error.message !== "Please sign in to continue."
+                && error.message !== "Your session has expired. Please sign in again.") {
+                message.textContent = error.message;
+            }
+        }
+    </script>
+</body>
+</html>

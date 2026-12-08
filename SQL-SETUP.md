@@ -1,6 +1,6 @@
 # Customer Accounts and Local MySQL
 
-The storefront, customer accounts, and admin dashboard use a same-origin Node.js API backed by MySQL 8. Customer and admin accounts have separate sign-in pages and sessions.
+The storefront, customer accounts, and admin dashboard use a same-origin Node.js and Express API backed by MySQL 8. Customer and admin accounts have separate sign-in pages and persistent Express sessions stored in MySQL. Passwords are hashed with bcrypt; session cookies are signed with `SESSION_SECRET`. The app creates its session table automatically. Existing account and order records remain in MySQL; after switching session storage, customers and admins must sign in again.
 
 ## Requirements
 
@@ -21,7 +21,13 @@ Existing data from the previous embedded PostgreSQL database is not imported aut
    GRANT ALL PRIVILEGES ON glg_meat_trading.* TO 'glg_app'@'127.0.0.1';
    ```
 
-4. In the project folder, copy `.env.example` to `.env`. Set `MYSQL_PASSWORD` to the password from step 3. Keep the `.env` file private.
+4. In the project folder, copy `.env.example` to `.env`. Set `MYSQL_PASSWORD` to the password from step 3. Generate a unique session secret and set `SESSION_SECRET` in `.env`:
+
+   ```powershell
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+   ```
+
+   Keep the `.env` file private.
 5. Install the Node.js dependencies and initialize the schema/catalog:
 
    ```powershell
@@ -29,7 +35,7 @@ Existing data from the previous embedded PostgreSQL database is not imported aut
    npm run db:setup
    ```
 
-6. Start the app and open `http://127.0.0.1:3000/customer.html`:
+6. Start the app, then open the URL printed in the terminal with `/customer.html` added:
 
    ```powershell
    npm start
@@ -45,31 +51,40 @@ Set a unique `ADMIN_EMAIL` and an `ADMIN_PASSWORD` of at least 12 characters in 
 npm run admin:create
 ```
 
-Open `http://127.0.0.1:3000/admin.html` to sign in.
+Open the URL printed in the terminal with `/admin-login.html` added to sign in. The dashboard at `/admin.html` requires an authorized admin session.
+
+Administrators can create staff accounts with payment-verifier, preparation-staff, or fulfillment-staff access from **User Management**. Existing admin accounts retain administrator access. The app applies additive schema migrations at startup; back up the database before deploying schema changes.
 
 ## Tests
 
 `npm test` runs the application and validation tests without requiring MySQL. To run the database integration test, create a separate empty MySQL database and set `MYSQL_TEST_DATABASE` to its name before running `npm test`. Do not point integration tests at a database containing data you need to keep.
 
-## Deploy on Vercel
+## Publish on Vercel
 
-The project includes a Vercel Express entry point. Its build initializes the database schema and copies the storefront files for Vercel's static asset hosting.
+The Vercel build deploys the Express API in Singapore (`sin1`) and puts customer-facing static pages and assets on Vercel's CDN. The admin dashboard is deliberately kept out of the public static directory so its Express authentication check remains active.
 
-1. Connect the GitHub repository to Vercel and deploy it.
-2. Add the MySQL connection values to the Vercel project's environment variables: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE`. Set `MYSQL_SSL=true` for a TLS-required provider and `MYSQL_CONNECTION_LIMIT=1` for serverless connections.
-3. Use a cloud MySQL-compatible database reachable from Vercel. A TiDB Cloud Starter Free instance is MySQL-compatible and throttles when its monthly quota is reached; a Scalable instance can incur charges. Free tiers do not guarantee uninterrupted availability.
-4. To create the initial admin account, configure the same cloud database values in your private local `.env`, set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then run `npm run admin:create`.
+1. Create a free TiDB Cloud Starter instance using MySQL compatibility. Choose Singapore if offered to keep database requests close to the Vercel function. Starter is free within its current quota; check [TiDB's current plan limits](https://docs.pingcap.com/tidbcloud/select-cluster-tier/) before launch.
+2. In Vercel, import the GitHub repository and name the project `glg-meat-trading`. If that name is available, customers can use `https://glg-meat-trading.vercel.app`; otherwise use the free `.vercel.app` URL assigned by Vercel. The included `vercel.json` runs the database setup during builds and deploys the function in Singapore.
+3. Add these values in **Vercel → Project Settings → Environment Variables** for Production (and Preview if needed): `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_SSL=true`, `MYSQL_CONNECTION_LIMIT=1`, and a unique `SESSION_SECRET` generated with the Node.js command above. TiDB Starter requires TLS and uses port `4000`; its generated database username includes an instance-specific prefix. Do not paste credentials into chat or commit them.
+4. Deploy. The build initializes the MySQL schema/catalog. Then create the first admin account by setting the same TiDB connection values in a private local `.env`, setting `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 12 characters), and running `npm run admin:create`.
+5. Share the Vercel `.vercel.app` URL with customers. They can open the storefront and register accounts there. The admin dashboard remains protected behind admin sign-in.
 
-The local MySQL database is not reachable by Vercel when `MYSQL_HOST` is `127.0.0.1` or `localhost`. Existing local customer accounts and orders are not copied automatically.
+The local MySQL database is not reachable by Vercel when `MYSQL_HOST` is `127.0.0.1` or `localhost`. Existing local customer accounts and orders are not copied automatically. Vercel's CDN serves static pages close to customers, while API/database requests run in Singapore. Free database quotas can throttle or reject connections when exhausted, so uninterrupted availability is not guaranteed.
 
 ## Deploy the app for free on Render
 
 GitHub Pages only hosts static files and cannot run the account API or database. The included `render.yaml` deploys the Node.js app to Render's Free web service and requires a separate reachable MySQL 8 server. Free Render services sleep after 15 minutes without traffic, may take about a minute to wake, and have monthly usage limits; this is not uninterrupted 24/7 hosting. The app's data remains in MySQL, not on Render's temporary filesystem.
 
-Use the existing GitHub repository and provide `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, and `MYSQL_SSL` as private Render environment values. A TiDB Cloud Starter Free instance is MySQL-compatible; select a Free instance, not a Scalable instance. A Free instance automatically throttles when its monthly quota is used, avoiding usage overage charges but temporarily making logins unavailable until quota resets. Check the provider's current limits before creating it. Set `MYSQL_SSL=true` if required by the provider. The app runs `npm run db:setup` before startup and checks database connectivity at `/api/health`.
+Use the existing GitHub repository and provide `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_SSL`, and a generated `SESSION_SECRET` as private Render environment values. A TiDB Cloud Starter Free instance is MySQL-compatible; select a Free instance, not a Scalable instance. A Free instance automatically throttles when its monthly quota is used, avoiding usage overage charges but temporarily making logins unavailable until quota resets. Check the provider's current limits before creating it. Set `MYSQL_SSL=true` if required by the provider. The app runs `npm run db:setup` before startup, creates the MySQL-backed session table automatically, and checks database connectivity at `/api/health`.
 
 To create the first admin account, configure those same database settings in a private local `.env`, add `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 12 characters), and run `npm run admin:create` once. The account is stored in MySQL and is available to the deployed app. Customers can register from the deployed `/customer.html` page.
 
 The Free web service and MySQL instance may sleep, be throttled, restart, or reach usage limits; login availability is not guaranteed. A local MySQL server (`127.0.0.1`/`localhost`) cannot be reached by Render. Use the deployed app URL instead of the GitHub Pages URL.
+
+## Private payment-proof storage
+
+Payment proof files are optional and stored in a private Cloudflare R2 bucket; they are not saved to the app's local filesystem or exposed through a public bucket URL. Create an R2 API token scoped to the proof bucket and configure `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET_NAME` as private environment values in the local `.env`, Render, or Vercel project. Do not commit the token or paste it into chat. The admin proof link is generated on demand and expires after two minutes. Customers can still submit a transaction reference without a file; uploads are unavailable until R2 is configured.
+
+Unpaid tracked-stock reservations expire after 24 hours by default. Set `INVENTORY_RESERVATION_HOURS` to a whole number from 1 to 720 to change the reservation window in local or Render environment settings. Submitting payment details pauses the expiry until an administrator verifies or rejects the payment.
 
 Do not add `.env` or passwords to this repository or paste credentials into chat. Configure deployment secrets through Render's private environment settings.
