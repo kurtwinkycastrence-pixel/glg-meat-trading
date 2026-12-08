@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen">
+<body class="customer-page bg-slate-950 text-slate-100 font-sans antialiased min-h-screen">
     <header class="sticky top-0 z-40 bg-slate-950/95 text-white border-b border-slate-800 shadow-sm backdrop-blur">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <a href="index.html" class="flex items-center gap-3">
@@ -74,7 +74,6 @@
                     <button id="show-login" type="button" class="font-bold text-red-400 hover:text-red-300 hover:underline">Sign in</button>
                 </p>
             </form>
-            <p class="text-center text-xs text-slate-500">Admin? <a href="admin-login.html" class="font-semibold text-slate-300 hover:text-white hover:underline">Go to admin sign in</a></p>
         </section>
 
         <section id="customer-account" class="hidden space-y-6">
@@ -107,6 +106,19 @@
         const registerForm = document.getElementById("customer-register-form");
         const authMessage = document.getElementById("customer-auth-message");
         const ordersMessage = document.getElementById("customer-orders-message");
+        const ordersContainer = document.getElementById("customer-orders");
+        let customerOrders = [];
+        const returnTo = (() => {
+            const requested = new URLSearchParams(window.location.search).get("redirect");
+            if (!requested) return null;
+            try {
+                const target = new URL(requested, window.location.origin);
+                if (target.origin !== window.location.origin || target.pathname === "/customer.html") return null;
+                return `${target.pathname}${target.search}${target.hash}`;
+            } catch {
+                return null;
+            }
+        })();
 
         function setAuthMessage(message, className = "text-sm text-red-400") {
             authMessage.textContent = message;
@@ -123,6 +135,38 @@
             })[character]);
         }
 
+        function getLalamoveShareUrl(order) {
+            const message = [
+                "GLG Meat Trading - Lalamove rider booking",
+                `Order #${order.id}`,
+                `Customer: ${order.customerName || "Customer"}`,
+                "Pickup address: Armani St., Novaliches, Quezon City",
+                "Payment is verified and the order is ready for rider pickup.",
+                "Official Lalamove booking: https://www.lalamove.com/en-ph/"
+            ].join("\n");
+            return `https://wa.me/?text=${encodeURIComponent(message)}`;
+        }
+
+        function getOrderTimeline(order) {
+            const isLalamove = order.deliveryMethod === "Lalamove";
+            const steps = [
+                { label: "Order received", at: order.createdAt, done: true },
+                { label: "Payment verified", at: order.paymentVerifiedAt, done: order.paymentStatus === "Paid" },
+                { label: "Preparation started", at: order.preparationStartedAt, done: Boolean(order.preparationStartedAt) },
+                { label: "Ready for fulfillment", at: order.preparationReadyAt, done: Boolean(order.preparationReadyAt) },
+                isLalamove
+                    ? { label: "Rider booked", at: order.lalamoveBookingSubmittedAt, done: Boolean(order.lalamoveBookingUrl) }
+                    : { label: "Pickup scheduled", at: null, detail: order.pickupSchedule, done: Boolean(order.pickupSchedule) },
+                { label: isLalamove ? "Rider handoff" : "Order collected", at: order.handoffAt, done: Boolean(order.handoffAt) }
+            ];
+            return `<ol class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">${steps.map((step, index) => `
+                <li class="rounded-lg border ${step.done ? "border-emerald-700 bg-emerald-950/60 text-emerald-200" : "border-slate-700 bg-slate-900 text-slate-400"} px-3 py-2 text-xs">
+                    <span class="mr-1">${step.done ? "✓" : "○"}</span>${index + 1}. ${escapeHtml(step.label)}
+                    ${step.at ? `<small class="mt-1 block">${escapeHtml(new Date(step.at).toLocaleString())}</small>` : ""}
+                    ${step.detail ? `<small class="mt-1 block">${escapeHtml(step.detail)}</small>` : ""}
+                </li>`).join("")}</ol>`;
+        }
+
         async function request(url, options = {}) {
             if (window.location.protocol === "file:") {
                 throw new Error("Customer sign-in needs the app server. Run `npm.cmd start` in the project folder, then open the server URL printed in the terminal and add `/customer.html`. Do not open this file directly.");
@@ -130,8 +174,9 @@
             const response = await fetch(url, {
                 ...options,
                 credentials: "same-origin",
+                cache: "no-store",
                 headers: {
-                    "Content-Type": "application/json",
+                    ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
                     "X-Requested-With": "XMLHttpRequest",
                     ...options.headers
                 }
@@ -165,33 +210,103 @@
             loadOrders();
         }
 
+        function completeAuthentication(customer) {
+            if (returnTo) {
+                window.location.replace(returnTo);
+                return;
+            }
+            showAccount(customer);
+        }
+
         async function loadOrders() {
             ordersMessage.textContent = "Loading your orders…";
             ordersMessage.className = "text-sm text-slate-300 mt-5";
             try {
                 const orders = await request("/api/customer/orders");
-                const container = document.getElementById("customer-orders");
+                customerOrders = orders;
                 if (!orders.length) {
                     ordersMessage.textContent = "No orders yet. Orders placed while signed in will appear here.";
-                    container.innerHTML = "";
+                    ordersContainer.innerHTML = "";
                     return;
                 }
                 ordersMessage.textContent = "";
-                container.innerHTML = orders.map(order => {
+                ordersContainer.innerHTML = orders.map(order => {
                     const items = order.items.map(item =>
                         `<li>${escapeHtml(item.name)} × ${escapeHtml(item.qty)}</li>`
                     ).join("");
                     const createdAt = new Date(order.createdAt).toLocaleString();
+                    const status = String(order.status || "Pending");
+                    const paymentStatus = String(order.paymentStatus || "Unpaid");
+                    const fulfillmentStatus = String(order.fulfillmentStatus || status);
+                    const paymentMethod = String(order.paymentMethod || "Cash");
+                    const isInquiry = order.orderType === "Quick Inquiry";
+                    const hasReorderableItems = !isInquiry
+                        && order.items.some(item => Number.isSafeInteger(item.productId)
+                            && Number.isSafeInteger(item.qty) && item.qty > 0);
+                    const canCancel = !isInquiry
+                        && ["Pending", "Confirmed", "Payment Verification", "Payment Rejected"].includes(status)
+                        && paymentStatus !== "Paid";
+                    const canSubmitPayment = !isInquiry
+                        && ["GCash", "PayMaya"].includes(paymentMethod)
+                        && ["Unpaid", "Rejected"].includes(paymentStatus)
+                        && ["Pending", "Confirmed", "Payment Rejected"].includes(status);
+                    const paymentAccount = paymentMethod === "GCash"
+                        ? "GCash 09126891418"
+                        : paymentMethod === "PayMaya" ? "Maya 09931331813" : "";
+                    const readyForPickup = paymentStatus === "Paid" && fulfillmentStatus === "Ready for Pickup";
+                    const readyForRider = paymentStatus === "Paid" && fulfillmentStatus === "Ready for Rider Pickup";
+                    const paidLalamove = paymentStatus === "Paid" && order.deliveryMethod === "Lalamove";
                     return `<article class="border border-slate-700 bg-slate-950/60 rounded-xl p-4">
                         <div class="flex flex-wrap justify-between gap-2">
                             <strong>Order #${escapeHtml(order.id)}</strong>
                             <span class="text-sm text-slate-400">${escapeHtml(createdAt)}</span>
                         </div>
-                        <p class="text-sm text-slate-300 mt-1">${escapeHtml(order.orderType)} · ${escapeHtml(order.status)}</p>
-                        <p class="text-sm text-slate-600 mt-1">Delivery: ${escapeHtml(order.deliveryMethod || "Pickup")}</p>
-                        <p class="text-sm text-slate-600 mt-1">Payment: ${escapeHtml(order.paymentMethod || "Cash")}</p>
+                        <p class="text-sm text-slate-300 mt-1">${escapeHtml(order.orderType)} · <span data-customer-order-status>${escapeHtml(status)}</span></p>
+                        ${isInquiry ? "" : `<p class="text-sm text-slate-400 mt-1">Fulfillment: ${escapeHtml(fulfillmentStatus)}</p><p class="text-sm text-slate-400 mt-1">Payment: ${escapeHtml(paymentMethod)} · ${escapeHtml(paymentStatus)}</p>`}
+                        ${isInquiry ? "" : getOrderTimeline(order)}
                         <ul class="text-sm text-slate-200 mt-3 list-disc list-inside">${items}</ul>
                         <p class="font-bold mt-3">Total: ₱${Number(order.totalAmount).toLocaleString()}</p>
+                        ${order.paymentRejectionReason ? `<p class="mt-3 text-sm text-red-300">Payment rejected: ${escapeHtml(order.paymentRejectionReason)}</p>` : ""}
+                        ${order.paymentVerifiedAt ? `<p class="mt-1 text-xs text-emerald-300">Payment verified ${escapeHtml(new Date(order.paymentVerifiedAt).toLocaleString())}</p>` : ""}
+                        ${order.deliveryMethod === "Lalamove" && order.riderName ? `<div class="mt-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-sm text-slate-200"><strong>Rider handoff recorded</strong><p>${escapeHtml(order.riderName)} · ${escapeHtml(order.riderPhone || "")}</p><p>${escapeHtml(order.vehicleType || "")} · ${escapeHtml(order.plateNumber || "")}</p><p>Booking reference: ${escapeHtml(order.bookingReference || "—")}</p>${order.trackingUrl ? `<a class="text-emerald-300 underline" href="${escapeHtml(order.trackingUrl)}" target="_blank" rel="noopener noreferrer">Open Lalamove tracking</a>` : ""}${order.handoffAt ? `<p class="text-xs text-slate-400">Handoff ${escapeHtml(new Date(order.handoffAt).toLocaleString())}</p>` : ""}</div>` : ""}
+                        ${order.deliveryMethod === "Pickup" && order.authorizedCollector ? `<div class="mt-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-sm text-slate-200"><strong>Pickup confirmation</strong><p>Schedule: ${escapeHtml(order.pickupSchedule || "—")}</p><p>Collector: ${escapeHtml(order.authorizedCollector)} ${escapeHtml(order.collectorPhone || "")}</p>${order.handoffAt ? `<p class="text-xs text-slate-400">Collected ${escapeHtml(new Date(order.handoffAt).toLocaleString())}</p>` : ""}</div>` : ""}
+                        ${canSubmitPayment ? `<form class="mt-4 rounded-lg border border-slate-700 bg-slate-900 p-3 space-y-3" data-payment-order-id="${escapeHtml(order.id)}">
+                            <p class="text-sm text-slate-200">Pay the full product total to ${escapeHtml(paymentAccount)} · Account holder: Kurt Winky Casrtrence. Delivery charges are not included; Lalamove is paid directly.</p>
+                            <label class="block text-xs font-semibold text-slate-300">Amount paid (PHP)
+                                <input name="amountPaid" type="number" min="${Number(order.totalAmount).toFixed(2)}" max="${Number(order.totalAmount).toFixed(2)}" step="0.01" value="${Number(order.totalAmount).toFixed(2)}" required class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                            </label>
+                            <label class="block text-xs font-semibold text-slate-300">Transaction reference
+                                <input name="transactionReference" type="text" maxlength="180" required value="${paymentStatus === "Rejected" ? "" : escapeHtml(order.paymentReference || "")}" placeholder="${paymentStatus === "Rejected" ? "Enter the corrected transaction reference" : ""}" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                            </label>
+                            <label class="block text-xs font-semibold text-slate-300">Payment proof (optional; JPEG, PNG, WebP, or PDF, up to 4 MB)
+                                <input name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="mt-1 block w-full text-sm text-slate-300 file:mr-3 file:rounded-md file:border-0 file:bg-slate-700 file:px-3 file:py-2 file:text-white">
+                            </label>
+                            <button type="submit" class="rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60">Submit payment for verification</button>
+                        </form>` : ""}
+                        ${!isInquiry && paymentMethod === "Cash" && order.deliveryMethod === "Pickup" && paymentStatus !== "Paid"
+                            ? `<p class="mt-3 text-sm text-amber-300">Cash pickup: staff may prepare this order before payment, but it cannot be collected until payment is recorded and the order is ready.</p>`
+                            : ""}
+                        ${isInquiry ? "" : order.deliveryMethod === "Lalamove"
+                            ? readyForRider
+                                ? `<div class="mt-3 rounded-lg bg-emerald-950 p-3 text-sm text-emerald-200">
+                                    <p>Payment verified and order ready. Book your own rider and give the rider order #${escapeHtml(order.id)}.</p>
+                                    <p class="mt-1">Pickup address: Armani St., Novaliches, Quezon City. Pay the delivery fee directly to Lalamove.</p>
+                                    <a href="https://www.lalamove.com/en-ph/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex rounded-lg bg-emerald-600 px-3 py-2 font-semibold text-white hover:bg-emerald-500">Open Lalamove</a>
+                                    <a href="${getLalamoveShareUrl(order)}" target="_blank" rel="noopener noreferrer" class="mt-3 ml-2 inline-flex rounded-lg bg-slate-700 px-3 py-2 font-semibold text-white hover:bg-slate-600">Share booking link</a>
+                                </div>`
+                                : `<p class="mt-3 text-sm text-amber-300">Payment must be verified before Lalamove booking.</p>`
+                            : readyForPickup
+                                ? `<p class="mt-3 rounded-lg bg-emerald-950 p-3 text-sm text-emerald-200">Payment verified. Your order is ready for store pickup.</p>`
+                                : `<p class="mt-3 text-sm text-slate-400">Store pickup is available only after payment is recorded and the order is marked Ready for Pickup.</p>`}
+                        ${paidLalamove && readyForRider ? `<form class="mt-3 space-y-2" data-lalamove-booking-order-id="${escapeHtml(order.id)}">
+                            <label class="block text-xs font-semibold text-slate-300">Lalamove booking/tracking link
+                                <input name="bookingUrl" type="url" maxlength="2000" required value="${escapeHtml(order.lalamoveBookingUrl || "")}" placeholder="https://www.lalamove.com/..." class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                            </label>
+                            <button type="submit" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500">Send link to admin</button>
+                            ${order.lalamoveBookingUrl ? `<p class="text-xs text-emerald-300">Submitted ${escapeHtml(order.lalamoveBookingSubmittedAt ? new Date(order.lalamoveBookingSubmittedAt).toLocaleString() : "")}</p>` : ""}
+                        </form>` : ""}
+                        ${hasReorderableItems ? `<button type="button" class="customer-reorder-order mt-4 rounded-lg bg-slate-700 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-600" data-reorder-order-id="${escapeHtml(order.id)}">Reorder items</button>` : ""}
+                        ${canCancel ? `<button type="button" class="customer-cancel-order mt-4 rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-wait disabled:opacity-60" data-cancel-order-id="${escapeHtml(order.id)}">Cancel order</button>` : ""}
                     </article>`;
                 }).join("");
             } catch (error) {
@@ -200,6 +315,105 @@
                 ordersMessage.className = "text-sm text-red-400 mt-5";
             }
         }
+
+        ordersContainer.addEventListener("submit", async event => {
+            const bookingForm = event.target.closest("[data-lalamove-booking-order-id]");
+            if (bookingForm) {
+                event.preventDefault();
+                const button = bookingForm.querySelector('button[type="submit"]');
+                button.disabled = true;
+                button.textContent = "Sending…";
+                ordersMessage.textContent = "";
+                try {
+                    await request(`/api/customer/orders/${encodeURIComponent(bookingForm.dataset.lalamoveBookingOrderId)}/lalamove-booking`, {
+                        method: "PATCH",
+                        body: JSON.stringify({ bookingUrl: bookingForm.elements.bookingUrl.value })
+                    });
+                    ordersMessage.textContent = "Lalamove booking link sent to the admin.";
+                    ordersMessage.className = "text-sm text-emerald-400 mt-5";
+                    await loadOrders();
+                } catch (error) {
+                    console.error("Could not send Lalamove booking link:", error);
+                    ordersMessage.textContent = error.message;
+                    ordersMessage.className = "text-sm text-red-400 mt-5";
+                    button.disabled = false;
+                    button.textContent = "Send link to admin";
+                }
+                return;
+            }
+            const form = event.target.closest("[data-payment-order-id]");
+            if (!form) return;
+            event.preventDefault();
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+            button.textContent = "Submitting…";
+            ordersMessage.textContent = "";
+            try {
+                const formData = new FormData(form);
+                await request(`/api/customer/orders/${encodeURIComponent(form.dataset.paymentOrderId)}/payment`, {
+                    method: "POST",
+                    body: formData
+                });
+                ordersMessage.textContent = "Payment submitted for manual verification. The order will remain locked until an administrator verifies it.";
+                ordersMessage.className = "text-sm text-emerald-400 mt-5";
+                await loadOrders();
+            } catch (error) {
+                console.error("Could not submit payment:", error);
+                ordersMessage.textContent = error.message;
+                ordersMessage.className = "text-sm text-red-400 mt-5";
+                button.disabled = false;
+                button.textContent = "Submit payment for verification";
+            }
+        });
+
+        ordersContainer.addEventListener("click", async event => {
+            const reorderButton = event.target.closest("[data-reorder-order-id]");
+            if (reorderButton) {
+                const order = customerOrders.find(item =>
+                    String(item.id) === reorderButton.dataset.reorderOrderId
+                );
+                const items = (order?.items || [])
+                    .filter(item => Number.isSafeInteger(item.productId)
+                        && Number.isSafeInteger(item.qty) && item.qty > 0)
+                    .map(item => ({ productId: item.productId, quantity: item.qty }));
+                if (!items.length) {
+                    ordersMessage.textContent = "This order has no products that can be reordered.";
+                    ordersMessage.className = "text-sm text-red-400 mt-5";
+                    return;
+                }
+                sessionStorage.setItem("glg-pending-cart-product", JSON.stringify(items));
+                window.location.assign("/");
+                return;
+            }
+            const button = event.target.closest("[data-cancel-order-id]");
+            if (!button) return;
+            const orderId = button.dataset.cancelOrderId;
+            if (!window.confirm(`Cancel order #${orderId}? This cannot be undone.`)) return;
+
+            ordersMessage.textContent = "";
+            button.disabled = true;
+            button.textContent = "Cancelling…";
+            try {
+                const result = await request(`/api/customer/orders/${encodeURIComponent(orderId)}/cancel`, {
+                    method: "PATCH",
+                    body: "{}"
+                });
+                if (result.status !== "Cancelled") {
+                    throw new Error("The server did not cancel the order.");
+                }
+                const status = button.closest("article")?.querySelector("[data-customer-order-status]");
+                if (status) status.textContent = result.status;
+                button.remove();
+                ordersMessage.textContent = `Order #${orderId} cancelled.`;
+                ordersMessage.className = "text-sm text-emerald-400 mt-5";
+            } catch (error) {
+                console.error("Could not cancel customer order:", error);
+                ordersMessage.textContent = error.message;
+                ordersMessage.className = "text-sm text-red-400 mt-5";
+                button.disabled = false;
+                button.textContent = "Cancel order";
+            }
+        });
 
         document.getElementById("show-register").addEventListener("click", () => {
             setAuthMessage("");
@@ -220,7 +434,7 @@
             setAuthMessage("Signing in…", "text-sm text-slate-300");
             try {
                 const data = Object.fromEntries(new FormData(loginForm));
-                showAccount(await request("/api/customer/login", {
+                completeAuthentication(await request("/api/customer/login", {
                     method: "POST",
                     body: JSON.stringify(data)
                 }));
@@ -235,7 +449,7 @@
             setAuthMessage("Creating your account…", "text-sm text-slate-300");
             try {
                 const data = Object.fromEntries(new FormData(registerForm));
-                showAccount(await request("/api/customer/register", {
+                completeAuthentication(await request("/api/customer/register", {
                     method: "POST",
                     body: JSON.stringify(data)
                 }));
@@ -256,7 +470,7 @@
         });
 
         try {
-            showAccount(await request("/api/customer/session"));
+            completeAuthentication(await request("/api/customer/session"));
         } catch (error) {
             if (!error.message.startsWith("Please sign in")
                 && !error.message.startsWith("Your customer session has expired")

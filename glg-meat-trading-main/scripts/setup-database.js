@@ -3,7 +3,17 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { createPool } from "../server/database.js";
-import { migrateWholesalePrices } from "../server/migrations.js";
+import {
+    migratePaymentWorkflow,
+    migrateOrderItemStockReservations,
+    migrateOrderIdempotency,
+    migratePaymentRecords,
+    migrateInventoryReservationLedger,
+    migrateOrderPreparation,
+    migrateOrderFulfillment,
+    migrateAdminRoles,
+    migrateWholesalePrices
+} from "../server/migrations.js";
 import { defaultSiteContent } from "../js/site-content.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -16,6 +26,17 @@ export async function setupDatabase(pool) {
 
     const connection = await pool.getConnection();
     try {
+        await migrateAdminRoles(connection);
+        await migratePaymentWorkflow(connection);
+        await migrateOrderItemStockReservations(connection);
+        await migrateOrderIdempotency(connection);
+        await migratePaymentRecords(connection);
+        await migrateInventoryReservationLedger(
+            connection,
+            Number(process.env.INVENTORY_RESERVATION_HOURS || 24)
+        );
+        await migrateOrderPreparation(connection);
+        await migrateOrderFulfillment(connection);
         await connection.beginTransaction();
 
         const [catalogMigrations] = await connection.execute(

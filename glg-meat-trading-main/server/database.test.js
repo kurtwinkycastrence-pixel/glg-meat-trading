@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { createApp } from "./app.js";
 import { createPool } from "./database.js";
@@ -99,9 +99,10 @@ test("MySQL setup seeds the store and supports customer and admin accounts", {
     });
     assert.equal(customerSession.status, 200);
 
-    const orderResponse = await fetch(`${baseUrl}/api/orders`, {
+    const idempotencyKey = randomUUID();
+    const submitOrder = () => fetch(`${baseUrl}/api/orders`, {
         method: "POST",
-        headers: { ...jsonHeaders, Cookie: customerCookie },
+        headers: { ...jsonHeaders, Cookie: customerCookie, "Idempotency-Key": idempotencyKey },
         body: JSON.stringify({
             customerName: "Ignored Name",
             customerPhone: "000",
@@ -109,7 +110,16 @@ test("MySQL setup seeds the store and supports customer and admin accounts", {
             items: [{ id: 1, quantity: 2 }]
         })
     });
-    assert.equal(orderResponse.status, 201);
+    const [orderResponse, replayResponse] = await Promise.all([
+        submitOrder(),
+        submitOrder()
+    ]);
+    const [orderResult, replayResult] = await Promise.all([
+        orderResponse.json(),
+        replayResponse.json()
+    ]);
+    assert.deepEqual([orderResponse.status, replayResponse.status].sort(), [200, 201]);
+    assert.equal(orderResult.id, replayResult.id);
     const orderHistory = await fetch(`${baseUrl}/api/customer/orders`, {
         headers: { Cookie: customerCookie }
     });

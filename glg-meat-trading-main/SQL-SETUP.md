@@ -53,6 +53,8 @@ npm run admin:create
 
 Open the URL printed in the terminal with `/admin-login.html` added to sign in. The dashboard at `/admin.html` requires an authorized admin session.
 
+Administrators can create staff accounts with payment-verifier, preparation-staff, or fulfillment-staff access from **User Management**. Existing admin accounts retain administrator access. The app applies additive schema migrations at startup; back up the database before deploying schema changes.
+
 ## Tests
 
 `npm test` runs the application and validation tests without requiring MySQL. To run the database integration test, create a separate empty MySQL database and set `MYSQL_TEST_DATABASE` to its name before running `npm test`. Do not point integration tests at a database containing data you need to keep.
@@ -78,5 +80,11 @@ Use the existing GitHub repository and provide `MYSQL_HOST`, `MYSQL_PORT`, `MYSQ
 To create the first admin account, configure those same database settings in a private local `.env`, add `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 12 characters), and run `npm run admin:create` once. The account is stored in MySQL and is available to the deployed app. Customers can register from the deployed `/customer.html` page.
 
 The Free web service and MySQL instance may sleep, be throttled, restart, or reach usage limits; login availability is not guaranteed. A local MySQL server (`127.0.0.1`/`localhost`) cannot be reached by Render. Use the deployed app URL instead of the GitHub Pages URL.
+
+## Private payment-proof storage
+
+Payment proof files are optional and stored in a private Cloudflare R2 bucket; they are not saved to the app's local filesystem or exposed through a public bucket URL. Create an R2 API token scoped to the proof bucket and configure `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET_NAME` as private environment values in the local `.env`, Render, or Vercel project. Do not commit the token or paste it into chat. The admin proof link is generated on demand and expires after two minutes. Customers can still submit a transaction reference without a file; uploads are unavailable until R2 is configured.
+
+Unpaid tracked-stock reservations expire after 24 hours by default. Set `INVENTORY_RESERVATION_HOURS` to a whole number from 1 to 720 to change the reservation window in local or Render environment settings. Submitting payment details pauses the expiry until an administrator verifies or rejects the payment.
 
 Do not add `.env` or passwords to this repository or paste credentials into chat. Configure deployment secrets through Render's private environment settings.

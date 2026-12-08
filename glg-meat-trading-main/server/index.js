@@ -1,7 +1,17 @@
 import "dotenv/config";
 import { createApp } from "./app.js";
 import { createPool } from "./database.js";
-import { migrateWholesalePrices } from "./migrations.js";
+import {
+    migrateOrderIdempotency,
+    migratePaymentWorkflow,
+    migratePaymentRecords,
+    migrateOrderItemStockReservations,
+    migrateInventoryReservationLedger,
+    migrateOrderPreparation,
+    migrateOrderFulfillment,
+    migrateAdminRoles,
+    migrateWholesalePrices
+} from "./migrations.js";
 import { createMySQLSessionStore } from "./session-store.js";
 
 const pool = createPool();
@@ -9,7 +19,18 @@ try {
     await pool.query("SELECT 1");
     const migrationConnection = await pool.getConnection();
     try {
+        await migrateAdminRoles(migrationConnection);
+        await migratePaymentWorkflow(migrationConnection);
+        await migrateOrderItemStockReservations(migrationConnection);
+        await migrateInventoryReservationLedger(
+            migrationConnection,
+            Number(process.env.INVENTORY_RESERVATION_HOURS || 24)
+        );
+        await migrateOrderPreparation(migrationConnection);
+        await migrateOrderFulfillment(migrationConnection);
         await migrationConnection.beginTransaction();
+        await migrateOrderIdempotency(migrationConnection);
+        await migratePaymentRecords(migrationConnection);
         await migrateWholesalePrices(migrationConnection);
         await migrationConnection.commit();
     } catch (error) {

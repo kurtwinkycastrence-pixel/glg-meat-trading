@@ -30,3 +30,17 @@ services:
         sync: false
       - key: SESSION_HOURS
         value: "8"
+      - key: INVENTORY_RESERVATION_HOURS
+        value: "24"
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false

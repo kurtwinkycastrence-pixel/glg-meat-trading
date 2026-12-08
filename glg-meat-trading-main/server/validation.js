@@ -46,7 +46,7 @@ export function validateProducts(products) {
             || (product.stockQuantity !== undefined
                 && product.stockQuantity !== null
                 && (typeof product.stockQuantity !== "number"
-                    || !Number.isFinite(product.stockQuantity)
+                    || !Number.isSafeInteger(product.stockQuantity)
                     || product.stockQuantity < 0
                     || product.stockQuantity > 999999999))) {
             throw new Error(`Product ${index + 1} has invalid fields, category, ID, or price.`);
@@ -108,6 +108,17 @@ export function validateOrder(input) {
         throw new Error("Enter your name, contact number, order type, and at least one valid item.");
     }
 
+    if (input.paymentMethod === "Cash" && input.deliveryMethod === "Lalamove") {
+        throw new Error("Lalamove orders must use GCash or PayMaya so payment can be verified before rider booking.");
+    }
+
+    const pickupSchedule = input.deliveryMethod === "Pickup" && typeof input.pickupSchedule === "string"
+        ? input.pickupSchedule.trim()
+        : "";
+    if (pickupSchedule.length > 180) {
+        throw new Error("Preferred pickup schedule must be under 180 characters.");
+    }
+
     const items = input.items.map(item => {
         if (!isPlainObject(item)
             || !Number.isInteger(item.id)
@@ -126,8 +137,120 @@ export function validateOrder(input) {
         orderType: input.orderType,
         deliveryMethod: input.deliveryMethod || "Pickup",
         paymentMethod: input.paymentMethod || "Cash",
+        pickupSchedule: pickupSchedule || null,
         items
     };
+}
+
+export function validateIdempotencyKey(value) {
+    if (typeof value !== "string"
+        || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) {
+        throw new Error("A valid Idempotency-Key UUID is required to place an order.");
+    }
+    return value.toLowerCase();
+}
+
+export function validatePaymentSubmission(input) {
+    if (!isPlainObject(input)
+        || typeof input.transactionReference !== "string"
+        || !input.transactionReference.trim()
+        || input.transactionReference.trim().length > 180
+        || typeof input.amountPaid !== "number"
+        || !Number.isFinite(input.amountPaid)
+        || input.amountPaid <= 0
+        || input.amountPaid > 9999999999999) {
+        throw new Error("Enter the full amount paid and a valid transaction reference.");
+    }
+    return {
+        amountPaid: input.amountPaid,
+        transactionReference: input.transactionReference.trim()
+    };
+}
+
+export function validateLalamoveBookingUrl(input) {
+    if (!isPlainObject(input)
+        || typeof input.bookingUrl !== "string"
+        || !input.bookingUrl.trim()
+        || input.bookingUrl.trim().length > 2000) {
+        throw new Error("Paste a valid Lalamove booking or tracking link.");
+    }
+    let url;
+    try {
+        url = new URL(input.bookingUrl.trim());
+    } catch {
+        throw new Error("Paste a valid Lalamove booking or tracking link.");
+    }
+    if (url.protocol !== "https:" || !/lalamove/i.test(url.hostname)) {
+        throw new Error("The booking link must be a valid HTTPS Lalamove link.");
+    }
+    return url.toString();
+}
+
+export function validateFulfillmentHandoff(input, order) {
+    if (!isPlainObject(input) || input.verified !== true) {
+        throw new Error("Confirm that the rider or collector and order number were verified before handoff.");
+    }
+
+    if (String(input.orderNumber || "").trim() !== String(order.id)) {
+        throw new Error("The confirmed order number must match this order.");
+    }
+
+    const text = (value, label, maxLength) => {
+        if (typeof value !== "string" || !value.trim() || value.trim().length > maxLength) {
+            throw new Error(`Enter a valid ${label} under ${maxLength} characters.`);
+        }
+        return value.trim();
+    };
+
+    if (order.delivery_method === "Lalamove") {
+        const riderName = text(input.riderName, "rider name", 180);
+        const riderPhone = text(input.riderPhone, "rider contact number", 80);
+        const vehicleType = text(input.vehicleType, "vehicle type", 80);
+        const plateNumber = text(input.plateNumber, "vehicle plate number", 40);
+        const bookingReference = text(input.bookingReference, "Lalamove booking reference", 180);
+        const trackingUrl = input.trackingUrl
+            ? validateLalamoveBookingUrl({ bookingUrl: input.trackingUrl })
+            : null;
+        return {
+            riderName,
+            riderPhone,
+            vehicleType,
+            plateNumber,
+            bookingReference,
+            trackingUrl,
+            pickupSchedule: null,
+            authorizedCollector: null,
+            collectorPhone: null
+        };
+    }
+
+    if (order.delivery_method === "Pickup") {
+        return {
+            riderName: null,
+            riderPhone: null,
+            vehicleType: null,
+            plateNumber: null,
+            bookingReference: null,
+            trackingUrl: null,
+            pickupSchedule: text(input.pickupSchedule, "pickup schedule", 180),
+            authorizedCollector: text(input.authorizedCollector, "authorized collector", 180),
+            collectorPhone: typeof input.collectorPhone === "string" && input.collectorPhone.trim()
+                ? text(input.collectorPhone, "collector contact number", 80)
+                : null
+        };
+    }
+
+    throw new Error("This order does not have a supported fulfillment method.");
+}
+
+export function validatePaymentRejection(input) {
+    if (!isPlainObject(input)
+        || typeof input.reason !== "string"
+        || !input.reason.trim()
+        || input.reason.trim().length > 500) {
+        throw new Error("Enter a rejection reason under 500 characters.");
+    }
+    return input.reason.trim();
 }
 
 export function validateInquiry(input) {

@@ -22,109 +22,219 @@
         }
     </script>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
-
-    <header class="bg-dark-900 text-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <img src="assets/images/logo.jpeg.png" alt="GLG Meat Trading logo" class="brand-logo w-10 h-10 rounded-xl object-contain shadow-none">
-                <div>
-                    <span class="text-lg font-extrabold tracking-tight block leading-none">ADMIN DASHBOARD</span>
-                    <span class="text-xs text-slate-400">GLG Meat Trading - Novaliches, QC</span>
-                </div>
-            </div>
-            <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
-                <i class="fa-solid fa-store mr-1"></i> View Website
+<body class="admin-page bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
+    <div class="admin-app">
+        <aside id="admin-sidebar" class="admin-sidebar" aria-label="Admin navigation">
+            <a class="admin-brand" href="#overview" aria-label="GLG Meat Trading dashboard">
+                <img src="assets/images/logo.jpeg.png" alt="">
+                <span><strong>GLG MEAT TRADING</strong><small>ADMIN WORKSPACE</small></span>
             </a>
-        </div>
-    </header>
+            <p class="admin-nav-label">WORKSPACE</p>
+            <nav class="admin-nav">
+                <a class="admin-nav-link is-active" href="#overview"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Dashboard</span></a>
+                <a class="admin-nav-link" href="#products"><i class="fa-solid fa-drumstick-bite" aria-hidden="true"></i><span>Products</span></a>
+                <a class="admin-nav-link" href="#inventory"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span>Inventory</span></a>
+                <a class="admin-nav-link" href="#orders"><i class="fa-solid fa-receipt" aria-hidden="true"></i><span>Orders &amp; Inquiries</span><span id="sidebar-order-count" class="admin-nav-count">—</span></a>
+                <a class="admin-nav-link" href="#payments"><i class="fa-solid fa-money-bill-transfer" aria-hidden="true"></i><span>Payments</span><span id="sidebar-payment-count" class="admin-nav-count">—</span></a>
+                <a class="admin-nav-link" href="#preparation"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span>Preparation</span><span id="sidebar-preparation-count" class="admin-nav-count">—</span></a>
+                <a class="admin-nav-link" href="#fulfillment"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i><span>Fulfillment</span><span id="sidebar-fulfillment-count" class="admin-nav-count">—</span></a>
+                <a class="admin-nav-link" href="#orders"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>Tracking</span></a>
+                <a class="admin-nav-link" href="#customers"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Customers</span></a>
+                <a class="admin-nav-link" href="#analytics"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Sales &amp; Reports</span></a>
+            </nav>
+            <p class="admin-nav-label admin-nav-label--secondary">MANAGEMENT</p>
+            <nav class="admin-nav">
+                <span class="admin-nav-link is-unavailable" aria-disabled="true" title="Supplier data is not available in the current admin API"><i class="fa-solid fa-truck-field" aria-hidden="true"></i><span>Suppliers</span><small>Unavailable</small></span>
+                <a class="admin-nav-link" href="#user-management"><i class="fa-solid fa-user-gear" aria-hidden="true"></i><span>User Management</span></a>
+                <a class="admin-nav-link" href="#storefront"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Store Settings</span></a>
+            </nav>
+            <div class="admin-sidebar-bottom">
+                <a class="admin-website-link" href="index.html"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> View Storefront</a>
+                <button id="admin-sign-out" class="admin-logout" type="button"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign Out</button>
+                <div class="admin-sidebar-footnote">GLG Meat Trading<br>Novaliches, Quezon City</div>
+            </div>
+        </aside>
+        <button id="admin-mobile-overlay" class="admin-mobile-overlay" type="button" aria-label="Close navigation" tabindex="-1"></button>
 
-    <main id="admin-dashboard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                    <h2 class="text-xl font-extrabold text-dark-900">Storefront Content</h2>
-                    <p class="text-slate-500 text-sm">Edit the text shown on the public website and manage products and prices.</p>
+        <div class="admin-workspace">
+            <header class="admin-topbar">
+                <div class="admin-topbar-start">
+                    <button id="admin-menu-toggle" class="admin-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="admin-sidebar"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+                    <label class="admin-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="admin-search-input" type="search" placeholder="Search orders, customers, products..." autocomplete="off"><kbd>Ctrl K</kbd></label>
                 </div>
-                <button id="admin-sign-out" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold">Sign Out</button>
-            </div>
-            <form id="store-content-form" class="space-y-6">
-                <div id="content-fields" class="grid md:grid-cols-2 gap-4"></div>
-                <div>
-                    <label for="products-json" class="block font-bold text-dark-900 mb-1">Products (JSON)</label>
-                    <p class="text-slate-500 text-xs mb-2">Edit product names, categories, descriptions, images, prices, and units. Categories: beef, seafood, sausages.</p>
-                    <textarea id="products-json" required rows="16" spellcheck="false" class="w-full font-mono text-sm border border-slate-300 rounded-xl p-4"></textarea>
+                <div class="admin-topbar-end">
+                    <p id="admin-current-date" class="admin-current-date"></p>
+                    <a class="admin-notifications" href="#orders" aria-label="Open order notifications"><i class="fa-regular fa-bell" aria-hidden="true"></i><span id="admin-notification-count" class="admin-notification-count">—</span></a>
+                    <details class="admin-profile">
+                        <summary aria-label="Admin account menu"><span id="admin-avatar" class="admin-avatar">A</span><span class="admin-profile-copy"><strong>Administrator</strong><small id="admin-email">Loading account...</small></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="admin-profile-menu"><span id="admin-profile-email">Signed in admin</span><button type="button" onclick="document.getElementById('admin-sign-out').click()"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign Out</button></div>
+                    </details>
                 </div>
-                <p id="store-content-message" class="text-sm" role="status"></p>
-                <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold">Save Storefront Changes</button>
-            </form>
-        </section>
+            </header>
 
-        
-        <div class="grid sm:grid-cols-3 gap-6">
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-                <div class="text-slate-500 text-xs font-bold uppercase">Total Orders / Inquiries</div>
-                <div id="stat-total-orders" class="text-3xl font-extrabold text-dark-900">0</div>
-            </div>
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-                <div class="text-slate-500 text-xs font-bold uppercase">Wholesale & Bulk Requests</div>
-                <div id="stat-wholesale" class="text-3xl font-extrabold text-brand-600">0</div>
-            </div>
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-                <div class="text-slate-500 text-xs font-bold uppercase">System Status</div>
-                <div class="text-emerald-600 text-xl font-extrabold flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span> Live & Connected</div>
-            </div>
-        </div>
+            <main id="admin-dashboard" class="admin-dashboard">
+                <section id="overview" class="admin-welcome">
+                    <div><p class="admin-eyebrow"><span></span> STORE OPERATIONS</p><h1>Welcome back, Admin!</h1><p>Your store at a glance. Here is what is happening today.</p></div>
+                    <a class="admin-primary-button" href="#orders"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> Review orders</a>
+                </section>
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-6 border-b border-slate-200 flex justify-between items-center">
-                <div>
-                    <h3 class="text-lg font-bold text-dark-900">Customer Orders & Inquiries</h3>
-                    <p class="text-slate-500 text-xs">Live feed of orders submitted through the website.</p>
+                <section class="admin-stats" aria-label="Store statistics">
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--sales"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Pending Payments</p><strong id="stat-pending-payments">—</strong><span>Orders awaiting payment verification</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--revenue"><i class="fa-solid fa-peso-sign" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Total Revenue</p><strong id="stat-revenue">—</strong><span>Completed orders only</span><small id="stat-revenue-trend" class="admin-stat-trend" hidden></small></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--products"><i class="fa-solid fa-cubes-stacked" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Total Products</p><strong id="stat-products">—</strong><span>Products in the live catalog</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--orders"><i class="fa-solid fa-receipt" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Total Orders</p><strong id="stat-total-orders">—</strong><span>Completed orders only</span><small id="stat-orders-trend" class="admin-stat-trend" hidden></small></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--stock"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Low Stock Products</p><strong id="stat-low-stock">—</strong><span>Tracked stock above 0 and up to 40 units</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--customers"><i class="fa-solid fa-users" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Customer Contacts</p><strong id="stat-customers">—</strong><span>Unique order and inquiry contacts</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--orders"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Under Verification</p><strong id="stat-under-verification">—</strong><span>Payments being checked</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--orders"><i class="fa-solid fa-scissors" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Preparing</p><strong id="stat-preparing">—</strong><span>Orders in preparation</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--orders"><i class="fa-solid fa-box" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Ready for Fulfillment</p><strong id="stat-ready">—</strong><span>Waiting for pickup or rider</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--orders"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Completed Orders</p><strong id="stat-completed">—</strong><span>Handoff confirmed</span></div></article>
+                    <article class="admin-stat-card"><div class="admin-stat-icon admin-stat-icon--orders"><i class="fa-solid fa-ban" aria-hidden="true"></i></div><div class="admin-stat-copy"><p>Cancelled Orders</p><strong id="stat-cancelled">—</strong><span>Cancelled or expired</span></div></article>
+                </section>
+
+                <section id="payments" class="admin-panel admin-table-panel">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">PAYMENT VERIFICATION</p><h2>Payment review queue</h2><p>Submitted payment records awaiting administrator review.</p></div></div>
+                    <div class="admin-table-wrap"><table class="admin-data-table"><thead><tr><th>Order</th><th>Customer</th><th>Reference</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="payment-queue-body"><tr><td colspan="6" class="admin-table-message">Loading payment queue…</td></tr></tbody></table></div>
+                </section>
+
+                <section id="analytics" class="admin-panel admin-analytics">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">SALES ANALYTICS</p><h2>Completed order revenue</h2><p>Completed orders only; inquiries and open orders are excluded.</p></div><div class="admin-period-tabs" role="group" aria-label="Chart period"><button type="button" data-chart-period="day">Daily</button><button type="button" data-chart-period="week" class="is-selected">Weekly</button><button type="button" data-chart-period="month">Monthly</button></div></div>
+                    <div class="admin-analytics-summary"><div><span>Selected period value</span><strong id="analytics-revenue">—</strong></div><div><span>Orders in period</span><strong id="analytics-orders">—</strong></div><p id="analytics-comparison" class="admin-comparison"></p></div>
+                    <div id="sales-chart" class="admin-chart" role="img" aria-label="Order value trend chart"><p class="admin-empty-state">Loading order history…</p></div>
+                </section>
+
+                <section id="products" class="admin-panel admin-products-panel">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">CATALOG SNAPSHOT</p><h2>Product overview</h2><p>Live product pricing and the current tracked stock status.</p></div><a class="admin-text-link" href="#inventory">Manage inventory <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+                    <div id="product-overview-grid" class="admin-product-grid"><p class="admin-empty-state">Loading products…</p></div>
+                    <button id="product-list-toggle" class="admin-load-more" type="button" hidden>Show all products</button>
+                </section>
+
+                <section id="orders" class="admin-panel admin-table-panel">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">CUSTOMER ACTIVITY</p><h2>Recent orders &amp; inquiries</h2><p>Order records from the live database; inquiries are clearly labeled.</p></div><button type="button" class="admin-secondary-button" onclick="loadOrders()"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Refresh</button></div>
+                    <div class="admin-table-wrap"><table class="admin-data-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Products / Request</th><th>Order Date</th><th>Total</th><th>Payment Method</th><th>Order Status</th><th>Action</th></tr></thead><tbody id="orders-table-body"><tr><td colspan="8" class="admin-table-message">Loading orders from database…</td></tr></tbody></table></div>
+                    <p id="orders-message" class="admin-feedback" role="status" aria-live="polite"></p>
+                </section>
+
+                <section id="preparation" class="admin-panel admin-preparation-panel">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="admin-panel-kicker">ORDER OPERATIONS</p>
+                            <h2>Preparation workspace</h2>
+                            <p>Assign staff, verify every product quantity, complete packing, and record quality inspection.</p>
+                        </div>
+                        <button id="refresh-preparation" type="button" class="admin-secondary-button"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Refresh queue</button>
+                    </div>
+                    <div class="admin-preparation-layout">
+                        <div id="preparation-queue" class="admin-preparation-queue" aria-live="polite">
+                            <p class="admin-empty-state">Loading preparation queue…</p>
+                        </div>
+                        <div id="preparation-workspace" class="admin-preparation-workspace">
+                            <p class="admin-empty-state">Select an order to open its preparation checklist.</p>
+                        </div>
+                    </div>
+                    <p id="preparation-message" class="admin-feedback" role="status" aria-live="polite"></p>
+                </section>
+
+                <section id="fulfillment" class="admin-panel admin-table-panel">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">READY TO RELEASE</p><h2>Fulfillment queue</h2><p>Paid orders ready for rider handoff or store pickup.</p></div></div>
+                    <div class="admin-table-wrap"><table class="admin-data-table"><thead><tr><th>Order</th><th>Customer</th><th>Method</th><th>Ready since</th><th>Action</th></tr></thead><tbody id="fulfillment-queue-body"><tr><td colspan="5" class="admin-table-message">Loading fulfillment queue…</td></tr></tbody></table></div>
+                </section>
+
+                <div class="admin-lower-grid">
+                    <section id="customers" class="admin-panel admin-table-panel">
+                        <div class="admin-panel-heading"><div><p class="admin-panel-kicker">CUSTOMER DIRECTORY</p><h2>Recent customer contacts</h2><p>Unique contacts found in submitted orders and inquiries.</p></div></div>
+                        <div class="admin-table-wrap"><table class="admin-data-table"><thead><tr><th>Customer</th><th>Contact</th><th>Requests</th><th>Last seen</th></tr></thead><tbody id="customers-table-body"><tr><td colspan="4" class="admin-table-message">Loading customer contacts…</td></tr></tbody></table></div>
+                    </section>
+                    <section class="admin-panel admin-activity-panel">
+                        <div class="admin-panel-heading"><div><p class="admin-panel-kicker">LIVE FEED</p><h2>Recent activity</h2><p>Derived from the order history.</p></div></div>
+                        <div id="recent-activity-list" class="admin-activity-list"><p class="admin-empty-state">Loading recent activity…</p></div>
+                    </section>
                 </div>
-                <button onclick="loadOrders()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold transition">
-                    <i class="fa-solid fa-rotate mr-1"></i> Refresh Feed
-                </button>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
-                            <th class="p-4">Customer</th>
-                            <th class="p-4">Contact</th>
-                            <th class="p-4">Type</th>
-                            <th class="p-4">Delivery Method</th>
-                            <th class="p-4">Payment Method</th>
-                            <th class="p-4">Items Ordered / Inquiry</th>
-                            <th class="p-4">Total Amount</th>
-                            <th class="p-4">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="orders-table-body" class="divide-y divide-slate-100 text-sm">
-                        <tr><td colspan="8" class="p-8 text-center text-slate-400">Loading orders from database...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
-            <div class="flex justify-between items-center">
-                <div>
-                    <h3 class="text-lg font-bold text-dark-900">Inventory Stock Status</h3>
-                    <p class="text-slate-500 text-xs">Set stock quantities for products. Leave a quantity blank to mark it as untracked.</p>
-                </div>
-            </div>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="inventory-grid"></div>
-            <p id="inventory-message" class="text-sm" role="status"></p>
-        </div>
+                <section id="inventory" class="admin-panel admin-inventory-panel">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">STOCK CONTROL</p><h2>Inventory management</h2><p>Restock products or set the exact available quantity. Leave the quantity blank to mark stock as untracked.</p></div></div>
+                    <div id="inventory-grid" class="admin-inventory-grid"></div><p id="inventory-message" class="admin-feedback" role="status"></p>
+                </section>
 
-    </main>
+                <section id="user-management" class="admin-panel admin-table-panel">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">ACCESS CONTROL</p><h2>User management</h2><p>Create staff accounts with limited payment, preparation, or fulfillment access.</p></div></div>
+                    <form id="staff-create-form" class="admin-storefront-form">
+                        <label>Email <input name="email" type="email" maxlength="254" required autocomplete="off"></label>
+                        <label>Temporary password <input name="password" type="password" minlength="12" maxlength="200" required autocomplete="new-password"></label>
+                        <label>Role <select name="role" required><option value="payment_verifier">Payment verifier</option><option value="preparation_staff">Preparation staff</option><option value="fulfillment_staff">Fulfillment staff</option></select></label>
+                        <button class="admin-primary-button" type="submit">Create staff account</button>
+                    </form>
+                    <p id="staff-message" class="admin-feedback" role="status" aria-live="polite"></p>
+                    <div class="admin-table-wrap"><table class="admin-data-table"><thead><tr><th>Email</th><th>Role</th><th>Change role</th></tr></thead><tbody id="staff-table-body"><tr><td colspan="3" class="admin-table-message">Loading accounts…</td></tr></tbody></table></div>
+                </section>
+
+                <section id="storefront" class="admin-panel admin-storefront-panel">
+                    <div class="admin-panel-heading"><div><p class="admin-panel-kicker">WEBSITE SETTINGS</p><h2>Storefront Content</h2><p>Edit the text and product catalog shown on the public website.</p></div></div>
+                    <form id="store-content-form" class="admin-storefront-form">
+                        <div id="content-fields" class="admin-content-fields"></div>
+                        <section class="admin-catalog-editor" aria-labelledby="product-catalog-heading">
+                            <div class="admin-catalog-toolbar">
+                                <div>
+                                    <h3 id="product-catalog-heading">Product catalog</h3>
+                                    <p>Edit products using the fields below.</p>
+                                    <p id="product-catalog-count" class="admin-catalog-count" aria-live="polite"></p>
+                                </div>
+                                <button id="add-catalog-product" class="admin-secondary-button" type="button">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Add product
+                                </button>
+                            </div>
+                            <label class="admin-catalog-search" for="catalog-product-search">
+                                Search products
+                                <input id="catalog-product-search" type="search" placeholder="Search by name or category">
+                            </label>
+                            <div id="product-catalog-list" class="admin-catalog-list"></div>
+                        </section>
+                        <p id="store-content-message" class="admin-feedback" role="status"></p>
+                        <button type="submit" class="admin-primary-button"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save storefront changes</button>
+                    </form>
+                </section>
+            </main>
+        </div>
+    </div>
+    <dialog id="order-details-modal" class="admin-order-dialog" aria-labelledby="order-details-title"><div class="admin-dialog-heading"><div><p class="admin-panel-kicker">ORDER DETAILS</p><h2 id="order-details-title">Request details</h2></div><button type="button" class="admin-dialog-close" data-close-order-dialog aria-label="Close order details"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><div id="order-details-content" class="admin-dialog-content"></div></dialog>
 
     <script type="module">
         import { defaultSiteContent } from "./js/site-content.js";
+        import { getStockStatus, LOW_STOCK_MAX } from "./js/stock-status.js";
 
         const contentMessage = document.getElementById("store-content-message");
         const contentForm = document.getElementById("store-content-form");
+        const orderBody = document.getElementById("orders-table-body");
+        const paymentQueueBody = document.getElementById("payment-queue-body");
+        const fulfillmentQueueBody = document.getElementById("fulfillment-queue-body");
+        const ordersMessage = document.getElementById("orders-message");
+        const customerBody = document.getElementById("customers-table-body");
+        const activityList = document.getElementById("recent-activity-list");
+        const chartContainer = document.getElementById("sales-chart");
+        const orderDialog = document.getElementById("order-details-modal");
+        const preparationQueueElement = document.getElementById("preparation-queue");
+        const preparationWorkspaceElement = document.getElementById("preparation-workspace");
+        const preparationMessage = document.getElementById("preparation-message");
+        const staffTableBody = document.getElementById("staff-table-body");
+        const staffMessage = document.getElementById("staff-message");
+        const productCategories = [
+            { value: "beef", label: "Beef" },
+            { value: "wagyu", label: "Wagyu" },
+            { value: "sausages", label: "Sausages & Processed" },
+            { value: "imported-steaks", label: "Imported Steaks" },
+            { value: "local-steaks", label: "Local Steaks" },
+            { value: "seafood", label: "Seafood" }
+        ];
+        let products = null;
+        let nextProductId = 1;
+        let inventory = null;
+        let orders = null;
+        let preparations = null;
+        let preparationStaff = [];
+        let activePreparation = null;
+        let chartPeriod = "week";
+        let showAllProducts = false;
+        let currentAdminRole = "administrator";
 
         function escapeHtml(value) {
             return String(value).replace(/[&<>"']/g, character => ({
@@ -134,6 +244,32 @@
                 '"': "&quot;",
                 "'": "&#39;"
             })[character]);
+        }
+
+        function formatMoney(value) {
+            return new Intl.NumberFormat("en-PH", {
+                style: "currency",
+                currency: "PHP",
+                maximumFractionDigits: 0
+            }).format(Number(value) || 0);
+        }
+
+        function formatDate(value, options = { month: "short", day: "numeric", year: "numeric" }) {
+            const date = new Date(value);
+            return Number.isNaN(date.getTime())
+                ? "Date unavailable"
+                : new Intl.DateTimeFormat("en-PH", options).format(date);
+        }
+
+        function orderDate(order) {
+            const date = new Date(order.createdAt);
+            return Number.isNaN(date.getTime()) ? null : date;
+        }
+
+        function sortedOrders(records = orders || []) {
+            return [...records].sort((first, second) =>
+                (orderDate(second)?.getTime() || 0) - (orderDate(first)?.getTime() || 0)
+            );
         }
 
         async function request(url, options = {}) {
@@ -171,25 +307,133 @@
             fields.innerHTML = Object.entries(defaultSiteContent)
                 .filter(([key]) => key !== "products")
                 .map(([key]) => `
-                    <label class="block text-sm font-semibold text-slate-700">
+                    <label>
                         ${escapeHtml(key.replace(/([A-Z])/g, " $1").replace(/^./, letter => letter.toUpperCase()))}
-                        <textarea id="content-${escapeHtml(key)}" rows="2" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 font-normal">${escapeHtml(content[key] ?? defaultSiteContent[key])}</textarea>
+                        <textarea id="content-${escapeHtml(key)}" rows="2">${escapeHtml(content[key] ?? defaultSiteContent[key])}</textarea>
                     </label>
                 `).join("");
-            document.getElementById("products-json").value = JSON.stringify(content.products || defaultSiteContent.products, null, 2);
+            renderProductCatalog(content.products);
         }
 
-        async function loadContent() {
-            contentMessage.textContent = "Loading published content…";
-            try {
-                buildContentEditor(await request("/api/admin/content"));
-                contentMessage.textContent = "Published storefront content loaded.";
-                contentMessage.className = "text-sm text-slate-600";
-            } catch (error) {
-                console.error("Could not load storefront content:", error);
-                contentMessage.textContent = error.message;
-                contentMessage.className = "text-sm text-red-700";
+        function renderCatalogProduct(product, open = false) {
+            const id = Number(product.id);
+            const categoryOptions = productCategories.map(category => `
+                <option value="${category.value}" ${product.category === category.value ? "selected" : ""}>${category.label}</option>
+            `).join("");
+            return `
+                <details class="admin-catalog-item" data-product-editor-row data-product-id="${id}" ${open ? "open" : ""}>
+                    <summary class="admin-catalog-summary">
+                        <span>
+                            <strong data-product-summary-name>${escapeHtml(product.name || "New product")}</strong>
+                            <small data-product-summary-meta></small>
+                        </span>
+                        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                    </summary>
+                    <div class="admin-catalog-fields">
+                        <label>
+                            Product name
+                            <input type="text" data-product-field="name" maxlength="180" required value="${escapeHtml(product.name || "")}">
+                        </label>
+                        <label>
+                            Category
+                            <select data-product-field="category" required>${categoryOptions}</select>
+                        </label>
+                        <label>
+                            Retail price (PHP)
+                            <input type="number" data-product-field="price" min="0" max="9999999999" step="any" required value="${escapeHtml(product.price ?? 0)}">
+                        </label>
+                        <label>
+                            Wholesale price (PHP)
+                            <input type="number" data-product-field="wholesalePrice" min="0" max="9999999999" step="any" value="${escapeHtml(product.wholesalePrice ?? "")}" placeholder="Optional">
+                        </label>
+                        <label>
+                            Price unit
+                            <input type="text" data-product-field="unit" maxlength="100" required value="${escapeHtml(product.unit || "per order")}">
+                        </label>
+                        <label>
+                            Product image file or emoji
+                            <input type="text" data-product-field="image" maxlength="500" required value="${escapeHtml(product.image || "")}" placeholder="Image path or emoji">
+                        </label>
+                        <label class="admin-catalog-description">
+                            Description
+                            <textarea data-product-field="desc" maxlength="2000" rows="3">${escapeHtml(product.desc || "")}</textarea>
+                        </label>
+                        <div class="admin-catalog-actions">
+                            <button type="button" class="admin-remove-product" data-remove-catalog-product>Remove product</button>
+                        </div>
+                    </div>
+                </details>`;
+        }
+
+        function updateProductCatalog() {
+            const list = document.getElementById("product-catalog-list");
+            const query = document.getElementById("catalog-product-search").value.trim().toLowerCase();
+            const rows = Array.from(list.querySelectorAll("[data-product-editor-row]"));
+            let visibleCount = 0;
+            rows.forEach(row => {
+                const name = row.querySelector('[data-product-field="name"]').value.trim();
+                const category = row.querySelector('[data-product-field="category"]');
+                const categoryLabel = category.selectedOptions[0]?.textContent || "";
+                const price = row.querySelector('[data-product-field="price"]').value;
+                const wholesalePrice = row.querySelector('[data-product-field="wholesalePrice"]').value;
+                const removeButton = row.querySelector("[data-remove-catalog-product]");
+                row.querySelector("[data-product-summary-name]").textContent = name || "New product";
+                row.querySelector("[data-product-summary-meta]").textContent =
+                    `${categoryLabel} · ${formatMoney(price)} retail${wholesalePrice ? ` · ${formatMoney(wholesalePrice)} wholesale` : ""}`;
+                removeButton.setAttribute("aria-label", `Remove ${name || "new product"}`);
+                row.hidden = Boolean(query) && !`${name} ${categoryLabel}`.toLowerCase().includes(query);
+                if (!row.hidden) visibleCount += 1;
+                removeButton.disabled = rows.length <= 1;
+            });
+            document.getElementById("product-catalog-count").textContent =
+                query ? `${visibleCount} of ${rows.length} products` : `${rows.length} products`;
+        }
+
+        function renderProductCatalog(catalog) {
+            if (!Array.isArray(catalog) || catalog.length === 0) {
+                throw new Error("The storefront API returned no product catalog.");
             }
+            const list = document.getElementById("product-catalog-list");
+            list.innerHTML = catalog.map((product, index) => renderCatalogProduct(product, index === 0)).join("");
+            updateProductCatalog();
+        }
+
+        function readProductCatalog() {
+            const rows = Array.from(document.querySelectorAll("[data-product-editor-row]"));
+            if (rows.length === 0) throw new Error("Add at least one product to the catalog.");
+            return rows.map(row => {
+                const readField = name => row.querySelector(`[data-product-field="${name}"]`).value.trim();
+                const id = Number(row.dataset.productId);
+                const name = readField("name");
+                const category = readField("category");
+                const priceValue = readField("price");
+                const wholesalePriceValue = readField("wholesalePrice");
+                const price = Number(priceValue);
+                const wholesalePrice = wholesalePriceValue === "" ? null : Number(wholesalePriceValue);
+                const unit = readField("unit");
+                const image = readField("image");
+                const desc = readField("desc");
+                const existing = products?.find(product => product.id === id);
+
+                if (!Number.isInteger(id) || id < 1 || !name || !category
+                    || priceValue === "" || !Number.isFinite(price) || price < 0
+                    || (wholesalePrice !== null && (!Number.isFinite(wholesalePrice) || wholesalePrice < 0))
+                    || !unit || !image) {
+                    throw new Error(`Complete the required fields for ${name || "each product"} and use valid prices.`);
+                }
+
+                return {
+                    id,
+                    name,
+                    category,
+                    price,
+                    wholesalePrice,
+                    unit,
+                    image,
+                    desc,
+                    stockQuantity: existing?.stockQuantity ?? null
+                };
+            });
         }
 
         function readContentForm() {
@@ -197,71 +441,1029 @@
             Object.keys(defaultSiteContent).filter(key => key !== "products").forEach(key => {
                 content[key] = document.getElementById(`content-${key}`).value.trim();
             });
-            try {
-                content.products = JSON.parse(document.getElementById("products-json").value);
-            } catch {
-                throw new Error("Products must be valid JSON.");
-            }
+            content.products = readProductCatalog();
             return content;
         }
 
-        async function loadOrders() {
-            const tbody = document.getElementById("orders-table-body");
-            tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">Loading orders...</td></tr>`;
+        document.getElementById("catalog-product-search").addEventListener("input", updateProductCatalog);
+        document.getElementById("product-catalog-list").addEventListener("input", updateProductCatalog);
+        document.getElementById("product-catalog-list").addEventListener("change", updateProductCatalog);
+        document.getElementById("product-catalog-list").addEventListener("click", event => {
+            const button = event.target instanceof Element
+                ? event.target.closest("[data-remove-catalog-product]")
+                : null;
+            if (!button) return;
+
+            const rows = document.querySelectorAll("[data-product-editor-row]");
+            if (rows.length <= 1) return;
+            const row = button.closest("[data-product-editor-row]");
+            const name = row.querySelector('[data-product-field="name"]').value.trim() || "this product";
+            if (!window.confirm(`Remove ${name} from the catalog?`)) return;
+
+            row.remove();
+            updateProductCatalog();
+            contentMessage.textContent = "Product removed. Save storefront changes to publish.";
+            contentMessage.className = "admin-feedback";
+        });
+        document.getElementById("add-catalog-product").addEventListener("click", () => {
+            const list = document.getElementById("product-catalog-list");
+            const rows = Array.from(list.querySelectorAll("[data-product-editor-row]"));
+            if (rows.length >= 200) {
+                contentMessage.textContent = "The catalog can contain up to 200 products.";
+                contentMessage.className = "admin-feedback is-error";
+                return;
+            }
+
+            const id = nextProductId++;
+            document.getElementById("catalog-product-search").value = "";
+            list.insertAdjacentHTML("beforeend", renderCatalogProduct({
+                id,
+                name: "",
+                category: "beef",
+                price: 0,
+                wholesalePrice: null,
+                unit: "per order",
+                image: "🥩",
+                desc: "",
+                stockQuantity: null
+            }, true));
+            updateProductCatalog();
+            const addedRow = list.lastElementChild;
+            addedRow.scrollIntoView({ behavior: "smooth", block: "center" });
+            addedRow.querySelector('[data-product-field="name"]').focus({ preventScroll: true });
+            contentMessage.textContent = "New product added. Complete its details, then save storefront changes.";
+            contentMessage.className = "admin-feedback";
+        });
+
+        function getProductStock(product) {
+            const stockRecord = inventory?.find(item => item.id === product.id);
+            return stockRecord ? stockRecord.stockQuantity : product.stockQuantity ?? null;
+        }
+
+        function stockState(quantity) {
+            return getStockStatus(quantity);
+        }
+
+        function renderProductOverview() {
+            const grid = document.getElementById("product-overview-grid");
+            const toggle = document.getElementById("product-list-toggle");
+            if (!products) return;
+            const query = document.getElementById("admin-search-input").value.trim().toLowerCase();
+            const matches = products.filter(product =>
+                `${product.name} ${product.category}`.toLowerCase().includes(query)
+            );
+            const visible = showAllProducts || query ? matches : matches.slice(0, 8);
+            if (matches.length === 0) {
+                grid.innerHTML = `<p class="admin-empty-state">No products match your search.</p>`;
+            } else {
+                grid.innerHTML = visible.map(product => {
+                    const quantity = getProductStock(product);
+                    const stock = stockState(quantity);
+                    const hasImage = typeof product.image === "string"
+                        && product.image.startsWith("assets/images/")
+                        && !product.image.includes("..");
+                    const image = hasImage
+                        ? `<img src="${escapeHtml(product.image)}" alt="" loading="lazy">`
+                        : `<span aria-hidden="true">${escapeHtml(product.image || "🥩")}</span>`;
+                    const retailPrice = Number(product.price) > 0
+                        ? formatMoney(product.price)
+                        : "Wholesale only";
+                    return `
+                        <article class="admin-product-card">
+                            <div class="admin-product-image">${image}</div>
+                            <div class="admin-product-details">
+                                <span class="admin-product-category">${escapeHtml(String(product.category || "Product").replace(/[-_]/g, " "))}</span>
+                                <h3>${escapeHtml(product.name)}</h3>
+                                <strong>${retailPrice}</strong>
+                                <p>${quantity === null || quantity === undefined ? "Stock not tracked" : `${Number(quantity).toLocaleString()} ${escapeHtml(product.unit || "units")} available`}</p>
+                                <span class="admin-stock-badge is-${stock.status}">${stock.label}</span>
+                            </div>
+                        </article>`;
+                }).join("");
+            }
+            toggle.hidden = matches.length <= 8 || Boolean(query);
+            toggle.textContent = showAllProducts ? "Show fewer products" : `Show all ${matches.length} products`;
+        }
+
+        function renderInventory() {
+            const grid = document.getElementById("inventory-grid");
+            if (!inventory) return;
+            grid.innerHTML = inventory.map(product => {
+                const stock = stockState(product.availableQuantity);
+                const quantityUnit = product.unit.replace(/^per\s+/i, "");
+                return `
+                    <form class="inventory-form" data-product-id="${product.id}">
+                        <div class="admin-inventory-product">
+                            <span class="admin-inventory-icon"><i class="fa-solid fa-box" aria-hidden="true"></i></span>
+                            <div><h3>${escapeHtml(product.name)}</h3><p>${escapeHtml(quantityUnit)}</p><p>On hand: ${product.onHandQuantity ?? "Untracked"} · Reserved: ${Number(product.reservedQuantity).toLocaleString()} · Available: ${product.availableQuantity ?? "Untracked"}</p></div>
+                            <span class="admin-stock-badge is-${stock.status}">${stock.label}</span>
+                        </div>
+                        <label>On-hand quantity<input name="onHandQuantity" type="number" min="0" max="999999999" step="1" value="${product.onHandQuantity ?? ""}" aria-label="On-hand stock for ${escapeHtml(product.name)}" placeholder="Not tracked"></label>
+                        <button type="submit" data-stock-action="set"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Set on-hand</button>
+                        <div class="inventory-restock-controls">
+                            <label>Add quantity<input name="addQuantity" type="number" min="1" max="999999999" step="1" inputmode="numeric" aria-label="Whole quantity to add for ${escapeHtml(product.name)}" placeholder="Amount to add"></label>
+                            <button type="submit" data-stock-action="add"><i class="fa-solid fa-plus" aria-hidden="true"></i> Restock</button>
+                        </div>
+                    </form>`;
+            }).join("");
+            renderProductOverview();
+            updateDashboardStats();
+        }
+
+        function getOrderProducts(order) {
+            return (order.items || []).map(item => item.name || "Item").join(", ");
+        }
+
+        function getOrderTrackingLabel(order) {
+            const status = String(order.status || "Pending");
+            const fulfillment = String(order.fulfillmentStatus || status);
+            if (status === "Completed" || fulfillment === "Completed") return "Delivered";
+            if (order.deliveryMethod === "Lalamove" && order.lalamoveBookingUrl) return "Rider booked";
+            if (["Ready for Rider Pickup", "Ready for Pickup"].includes(status) || ["Ready for Rider Pickup", "Ready for Pickup"].includes(fulfillment)) return "Ready for delivery";
+            if (status === "Preparing" || fulfillment === "Preparing") return "Preparing";
+            if (order.paymentStatus === "Paid") return "Payment verified";
+            if (status === "Confirmed") return "Order confirmed";
+            if (status === "Payment Verification") return "Payment verification";
+            return "Order placed";
+        }
+
+        function getLalamoveShareUrl(order) {
+            const message = [
+                "GLG Meat Trading - Lalamove rider booking",
+                `Order #${order.id}`,
+                `Customer: ${order.customerName || "Customer"}`,
+                "Pickup address: Armani St., Novaliches, Quezon City",
+                "Payment is verified and the order is ready for rider pickup.",
+                "Official Lalamove booking: https://www.lalamove.com/en-ph/"
+            ].join("\n");
+            const digits = String(order.customerPhone || "").replace(/\D/g, "");
+            const normalizedPhone = digits.startsWith("63")
+                ? digits
+                : digits.startsWith("09")
+                    ? `63${digits.slice(1)}`
+                    : digits.startsWith("9")
+                        ? `63${digits}`
+                        : "";
+            return normalizedPhone
+                ? `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(message)}`
+                : `https://wa.me/?text=${encodeURIComponent(message)}`;
+        }
+
+        function renderOrders() {
+            if (!orders) return;
+            const query = document.getElementById("admin-search-input").value.trim().toLowerCase();
+            const matches = sortedOrders().filter(order =>
+                `${order.id} ${order.customerName} ${order.customerPhone} ${order.orderType} ${getOrderProducts(order)}`
+                    .toLowerCase().includes(query)
+            );
+            const visible = matches.slice(0, 8);
+            if (visible.length === 0) {
+                orderBody.innerHTML = `<tr><td colspan="8" class="admin-table-message">${query ? "No requests match your search." : "No orders or inquiries received yet."}</td></tr>`;
+                return;
+            }
+            orderBody.innerHTML = visible.map(order => {
+                const isInquiry = order.orderType === "Quick Inquiry";
+                const itemText = isInquiry
+                    ? (order.items || []).map(item => (item.name || "No inquiry message").replace(/^Inquiry:\s*/i, "")).join(" ")
+                    : getOrderProducts(order);
+                const status = String(order.status || "Pending");
+                const normalizedStatus = status.toLowerCase();
+                const paymentStatus = String(order.paymentStatus || "Unpaid");
+                const fulfillmentStatus = String(order.fulfillmentStatus || status);
+                const isCashPickup = order.paymentMethod === "Cash" && order.deliveryMethod === "Pickup";
+                const statusClass = normalizedStatus.includes("complete") || normalizedStatus === "confirmed"
+                    ? "is-confirmed"
+                    : status.toLowerCase().includes("pending")
+                        ? "is-pending"
+                        : "is-neutral";
+                return `
+                    <tr>
+                        <td><span class="admin-order-id">#${escapeHtml(order.id)}</span><span class="admin-entry-badge ${isInquiry ? "admin-entry-badge--inquiry" : "admin-entry-badge--order"}">${isInquiry ? "Inquiry" : "Order"}</span></td>
+                        <td><strong class="admin-table-primary">${escapeHtml(order.customerName || "N/A")}</strong><small class="admin-table-secondary">${escapeHtml(order.customerPhone || "Contact unavailable")}</small></td>
+                        <td class="${isInquiry ? "admin-inquiry-cell" : ""}">${escapeHtml(itemText || "No products recorded")}</td>
+                        <td>${formatDate(order.createdAt, { month: "short", day: "numeric", year: "numeric" })}</td>
+                        <td class="admin-amount-cell">${isInquiry ? "—" : formatMoney(order.totalAmount)}</td>
+                        <td>${isInquiry ? "—" : escapeHtml(order.paymentMethod || "Not recorded")}</td>
+                        <td><span class="admin-order-status ${statusClass}">${escapeHtml(status)}</span>${isInquiry ? "" : `<small class="admin-table-secondary">Payment: ${escapeHtml(paymentStatus)}</small><small class="admin-table-secondary">Tracking: ${escapeHtml(getOrderTrackingLabel(order))}</small>`}</td>
+                        <td>
+                            <div class="admin-order-actions">
+                                <button class="admin-view-order" type="button" data-order-id="${escapeHtml(order.id)}">View <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></button>
+                                ${!isInquiry && status === "Payment Verification" && paymentStatus === "Submitted" ? `<button class="admin-confirm-order" type="button" data-order-action="review-payment" data-order-id="${escapeHtml(order.id)}">Start verification</button>` : ""}
+                                ${!isInquiry && status === "Payment Verification" && ["Submitted", "Under Verification", "Payment Verification"].includes(paymentStatus) ? `<button class="admin-confirm-order" type="button" data-order-action="approve-payment" data-order-id="${escapeHtml(order.id)}">Approve payment</button><button class="admin-confirm-order" type="button" data-order-action="reject-payment" data-order-id="${escapeHtml(order.id)}">Reject payment</button>` : ""}
+                                ${!isInquiry && isCashPickup && paymentStatus === "Unpaid" && !["cancelled", "completed"].includes(normalizedStatus) ? `<button class="admin-confirm-order" type="button" data-order-action="cash-payment" data-order-id="${escapeHtml(order.id)}">Record cash paid</button>` : ""}
+                                ${!isInquiry && normalizedStatus === "pending" ? `<button class="admin-confirm-order" type="button" data-confirm-order-id="${escapeHtml(order.id)}">Confirm order</button>` : ""}
+                                ${!isInquiry && ["pending", "confirmed"].includes(normalizedStatus) && (paymentStatus === "Paid" || isCashPickup) ? `<button class="admin-confirm-order" type="button" data-order-action="preparation" data-order-id="${escapeHtml(order.id)}">Start preparation</button>` : ""}
+                                ${!isInquiry && normalizedStatus === "preparing" && paymentStatus === "Paid" ? `<button class="admin-confirm-order" type="button" data-order-action="ready" data-order-id="${escapeHtml(order.id)}">${order.deliveryMethod === "Lalamove" ? "Ready for rider" : "Ready for pickup"}</button>` : ""}
+                                ${!isInquiry && ["ready for rider pickup", "ready for pickup"].includes(normalizedStatus) && paymentStatus === "Paid" ? `<button class="admin-confirm-order" type="button" data-order-action="delivered" data-order-id="${escapeHtml(order.id)}">Mark delivered</button>` : ""}
+                                ${!isInquiry && order.deliveryMethod === "Lalamove" && fulfillmentStatus === "Ready for Rider Pickup" && paymentStatus === "Paid" ? `<button class="admin-confirm-order" type="button" data-send-lalamove-id="${escapeHtml(order.id)}">Send to customer via WhatsApp</button>` : ""}
+                                ${order.lalamoveBookingUrl ? `<a class="admin-confirm-order" href="${escapeHtml(order.lalamoveBookingUrl)}" target="_blank" rel="noopener noreferrer">Open rider booking</a>` : ""}
+                            </div>
+                        </td>
+                    </tr>`;
+            }).join("");
+        }
+
+        function renderPaymentQueue() {
+            if (!paymentQueueBody || !orders) return;
+            const queued = sortedOrders().filter(order =>
+                ["Submitted", "Under Verification", "Payment Verification"].includes(order.paymentStatus)
+                && order.orderType !== "Quick Inquiry"
+            );
+            paymentQueueBody.innerHTML = queued.length
+                ? queued.map(order => `<tr>
+                    <td>#${escapeHtml(order.id)}</td>
+                    <td>${escapeHtml(order.customerName || "Customer")}</td>
+                    <td>${escapeHtml(order.paymentReference || "—")}${order.paymentProofAvailable ? `<a class="admin-text-link" href="/api/admin/orders/${encodeURIComponent(order.id)}/payment-proof" target="_blank" rel="noopener noreferrer">Open proof</a>` : ""}</td>
+                    <td>${formatMoney(order.totalAmount)}</td>
+                    <td>${escapeHtml(order.paymentStatus)}</td>
+                    <td class="admin-order-actions">
+                        ${order.paymentStatus === "Submitted" ? `<button class="admin-confirm-order" type="button" data-order-action="review-payment" data-order-id="${escapeHtml(order.id)}">Start verification</button>` : ""}
+                        <button class="admin-confirm-order" type="button" data-order-action="approve-payment" data-order-id="${escapeHtml(order.id)}">Approve</button>
+                        <button class="admin-confirm-order" type="button" data-order-action="reject-payment" data-order-id="${escapeHtml(order.id)}">Reject</button>
+                    </td>
+                </tr>`).join("")
+                : `<tr><td colspan="6" class="admin-table-message">No payment submissions need review.</td></tr>`;
+        }
+
+        function renderFulfillmentQueue() {
+            if (!fulfillmentQueueBody || !orders) return;
+            const queued = sortedOrders().filter(order =>
+                ["Ready for Rider Pickup", "Ready for Pickup"].includes(order.fulfillmentStatus)
+                && order.paymentStatus === "Paid"
+            );
+            fulfillmentQueueBody.innerHTML = queued.length
+                ? queued.map(order => `<tr>
+                    <td>#${escapeHtml(order.id)}</td>
+                    <td>${escapeHtml(order.customerName || "Customer")}<small class="admin-table-secondary">${escapeHtml(order.customerPhone || "")}</small></td>
+                    <td>${escapeHtml(order.deliveryMethod === "Lalamove" ? "Lalamove" : "Store pickup")}</td>
+                    <td>${order.preparationReadyAt ? formatDate(order.preparationReadyAt) : "—"}</td>
+                    <td class="admin-order-actions"><button class="admin-confirm-order" type="button" data-order-action="delivered" data-order-id="${escapeHtml(order.id)}">${order.deliveryMethod === "Lalamove" ? "Verify rider & hand off" : "Verify collector & release"}</button></td>
+                </tr>`).join("")
+                : `<tr><td colspan="5" class="admin-table-message">No orders are waiting for handoff.</td></tr>`;
+        }
+
+        async function loadPaymentQueueData() {
+            orders = await request("/api/admin/payments");
+            renderPaymentQueue();
+        }
+
+        async function loadFulfillmentQueueData() {
+            orders = await request("/api/admin/fulfillment");
+            renderFulfillmentQueue();
+        }
+
+        async function confirmOrder(order, button) {
+            const customerName = order.customerName || "this customer";
+            if (!window.confirm(`Confirm order #${order.id} from ${customerName}?`)) return;
+
+            ordersMessage.textContent = "";
+            button.disabled = true;
+            button.textContent = "Confirming…";
             try {
-                const orders = await request("/api/admin/orders");
-                if (orders.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">No orders or inquiries received yet.</td></tr>`;
-                    document.getElementById("stat-total-orders").innerText = "0";
-                    document.getElementById("stat-wholesale").innerText = "0";
+                const result = await request(`/api/admin/orders/${encodeURIComponent(order.id)}/confirm`, {
+                    method: "PATCH",
+                    body: "{}"
+                });
+                if (result.status !== "Confirmed") {
+                    throw new Error("The server did not confirm the order.");
+                }
+                order.status = result.status;
+                ordersMessage.textContent = `Order #${order.id} confirmed.`;
+                ordersMessage.className = "admin-feedback is-success";
+                updateDashboardStats();
+            } catch (error) {
+                console.error("Could not confirm order:", error);
+                ordersMessage.textContent = error.message;
+                ordersMessage.className = "admin-feedback is-error";
+                button.disabled = false;
+                button.textContent = "Confirm order";
+            }
+        }
+
+        async function runOrderAction(order, action, button) {
+            let reason;
+            let handoff = {};
+            if (action === "reject-payment") {
+                reason = window.prompt(`Why is the payment for order #${order.id} being rejected?`);
+                if (reason === null) return;
+                reason = reason.trim();
+                if (!reason) {
+                    ordersMessage.textContent = "A rejection reason is required.";
+                    ordersMessage.className = "admin-feedback is-error";
                     return;
                 }
-                const wholesaleCount = orders.filter(order => order.orderType.includes("Wholesale")).length;
-                tbody.innerHTML = orders.map(order => {
-                    const itemsHtml = order.items.map(item =>
-                        `<div class="text-xs">• ${escapeHtml(item.name || "Item")} (${escapeHtml(item.qty || 0)}x)</div>`
-                    ).join("");
+            } else if (action === "delivered") {
+                handoff.orderNumber = window.prompt(`Verify order number #${order.id} before handoff:`);
+                if (handoff.orderNumber === null) return;
+                if (order.deliveryMethod === "Lalamove") {
+                    handoff.riderName = window.prompt("Verified rider full name:");
+                    if (handoff.riderName === null) return;
+                    handoff.riderPhone = window.prompt("Rider contact number:");
+                    if (handoff.riderPhone === null) return;
+                    handoff.vehicleType = window.prompt("Vehicle type:");
+                    if (handoff.vehicleType === null) return;
+                    handoff.plateNumber = window.prompt("Vehicle plate number:");
+                    if (handoff.plateNumber === null) return;
+                    handoff.bookingReference = window.prompt("Lalamove booking reference:");
+                    if (handoff.bookingReference === null) return;
+                    handoff.trackingUrl = window.prompt("Lalamove tracking URL (optional):") || "";
+                } else {
+                    handoff.pickupSchedule = window.prompt(
+                        "Customer-confirmed preferred pickup date and time:",
+                        order.pickupSchedule || ""
+                    );
+                    if (handoff.pickupSchedule === null) return;
+                    handoff.authorizedCollector = window.prompt("Authorized collector full name:");
+                    if (handoff.authorizedCollector === null) return;
+                    handoff.collectorPhone = window.prompt("Collector contact number (optional):") || "";
+                }
+                handoff.verified = window.confirm("Confirm that you checked the order number and verified the rider or authorized collector before releasing the order.");
+                if (!handoff.verified) return;
+            } else if (["review-payment", "approve-payment", "cash-payment", "ready", "delivered"].includes(action)
+                && !window.confirm(`Continue with ${action.replace("-", " ")} for order #${order.id}?`)) {
+                return;
+            }
+
+            const paths = {
+                "review-payment": "payment/review",
+                "approve-payment": "payment/approve",
+                "reject-payment": "payment/reject",
+                "cash-payment": "cash-payment",
+                preparation: "preparation",
+                ready: "ready",
+                delivered: "delivered"
+            };
+            const originalLabel = button.textContent;
+            button.disabled = true;
+            button.textContent = "Saving…";
+            ordersMessage.textContent = "";
+            try {
+                await request(`/api/admin/orders/${encodeURIComponent(order.id)}/${paths[action]}`, {
+                    method: "PATCH",
+                    body: JSON.stringify(action === "reject-payment" ? { reason } : action === "delivered" ? handoff : {})
+                });
+                ordersMessage.textContent = `Order #${order.id} updated.`;
+                ordersMessage.className = "admin-feedback is-success";
+                if (currentAdminRole === "payment_verifier") {
+                    await loadPaymentQueueData();
+                } else if (currentAdminRole === "fulfillment_staff") {
+                    await loadFulfillmentQueueData();
+                } else {
+                    await loadOrders();
+                }
+            } catch (error) {
+                console.error(`Could not apply ${action} to order:`, error);
+                ordersMessage.textContent = error.message;
+                ordersMessage.className = "admin-feedback is-error";
+                button.disabled = false;
+                button.textContent = originalLabel;
+            }
+        }
+
+        function customerRecords() {
+            const customers = new Map();
+            for (const order of orders || []) {
+                const phone = String(order.customerPhone || "").trim();
+                const name = String(order.customerName || "Customer").trim();
+                const normalizedPhone = phone.replace(/\D/g, "");
+                const key = normalizedPhone ? `phone:${normalizedPhone}` : `name:${name.toLowerCase()}`;
+                const existing = customers.get(key) || { name, phone, requests: 0, latest: null };
+                existing.requests += 1;
+                const date = orderDate(order);
+                if (date && (!existing.latest || date > existing.latest)) existing.latest = date;
+                if (orderDate(order) && (!existing.name || existing.name === "Customer")) existing.name = name;
+                customers.set(key, existing);
+            }
+            return [...customers.values()].sort((first, second) =>
+                (second.latest?.getTime() || 0) - (first.latest?.getTime() || 0)
+            );
+        }
+
+        function renderCustomers() {
+            if (!orders) return;
+            const query = document.getElementById("admin-search-input").value.trim().toLowerCase();
+            const records = customerRecords().filter(customer =>
+                `${customer.name} ${customer.phone}`.toLowerCase().includes(query)
+            ).slice(0, 6);
+            customerBody.innerHTML = records.length
+                ? records.map(customer => `
+                    <tr><td><strong class="admin-table-primary">${escapeHtml(customer.name)}</strong></td><td>${escapeHtml(customer.phone || "Not provided")}</td><td>${customer.requests}</td><td>${customer.latest ? formatDate(customer.latest) : "Date unavailable"}</td></tr>
+                `).join("")
+                : `<tr><td colspan="4" class="admin-table-message">${query ? "No customer contacts match your search." : "No customer contacts recorded yet."}</td></tr>`;
+        }
+
+        function renderRecentActivity() {
+            if (!orders) return;
+            const recent = sortedOrders().slice(0, 5);
+            activityList.innerHTML = recent.length
+                ? recent.map(order => {
+                    const isInquiry = order.orderType === "Quick Inquiry";
                     return `
-                        <tr class="hover:bg-slate-50 transition">
-                            <td class="p-4 font-bold text-dark-900">${escapeHtml(order.customerName || "N/A")}</td>
-                            <td class="p-4 text-slate-600">${escapeHtml(order.customerPhone || "N/A")}</td>
-                            <td class="p-4"><span class="bg-brand-50 text-brand-700 text-xs px-2.5 py-1 rounded-md font-semibold">${escapeHtml(order.orderType || "Retail")}</span></td>
-                            <td class="p-4">${escapeHtml(order.deliveryMethod || "Pickup")}</td>
-                            <td class="p-4">${escapeHtml(order.paymentMethod || "Cash")}</td>
-                            <td class="p-4">${itemsHtml}</td>
-                            <td class="p-4 font-bold text-dark-900">₱${Number(order.totalAmount || 0).toLocaleString()}</td>
-                            <td class="p-4"><span class="bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-md font-semibold">${escapeHtml(order.status || "Pending")}</span></td>
-                        </tr>`;
-                }).join("");
-                document.getElementById("stat-total-orders").innerText = orders.length;
-                document.getElementById("stat-wholesale").innerText = wholesaleCount;
+                        <article class="admin-activity-item">
+                            <span class="admin-activity-icon ${isInquiry ? "is-inquiry" : ""}"><i class="fa-solid ${isInquiry ? "fa-message" : "fa-bag-shopping"}" aria-hidden="true"></i></span>
+                            <div><strong>${isInquiry ? "New inquiry received" : "New order received"}</strong><p>${escapeHtml(order.customerName || "Customer")} · #${escapeHtml(order.id)}</p><time>${formatDate(order.createdAt, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time></div>
+                        </article>`;
+                }).join("")
+                : `<p class="admin-empty-state">No recent order or inquiry activity.</p>`;
+        }
+
+        function updateTrend(id, current, previous, label) {
+            const element = document.getElementById(id);
+            if (previous <= 0) {
+                element.hidden = true;
+                return;
+            }
+            const change = ((current - previous) / previous) * 100;
+            const direction = change > 0 ? "up" : change < 0 ? "down" : "flat";
+            element.className = `admin-stat-trend is-${direction}`;
+            element.textContent = `${change > 0 ? "+" : ""}${change.toFixed(1)}% ${label}`;
+            element.hidden = false;
+        }
+
+        function updateDashboardStats() {
+            if (orders) {
+                const placedOrders = orders.filter(order => order.orderType !== "Quick Inquiry");
+                const completedOrders = placedOrders.filter(order => order.status === "Completed");
+                const allTimeValue = completedOrders.reduce((total, order) => total + (Number(order.totalAmount) || 0), 0);
+                document.getElementById("stat-total-orders").textContent = String(completedOrders.length);
+                document.getElementById("stat-revenue").textContent = formatMoney(allTimeValue);
+                document.getElementById("stat-customers").textContent = String(customerRecords().length);
+                document.getElementById("stat-pending-payments").textContent = String(
+                    placedOrders.filter(order => ["Unpaid", "Submitted"].includes(order.paymentStatus)).length
+                );
+                document.getElementById("stat-under-verification").textContent = String(
+                    placedOrders.filter(order => order.paymentStatus === "Under Verification").length
+                );
+                document.getElementById("stat-preparing").textContent = String(
+                    placedOrders.filter(order => order.fulfillmentStatus === "Preparing").length
+                );
+                document.getElementById("stat-ready").textContent = String(
+                    placedOrders.filter(order => ["Ready for Rider Pickup", "Ready for Pickup"].includes(order.fulfillmentStatus)).length
+                );
+                document.getElementById("stat-completed").textContent = String(
+                    placedOrders.filter(order => order.fulfillmentStatus === "Completed").length
+                );
+                document.getElementById("stat-cancelled").textContent = String(
+                    placedOrders.filter(order => ["Cancelled", "Expired"].includes(order.status)).length
+                );
+
+                const now = Date.now();
+                const currentStart = now - 30 * 24 * 60 * 60 * 1000;
+                const previousStart = now - 60 * 24 * 60 * 60 * 1000;
+                const currentOrders = completedOrders.filter(order => (orderDate(order)?.getTime() || 0) >= currentStart);
+                const previousOrders = completedOrders.filter(order => {
+                    const date = orderDate(order)?.getTime() || 0;
+                    return date >= previousStart && date < currentStart;
+                });
+                updateTrend("stat-orders-trend", currentOrders.length, previousOrders.length, "vs prior 30 days");
+                const currentValue = completedOrders
+                    .filter(order => (orderDate(order)?.getTime() || 0) >= currentStart)
+                    .reduce((sum, order) => sum + (Number(order.totalAmount) || 0), 0);
+                const previousValue = completedOrders.filter(order => {
+                    const date = orderDate(order)?.getTime() || 0;
+                    return date >= previousStart && date < currentStart;
+                }).reduce((sum, order) => sum + (Number(order.totalAmount) || 0), 0);
+                updateTrend("stat-revenue-trend", currentValue, previousValue, "verified vs prior 30 days");
+
+                const pendingCount = orders.filter(order => String(order.status || "").toLowerCase().includes("pending")).length;
+                document.getElementById("admin-notification-count").textContent = String(pendingCount);
+                document.getElementById("sidebar-order-count").textContent = String(pendingCount);
+                document.getElementById("sidebar-payment-count").textContent = String(
+                    placedOrders.filter(order => ["Submitted", "Under Verification"].includes(order.paymentStatus)).length
+                );
+                document.getElementById("sidebar-fulfillment-count").textContent = String(
+                    placedOrders.filter(order => ["Ready for Rider Pickup", "Ready for Pickup"].includes(order.fulfillmentStatus)).length
+                );
+                renderOrders();
+                renderPaymentQueue();
+                renderFulfillmentQueue();
+                renderCustomers();
+                renderRecentActivity();
+                renderSalesChart();
+            }
+            if (products) document.getElementById("stat-products").textContent = String(products.length);
+            if (inventory) {
+                const lowStockCount = inventory.filter(product =>
+                    product.stockQuantity !== null
+                    && product.stockQuantity > 0
+                    && product.stockQuantity <= LOW_STOCK_MAX
+                ).length;
+                document.getElementById("stat-low-stock").textContent = String(lowStockCount);
+            }
+        }
+
+        function dateKey(date, period) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            if (period === "month") return `${year}-${month}`;
+            return `${year}-${month}-${day}`;
+        }
+
+        function startOfPeriod(date, period) {
+            const start = new Date(date);
+            start.setHours(0, 0, 0, 0);
+            if (period === "month") {
+                start.setDate(1);
+            } else if (period === "week") {
+                start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+            }
+            return start;
+        }
+
+        function movePeriod(date, period, amount) {
+            const moved = new Date(date);
+            if (period === "month") moved.setMonth(moved.getMonth() + amount);
+            else moved.setDate(moved.getDate() + amount * (period === "week" ? 7 : 1));
+            return moved;
+        }
+
+        function periodLabel(date, period) {
+            if (period === "month") return new Intl.DateTimeFormat("en", { month: "short" }).format(date);
+            if (period === "week") return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(date);
+            return new Intl.DateTimeFormat("en", { weekday: "short" }).format(date);
+        }
+
+        function renderSalesChart() {
+            if (!orders) return;
+            const count = chartPeriod === "day" ? 7 : chartPeriod === "week" ? 8 : 12;
+            const currentEnd = startOfPeriod(new Date(), chartPeriod);
+            const currentStarts = Array.from({ length: count }, (_, index) =>
+                movePeriod(currentEnd, chartPeriod, index - count + 1)
+            );
+            const previousStarts = currentStarts.map((_, index) =>
+                movePeriod(currentStarts[0], chartPeriod, index - count)
+            );
+            const orderRecords = orders.filter(order =>
+                order.orderType !== "Quick Inquiry"
+                && order.status === "Completed"
+                && orderDate(order)
+            );
+            const sumForBucket = start => orderRecords
+                .filter(order => dateKey(startOfPeriod(orderDate(order), chartPeriod), chartPeriod) === dateKey(start, chartPeriod))
+                .reduce((sum, order) => sum + (Number(order.totalAmount) || 0), 0);
+            const currentValues = currentStarts.map(sumForBucket);
+            const previousValues = previousStarts.map(sumForBucket);
+            const currentTotal = currentValues.reduce((sum, value) => sum + value, 0);
+            const currentOrderCount = orderRecords.filter(order => {
+                const key = dateKey(startOfPeriod(orderDate(order), chartPeriod), chartPeriod);
+                return currentStarts.some(start => dateKey(start, chartPeriod) === key);
+            }).length;
+            const previousTotal = previousValues.reduce((sum, value) => sum + value, 0);
+            document.getElementById("analytics-revenue").textContent = formatMoney(currentTotal);
+            document.getElementById("analytics-orders").textContent = String(currentOrderCount);
+            const comparison = document.getElementById("analytics-comparison");
+            if (previousTotal > 0) {
+                const change = ((currentTotal - previousTotal) / previousTotal) * 100;
+                comparison.className = `admin-comparison is-${change > 0 ? "up" : change < 0 ? "down" : "flat"}`;
+                comparison.textContent = `${change > 0 ? "+" : ""}${change.toFixed(1)}% order value vs previous period`;
+            } else {
+                comparison.className = "admin-comparison";
+                comparison.textContent = "No previous-period order value available for comparison.";
+            }
+            if (orderRecords.length === 0) {
+                chartContainer.innerHTML = `<p class="admin-empty-state">No order value data available yet. The chart will appear when customer orders are submitted.</p>`;
+                return;
+            }
+
+            const width = 840;
+            const height = 270;
+            const left = 64;
+            const right = 18;
+            const top = 20;
+            const bottom = 42;
+            const plotWidth = width - left - right;
+            const plotHeight = height - top - bottom;
+            const maximum = Math.max(1, ...currentValues, ...previousValues) * 1.15;
+            const coordinates = values => values.map((value, index) => ({
+                x: left + (plotWidth * index) / Math.max(1, values.length - 1),
+                y: top + plotHeight * (1 - value / maximum),
+                value
+            }));
+            const currentPoints = coordinates(currentValues);
+            const previousPoints = coordinates(previousValues);
+            const pathFor = points => points.map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ");
+            const gridLines = [0, 0.5, 1].map(ratio => {
+                const y = top + plotHeight * ratio;
+                return `<line x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" class="admin-chart-gridline"/><text x="${left - 10}" y="${y + 4}" text-anchor="end" class="admin-chart-axis-label">${escapeHtml(formatMoney(maximum * (1 - ratio)))}</text>`;
+            }).join("");
+            const xLabels = currentStarts.map((date, index) =>
+                `<text x="${currentPoints[index].x}" y="${height - 12}" text-anchor="middle" class="admin-chart-axis-label">${escapeHtml(periodLabel(date, chartPeriod))}</text>`
+            ).join("");
+            const dots = currentPoints.map(point =>
+                `<circle cx="${point.x}" cy="${point.y}" r="3.5" class="admin-chart-dot"><title>${escapeHtml(formatMoney(point.value))}</title></circle>`
+            ).join("");
+            chartContainer.innerHTML = `
+                <div class="admin-chart-legend"><span><i></i> Current period</span><span class="is-previous"><i></i> Previous period</span></div>
+                <svg viewBox="0 0 ${width} ${height}" class="admin-chart-svg" role="img" aria-label="${chartPeriod} order value compared with the previous period">
+                    ${gridLines}
+                    <path d="${pathFor(previousPoints)}" class="admin-chart-line admin-chart-line--previous"/>
+                    <path d="${pathFor(currentPoints)}" class="admin-chart-line"/>
+                    ${dots}${xLabels}
+                </svg>`;
+        }
+
+        function renderOrderDetails(order) {
+            const isInquiry = order.orderType === "Quick Inquiry";
+            const items = (order.items || []).map(item => {
+                const name = isInquiry
+                    ? (item.name || "No inquiry message").replace(/^Inquiry:\s*/i, "")
+                    : item.name || "Item";
+                return `<li><span>${escapeHtml(name)}</span>${isInquiry ? "" : `<strong>${escapeHtml(item.qty || 0)} ×</strong>`}</li>`;
+            }).join("");
+            document.getElementById("order-details-content").innerHTML = `
+                <div class="admin-detail-grid">
+                    <div><span>Request type</span><strong>${isInquiry ? "Quick inquiry" : `Order · ${escapeHtml(order.orderType || "Retail")}`}</strong></div>
+                    <div><span>Order ID</span><strong>#${escapeHtml(order.id)}</strong></div>
+                    <div><span>Customer</span><strong>${escapeHtml(order.customerName || "N/A")}</strong></div>
+                    <div><span>Contact</span><strong>${escapeHtml(order.customerPhone || "N/A")}</strong></div>
+                    <div><span>Date received</span><strong>${formatDate(order.createdAt)}</strong></div>
+                    <div><span>Order status</span><strong>${escapeHtml(order.status || "Pending")}</strong></div>
+                    ${isInquiry ? "" : `<div><span>Fulfillment</span><strong>${escapeHtml(order.fulfillmentStatus || "Pending")}</strong></div><div><span>Payment status</span><strong>${escapeHtml(order.paymentStatus || "Unpaid")}</strong></div><div><span>Delivery</span><strong>${escapeHtml(order.deliveryMethod || "Pickup")}</strong></div><div><span>Payment method</span><strong>${escapeHtml(order.paymentMethod || "Not recorded")}</strong></div><div><span>Order total</span><strong>${formatMoney(order.totalAmount)}</strong></div><div><span>Transaction reference</span><strong>${escapeHtml(order.paymentReference || "Not submitted")}</strong></div><div><span>Payment submitted</span><strong>${order.paymentSubmittedAt ? formatDate(order.paymentSubmittedAt) : "—"}</strong></div><div><span>Verified by</span><strong>${escapeHtml(order.paymentVerifiedBy || "—")}</strong></div><div><span>Payment verified</span><strong>${order.paymentVerifiedAt ? formatDate(order.paymentVerifiedAt) : "—"}</strong></div>${order.paymentRejectionReason ? `<div><span>Rejection reason</span><strong>${escapeHtml(order.paymentRejectionReason)}</strong></div>` : ""}${order.paymentProofAvailable ? `<div><span>Payment proof</span><a href="/api/admin/orders/${encodeURIComponent(order.id)}/payment-proof" target="_blank" rel="noopener noreferrer">Securely open proof</a></div>` : ""}`}
+                </div>
+                ${!isInquiry && (order.handoffAt || order.riderName || order.authorizedCollector) ? `<div class="admin-detail-items"><h3>Fulfillment handoff</h3><ul>${order.deliveryMethod === "Lalamove" ? `<li>Rider: ${escapeHtml(order.riderName || "—")} · ${escapeHtml(order.riderPhone || "—")}</li><li>Vehicle: ${escapeHtml(order.vehicleType || "—")} · ${escapeHtml(order.plateNumber || "—")}</li><li>Booking reference: ${escapeHtml(order.bookingReference || "—")}</li>${order.trackingUrl ? `<li><a href="${escapeHtml(order.trackingUrl)}" target="_blank" rel="noopener noreferrer">Open tracking link</a></li>` : ""}` : `<li>Pickup schedule: ${escapeHtml(order.pickupSchedule || "—")}</li><li>Authorized collector: ${escapeHtml(order.authorizedCollector || "—")} · ${escapeHtml(order.collectorPhone || "—")}</li>`}<li>Handoff time: ${order.handoffAt ? formatDate(order.handoffAt) : "—"}</li><li>Released by: ${escapeHtml(order.handedOffBy || "—")}</li></ul></div>` : ""}
+                <div class="admin-detail-items"><h3>${isInquiry ? "Inquiry message" : "Products"}</h3><ul>${items || "<li>No items were recorded.</li>"}</ul></div>
+                ${isInquiry ? "" : `<section class="admin-detail-items"><h3>Payment audit history</h3><ol id="payment-events-${escapeHtml(order.id)}" class="space-y-2"><li>Loading payment history…</li></ol></section><section class="admin-detail-items"><h3>Fulfillment audit history</h3><ol id="fulfillment-events-${escapeHtml(order.id)}" class="space-y-2"><li>Loading fulfillment history…</li></ol></section>`}`;
+            document.getElementById("order-details-title").textContent = isInquiry ? "Inquiry details" : "Order details";
+            orderDialog.showModal();
+            if (!isInquiry) {
+                loadPaymentEvents(order.id);
+                loadFulfillmentEvents(order.id);
+            }
+        }
+
+        async function loadPaymentEvents(orderId) {
+            const list = document.getElementById(`payment-events-${orderId}`);
+            if (!list) return;
+            try {
+                const events = await request(`/api/admin/orders/${encodeURIComponent(orderId)}/payment-events`);
+                list.innerHTML = events.length
+                    ? events.map(item => `<li>${escapeHtml(item.eventType)} · ${escapeHtml(item.fromStatus || "—")} → ${escapeHtml(item.toStatus)} · ${formatDate(item.createdAt)}${item.actorEmail ? ` · ${escapeHtml(item.actorEmail)}` : ""}${item.details ? `<p>${escapeHtml(item.details)}</p>` : ""}</li>`).join("")
+                    : "<li>No payment events recorded.</li>";
+            } catch (error) {
+                console.error("Could not load payment audit history:", error);
+                list.innerHTML = `<li class="is-error">${escapeHtml(error.message)}</li>`;
+            }
+        }
+
+        async function loadFulfillmentEvents(orderId) {
+            const list = document.getElementById(`fulfillment-events-${orderId}`);
+            if (!list) return;
+            try {
+                const events = await request(`/api/admin/orders/${encodeURIComponent(orderId)}/fulfillment-events`);
+                list.innerHTML = events.length
+                    ? events.map(item => `<li>${escapeHtml(item.eventType)} · ${formatDate(item.createdAt)}${item.actorEmail ? ` · ${escapeHtml(item.actorEmail)}` : ""}${item.details ? `<p>${escapeHtml(item.details)}</p>` : ""}</li>`).join("")
+                    : "<li>No fulfillment events recorded.</li>";
+            } catch (error) {
+                console.error("Could not load fulfillment audit history:", error);
+                list.innerHTML = `<li class="is-error">${escapeHtml(error.message)}</li>`;
+            }
+        }
+
+        async function loadContent() {
+            contentMessage.textContent = "Loading published content…";
+            try {
+                const content = await request("/api/admin/content");
+                if (!Array.isArray(content.products)) throw new Error("The storefront API returned no product catalog.");
+                products = content.products;
+                    nextProductId = Math.max(nextProductId, ...products.map(product => product.id + 1));
+                buildContentEditor(content);
+                renderProductOverview();
+                updateDashboardStats();
+                contentMessage.textContent = "Published storefront content loaded.";
+                contentMessage.className = "admin-feedback is-success";
+            } catch (error) {
+                console.error("Could not load storefront content:", error);
+                contentMessage.textContent = error.message;
+                contentMessage.className = "admin-feedback is-error";
+                document.getElementById("product-overview-grid").innerHTML = `<p class="admin-empty-state is-error">${escapeHtml(error.message)}</p>`;
+            }
+        }
+
+        function renderPreparationQueue() {
+            const count = document.getElementById("sidebar-preparation-count");
+            count.textContent = preparations ? String(preparations.length) : "—";
+            if (!preparations) return;
+            preparationQueueElement.innerHTML = preparations.length
+                ? preparations.map(preparation => `
+                    <button class="admin-preparation-card ${activePreparation?.orderId === preparation.orderId ? "is-selected" : ""}" type="button" data-preparation-order-id="${escapeHtml(preparation.orderId)}">
+                        <span class="admin-preparation-card-top"><strong>Order #${escapeHtml(preparation.orderId)}</strong><span class="admin-order-status is-neutral">${escapeHtml(preparation.status)}</span></span>
+                        <span>${escapeHtml(preparation.customerName || "Customer")} · ${escapeHtml(preparation.items.length)} products</span>
+                        <small>Assigned: ${escapeHtml(preparation.assignedAdminEmail || "Unassigned")} · Payment: ${escapeHtml(preparation.paymentStatus)}</small>
+                    </button>`).join("")
+                : `<p class="admin-empty-state">No orders are currently waiting for or undergoing preparation.</p>`;
+        }
+
+        function renderPreparationWorkspace() {
+            if (!activePreparation) {
+                preparationWorkspaceElement.innerHTML = `<p class="admin-empty-state">Select an order to open its preparation checklist.</p>`;
+                return;
+            }
+            const preparation = activePreparation;
+            const staffOptions = [
+                `<option value="">Unassigned</option>`,
+                ...preparationStaff.map(staff => `<option value="${escapeHtml(staff.id)}" ${staff.id === preparation.assignedAdminId ? "selected" : ""}>${escapeHtml(staff.email)}</option>`)
+            ].join("");
+            const checklistEditable = ["Preparing", "Quality Checking"].includes(preparation.status);
+            const assignmentControl = preparation.status === "Ready for Fulfillment"
+                ? `<p class="admin-preparation-assignment-label">Assigned staff: ${escapeHtml(preparation.assignedAdminEmail || "Unassigned")}</p>`
+                : `<div class="admin-preparation-assignment">
+                    <label for="preparation-assignee">Assigned staff</label>
+                    <select id="preparation-assignee">${staffOptions}</select>
+                    <button type="button" class="admin-secondary-button" data-preparation-action="assign">Save assignment</button>
+                </div>`;
+            const actions = preparation.status === "Waiting for Preparation"
+                ? `<button type="button" class="admin-primary-button" data-preparation-action="start">Start preparation</button>`
+                : preparation.status === "Preparing"
+                    ? `<button type="button" class="admin-secondary-button" data-preparation-action="quality-fail">Record failed inspection</button><button type="button" class="admin-primary-button" data-preparation-action="quality-pass">Pass quality inspection</button>`
+                    : preparation.status === "Quality Checking"
+                        ? `<button type="button" class="admin-primary-button" data-preparation-action="ready">Ready for fulfillment</button>`
+                        : `<span class="admin-preparation-complete">Preparation complete</span>`;
+            preparationWorkspaceElement.innerHTML = `
+                <div class="admin-preparation-detail-heading">
+                    <div><p class="admin-panel-kicker">ORDER #${escapeHtml(preparation.orderId)}</p><h3>${escapeHtml(preparation.customerName || "Customer")}</h3><p>${escapeHtml(preparation.deliveryMethod)} · ${escapeHtml(preparation.paymentStatus)}</p></div>
+                    <span class="admin-order-status is-confirmed">${escapeHtml(preparation.status)}</span>
+                </div>
+                ${assignmentControl}
+                ${checklistEditable ? `
+                    <form id="preparation-checklist-form" class="admin-preparation-checklist">
+                        <h4>Product quantity and packing checklist</h4>
+                        ${preparation.items.map(item => `
+                            <div class="admin-preparation-item" data-preparation-item="${escapeHtml(item.id)}">
+                                <div><strong>${escapeHtml(item.name)}</strong><small>Ordered: ${escapeHtml(item.quantity)}</small></div>
+                                <label>Verified quantity<input name="verifiedQuantity" type="number" min="0" max="999999999" step="1" value="${escapeHtml(item.verifiedQuantity ?? item.quantity)}" required></label>
+                                <label class="admin-preparation-packed"><input name="packed" type="checkbox" ${item.packedAt ? "checked" : ""}> Packed</label>
+                            </div>`).join("")}
+                        <button type="submit" class="admin-secondary-button">Save product checklist</button>
+                    </form>` : `
+                    <ul class="admin-preparation-summary">
+                        ${preparation.items.map(item => `<li><span>${escapeHtml(item.name)} · ${escapeHtml(item.quantity)}</span><strong>${item.verifiedQuantity === item.quantity ? "Quantity verified" : "Not verified"} · ${item.packedAt ? "Packed" : "Not packed"}</strong></li>`).join("")}
+                    </ul>`}
+                <form id="preparation-notes-form" class="admin-preparation-notes">
+                    <label for="preparation-notes">Preparation notes</label>
+                    <textarea id="preparation-notes" maxlength="2000" rows="3">${escapeHtml(preparation.preparationNotes || "")}</textarea>
+                    <button type="submit" class="admin-secondary-button">Save notes</button>
+                </form>
+                ${preparation.qualityNotes ? `<p class="admin-preparation-quality-notes"><strong>Quality notes:</strong> ${escapeHtml(preparation.qualityNotes)}</p>` : ""}
+                <div class="admin-preparation-actions">${actions}</div>
+                <section class="admin-preparation-events"><h4>Staff activity</h4>
+                    ${preparation.events.length ? `<ol>${preparation.events.map(event => `<li><strong>${escapeHtml(event.eventType.replace(/([A-Z])/g, " $1").trim())}</strong><span>${escapeHtml(event.actorEmail || "System")} · ${formatDate(event.createdAt, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>${event.details ? `<small>${escapeHtml(event.details)}</small>` : ""}</li>`).join("")}</ol>` : `<p>No staff activity has been recorded yet.</p>`}
+                </section>`;
+        }
+
+        async function openPreparation(orderId) {
+            preparationWorkspaceElement.innerHTML = `<p class="admin-empty-state">Loading preparation details…</p>`;
+            try {
+                activePreparation = await request(`/api/admin/orders/${encodeURIComponent(orderId)}/preparation`);
+                renderPreparationQueue();
+                renderPreparationWorkspace();
+            } catch (error) {
+                console.error("Could not load preparation details:", error);
+                preparationWorkspaceElement.innerHTML = `<p class="admin-empty-state is-error">${escapeHtml(error.message)}</p>`;
+            }
+        }
+
+        async function loadPreparation() {
+            try {
+                const [queue, staff] = await Promise.all([
+                    request("/api/admin/preparation"),
+                    request("/api/admin/staff")
+                ]);
+                if (!Array.isArray(queue) || !Array.isArray(staff)) {
+                    throw new Error("The preparation API returned invalid data.");
+                }
+                preparations = queue;
+                preparationStaff = staff;
+                renderPreparationQueue();
+                if (activePreparation) {
+                    await openPreparation(activePreparation.orderId);
+                } else {
+                    renderPreparationWorkspace();
+                }
+            } catch (error) {
+                console.error("Could not load preparation queue:", error);
+                preparations = null;
+                preparationQueueElement.innerHTML = `<p class="admin-empty-state is-error">${escapeHtml(error.message)}</p>`;
+            }
+        }
+
+        async function runPreparationAction(action) {
+            if (!activePreparation) return;
+            const preparation = activePreparation;
+            const actionPaths = {
+                start: "",
+                assign: "/assignment",
+                "quality-pass": "/quality",
+                "quality-fail": "/quality",
+                ready: "/ready"
+            };
+            const path = `/api/admin/orders/${encodeURIComponent(preparation.orderId)}/preparation${actionPaths[action]}`;
+            let body = {};
+            if (action === "start" || action === "assign") {
+                const assignee = document.getElementById("preparation-assignee").value;
+                body = { [action === "start" ? "assignedAdminId" : "adminId"]: assignee ? Number(assignee) : null };
+            } else if (action === "quality-pass" || action === "quality-fail") {
+                const passed = action === "quality-pass";
+                const notes = window.prompt(
+                    passed ? "Optional quality inspection notes:" : "Describe the quality issue:",
+                    passed ? "" : ""
+                );
+                if (notes === null) return;
+                if (!passed && !notes.trim()) {
+                    preparationMessage.textContent = "Add notes describing the quality issue.";
+                    preparationMessage.className = "admin-feedback is-error";
+                    return;
+                }
+                body = { passed, notes: notes.trim() };
+            }
+            const button = document.querySelector(`[data-preparation-action="${action}"]`);
+            if (button) button.disabled = true;
+            preparationMessage.textContent = "";
+            try {
+                await request(path, { method: "PATCH", body: JSON.stringify(body) });
+                preparationMessage.textContent = "Preparation activity saved.";
+                preparationMessage.className = "admin-feedback is-success";
+                await loadPreparation();
+            } catch (error) {
+                console.error("Could not update preparation:", error);
+                preparationMessage.textContent = error.message;
+                preparationMessage.className = "admin-feedback is-error";
+                if (button) button.disabled = false;
+            }
+        }
+
+        async function loadOrders() {
+            ordersMessage.textContent = "";
+            ordersMessage.className = "admin-feedback";
+            orderBody.innerHTML = `<tr><td colspan="8" class="admin-table-message">Loading recent activity…</td></tr>`;
+            try {
+                orders = await request("/api/admin/orders");
+                if (!Array.isArray(orders)) throw new Error("The orders API returned an invalid response.");
+                updateDashboardStats();
             } catch (error) {
                 console.error("Could not load orders:", error);
-                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-red-500">${escapeHtml(error.message)}</td></tr>`;
+                orders = null;
+                orderBody.innerHTML = `<tr><td colspan="8" class="admin-table-message is-error">${escapeHtml(error.message)}</td></tr>`;
+                customerBody.innerHTML = `<tr><td colspan="4" class="admin-table-message is-error">${escapeHtml(error.message)}</td></tr>`;
+                activityList.innerHTML = `<p class="admin-empty-state is-error">${escapeHtml(error.message)}</p>`;
+                chartContainer.innerHTML = `<p class="admin-empty-state is-error">${escapeHtml(error.message)}</p>`;
             }
         }
 
         async function loadInventory() {
             const grid = document.getElementById("inventory-grid");
             try {
-                const products = await request("/api/admin/inventory");
-                grid.innerHTML = products.map(product => `
-                    <form class="inventory-form bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3" data-product-id="${product.id}">
-                        <div>
-                            <h4 class="font-bold text-sm text-dark-900">${escapeHtml(product.name)}</h4>
-                            <p class="text-xs text-slate-500">Unit: ${escapeHtml(product.unit.replace(/^per\s+/i, ""))}</p>
-                        </div>
-                        <div class="flex gap-2">
-                            <input type="number" min="0" max="999999999.999" step="0.001" value="${product.stockQuantity ?? ""}" aria-label="Stock quantity for ${escapeHtml(product.name)}" placeholder="Not tracked" class="min-w-0 flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                            <button type="submit" class="bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs px-3 py-1.5 rounded-lg font-semibold">Save</button>
-                        </div>
-                    </form>
-                `).join("");
+                inventory = await request("/api/admin/inventory");
+                if (!Array.isArray(inventory)) throw new Error("The inventory API returned an invalid response.");
+                renderInventory();
             } catch (error) {
                 console.error("Could not load inventory:", error);
-                grid.innerHTML = `<p class="text-sm text-red-600">${escapeHtml(error.message)}</p>`;
+                inventory = null;
+                grid.innerHTML = `<p class="admin-empty-state is-error">${escapeHtml(error.message)}</p>`;
             }
         }
+
+        document.getElementById("admin-current-date").textContent = new Intl.DateTimeFormat("en-PH", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+        }).format(new Date());
+
+        document.getElementById("admin-search-input").addEventListener("input", () => {
+            renderOrders();
+            renderCustomers();
+            renderProductOverview();
+        });
+        document.getElementById("product-list-toggle").addEventListener("click", () => {
+            showAllProducts = !showAllProducts;
+            renderProductOverview();
+        });
+        document.getElementById("refresh-preparation").addEventListener("click", loadPreparation);
+        preparationQueueElement.addEventListener("click", event => {
+            const button = event.target.closest("[data-preparation-order-id]");
+            if (button) openPreparation(Number(button.dataset.preparationOrderId));
+        });
+        preparationWorkspaceElement.addEventListener("click", event => {
+            const button = event.target.closest("[data-preparation-action]");
+            if (button) runPreparationAction(button.dataset.preparationAction);
+        });
+        preparationWorkspaceElement.addEventListener("submit", async event => {
+            if (event.target.id === "preparation-checklist-form") {
+                event.preventDefault();
+                const items = [...event.target.querySelectorAll("[data-preparation-item]")].map(row => ({
+                    orderItemId: Number(row.dataset.preparationItem),
+                    verifiedQuantity: Number(row.querySelector('[name="verifiedQuantity"]').value),
+                    packed: row.querySelector('[name="packed"]').checked
+                }));
+                try {
+                    await request(`/api/admin/orders/${encodeURIComponent(activePreparation.orderId)}/preparation/checklist`, {
+                        method: "PATCH",
+                        body: JSON.stringify({ items })
+                    });
+                    preparationMessage.textContent = "Product quantities and packing checklist saved.";
+                    preparationMessage.className = "admin-feedback is-success";
+                    await loadPreparation();
+                } catch (error) {
+                    console.error("Could not save product checklist:", error);
+                    preparationMessage.textContent = error.message;
+                    preparationMessage.className = "admin-feedback is-error";
+                }
+            } else if (event.target.id === "preparation-notes-form") {
+                event.preventDefault();
+                try {
+                    await request(`/api/admin/orders/${encodeURIComponent(activePreparation.orderId)}/preparation/notes`, {
+                        method: "PATCH",
+                        body: JSON.stringify({ notes: document.getElementById("preparation-notes").value })
+                    });
+                    preparationMessage.textContent = "Preparation notes saved.";
+                    preparationMessage.className = "admin-feedback is-success";
+                    await loadPreparation();
+                } catch (error) {
+                    console.error("Could not save preparation notes:", error);
+                    preparationMessage.textContent = error.message;
+                    preparationMessage.className = "admin-feedback is-error";
+                }
+            }
+        });
+
+        document.querySelectorAll("[data-chart-period]").forEach(button => {
+            button.addEventListener("click", () => {
+                chartPeriod = button.dataset.chartPeriod;
+                document.querySelectorAll("[data-chart-period]").forEach(tab =>
+                    tab.classList.toggle("is-selected", tab === button)
+                );
+                renderSalesChart();
+            });
+        });
+
+        const sidebar = document.getElementById("admin-sidebar");
+        const menuToggle = document.getElementById("admin-menu-toggle");
+        const mobileOverlay = document.getElementById("admin-mobile-overlay");
+        function closeMobileNavigation() {
+            sidebar.classList.remove("is-open");
+            mobileOverlay.classList.remove("is-visible");
+            menuToggle.setAttribute("aria-expanded", "false");
+        }
+        sidebar.addEventListener("click", event => {
+            const link = event.target.closest("a.admin-nav-link");
+            if (!link) return;
+            document.querySelectorAll(".admin-nav-link.is-active").forEach(active => active.classList.remove("is-active"));
+            link.classList.add("is-active");
+            closeMobileNavigation();
+        });
+        menuToggle.addEventListener("click", () => {
+            const isOpen = sidebar.classList.toggle("is-open");
+            mobileOverlay.classList.toggle("is-visible", isOpen);
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+        mobileOverlay.addEventListener("click", closeMobileNavigation);
+        document.addEventListener("keydown", event => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+                event.preventDefault();
+                document.getElementById("admin-search-input").focus();
+            }
+            if (event.key === "Escape") closeMobileNavigation();
+        });
+
+        orderBody.addEventListener("click", async event => {
+            const sendLalamoveButton = event.target.closest("[data-send-lalamove-id]");
+            if (sendLalamoveButton) {
+                const order = orders?.find(item => String(item.id) === sendLalamoveButton.dataset.sendLalamoveId);
+                if (order) {
+                    window.open(getLalamoveShareUrl(order), "_blank", "noopener,noreferrer");
+                }
+                return;
+            }
+            const confirmButton = event.target.closest("[data-confirm-order-id]");
+            if (confirmButton) {
+                const order = orders?.find(item => String(item.id) === confirmButton.dataset.confirmOrderId);
+                if (order) await confirmOrder(order, confirmButton);
+                return;
+            }
+            const actionButton = event.target.closest("[data-order-action]");
+            if (actionButton) {
+                const order = orders?.find(item => String(item.id) === actionButton.dataset.orderId);
+                if (order) await runOrderAction(order, actionButton.dataset.orderAction, actionButton);
+                return;
+            }
+            const viewButton = event.target.closest("[data-order-id]");
+            if (!viewButton) return;
+            const order = orders?.find(item => String(item.id) === viewButton.dataset.orderId);
+            if (order) renderOrderDetails(order);
+        });
+        async function handleQueueAction(event) {
+            const actionButton = event.target.closest("[data-order-action]");
+            if (!actionButton) return;
+            const order = orders?.find(item => String(item.id) === actionButton.dataset.orderId);
+            if (order) await runOrderAction(order, actionButton.dataset.orderAction, actionButton);
+        }
+        paymentQueueBody.addEventListener("click", handleQueueAction);
+        fulfillmentQueueBody.addEventListener("click", handleQueueAction);
+        document.querySelector("[data-close-order-dialog]").addEventListener("click", () => orderDialog.close());
+        orderDialog.addEventListener("click", event => {
+            if (event.target === orderDialog) orderDialog.close();
+        });
 
         document.getElementById("admin-sign-out").addEventListener("click", async () => {
             try {
@@ -270,7 +1472,8 @@
             } catch (error) {
                 console.error("Admin sign-out failed:", error);
                 contentMessage.textContent = error.message;
-                contentMessage.className = "text-sm text-red-700";
+                contentMessage.className = "admin-feedback is-error";
+                document.getElementById("storefront").scrollIntoView({ behavior: "smooth" });
             }
         });
 
@@ -279,51 +1482,161 @@
             if (!form.matches(".inventory-form")) return;
             event.preventDefault();
             const productId = Number(form.dataset.productId);
-            const input = form.querySelector("input");
-            const quantity = input.value.trim() === "" ? null : Number(input.value);
+            const action = event.submitter?.dataset.stockAction || "set";
+            const input = form.elements.namedItem(action === "add" ? "addQuantity" : "onHandQuantity");
+            const value = input.value.trim();
             const message = document.getElementById("inventory-message");
             message.textContent = "";
             try {
-                await request(`/api/admin/inventory/${productId}`, {
-                    method: "PUT",
-                    body: JSON.stringify({ stockQuantity: quantity })
-                });
-                message.textContent = "Inventory quantity saved.";
-                message.className = "text-sm text-emerald-700";
+                if (action === "add") {
+                    const quantity = Number(value);
+                    if (!Number.isInteger(quantity) || quantity <= 0) {
+                        throw new Error("Enter a whole-number quantity greater than zero.");
+                    }
+                    await request(`/api/admin/inventory/${productId}/restock`, {
+                        method: "POST",
+                        body: JSON.stringify({ quantity })
+                    });
+                    message.textContent = "Stock added to inventory.";
+                    input.value = "";
+                } else {
+                    const quantity = value === "" ? null : Number(value);
+                    await request(`/api/admin/inventory/${productId}`, {
+                        method: "PUT",
+                        body: JSON.stringify({ onHandQuantity: quantity })
+                    });
+                    message.textContent = "Available quantity saved.";
+                }
+                message.className = "admin-feedback is-success";
                 await loadInventory();
             } catch (error) {
                 console.error("Could not save inventory quantity:", error);
                 message.textContent = error.message;
-                message.className = "text-sm text-red-700";
+                message.className = "admin-feedback is-error";
             }
         });
 
         contentForm.addEventListener("submit", async event => {
             event.preventDefault();
-            contentMessage.className = "text-sm text-slate-600";
+            contentMessage.className = "admin-feedback";
             try {
+                const content = readContentForm();
                 await request("/api/admin/content", {
                     method: "PUT",
-                    body: JSON.stringify(readContentForm())
+                    body: JSON.stringify(content)
                 });
+                products = content.products;
                 contentMessage.textContent = "Storefront changes saved and published.";
-                contentMessage.className = "text-sm text-emerald-700";
+                contentMessage.className = "admin-feedback is-success";
+                renderProductOverview();
+                updateDashboardStats();
             } catch (error) {
                 console.error("Could not save storefront content:", error);
                 contentMessage.textContent = error.message;
-                contentMessage.className = "text-sm text-red-700";
+                contentMessage.className = "admin-feedback is-error";
+            }
+        });
+
+        async function loadStaff() {
+            const staff = await request("/api/admin/staff");
+            const roles = {
+                administrator: "Administrator",
+                payment_verifier: "Payment verifier",
+                preparation_staff: "Preparation staff",
+                fulfillment_staff: "Fulfillment staff"
+            };
+            staffTableBody.innerHTML = staff.map(member => `<tr>
+                <td>${escapeHtml(member.email)}</td>
+                <td>${escapeHtml(roles[member.role] || member.role)}</td>
+                <td><select aria-label="Role for ${escapeHtml(member.email)}" data-staff-role="${escapeHtml(member.id)}">
+                    ${Object.entries(roles).map(([role, label]) => `<option value="${role}" ${role === member.role ? "selected" : ""}>${label}</option>`).join("")}
+                </select><button class="admin-confirm-order" type="button" data-save-staff-role="${escapeHtml(member.id)}">Save role</button></td>
+            </tr>`).join("");
+        }
+
+        document.getElementById("staff-create-form").addEventListener("submit", async event => {
+            event.preventDefault();
+            const form = event.target;
+            const submit = form.querySelector('button[type="submit"]');
+            submit.disabled = true;
+            try {
+                await request("/api/admin/staff", {
+                    method: "POST",
+                    body: JSON.stringify(Object.fromEntries(new FormData(form)))
+                });
+                form.reset();
+                staffMessage.textContent = "Staff account created.";
+                staffMessage.className = "admin-feedback is-success";
+                await loadStaff();
+            } catch (error) {
+                console.error("Could not create staff account:", error);
+                staffMessage.textContent = error.message;
+                staffMessage.className = "admin-feedback is-error";
+            } finally {
+                submit.disabled = false;
+            }
+        });
+
+        staffTableBody.addEventListener("click", async event => {
+            const button = event.target.closest("[data-save-staff-role]");
+            if (!button) return;
+            const staffId = button.dataset.saveStaffRole;
+            const select = [...staffTableBody.querySelectorAll("[data-staff-role]")].find(item => item.dataset.staffRole === staffId);
+            if (!select) return;
+            button.disabled = true;
+            try {
+                await request(`/api/admin/staff/${encodeURIComponent(staffId)}/role`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ role: select.value })
+                });
+                staffMessage.textContent = "Staff role updated.";
+                staffMessage.className = "admin-feedback is-success";
+                await loadStaff();
+            } catch (error) {
+                console.error("Could not update staff role:", error);
+                staffMessage.textContent = error.message;
+                staffMessage.className = "admin-feedback is-error";
+            } finally {
+                button.disabled = false;
             }
         });
 
         window.loadOrders = loadOrders;
 
         try {
-            await request("/api/admin/session");
-            await Promise.all([loadContent(), loadOrders(), loadInventory()]);
+            const adminSession = await request("/api/admin/session");
+            currentAdminRole = adminSession.role || "administrator";
+            const adminEmail = adminSession.email || "Administrator";
+            document.getElementById("admin-email").textContent = adminEmail;
+            document.getElementById("admin-profile-email").textContent = adminEmail;
+            document.getElementById("admin-avatar").textContent = adminEmail.slice(0, 1).toUpperCase();
+            const visibleSections = {
+                administrator: null,
+                payment_verifier: new Set(["payments"]),
+                preparation_staff: new Set(["preparation"]),
+                fulfillment_staff: new Set(["fulfillment"])
+            }[currentAdminRole] || new Set();
+            if (visibleSections) {
+                document.querySelectorAll("#admin-dashboard > section, #admin-dashboard > .admin-lower-grid").forEach(section => {
+                    section.hidden = !visibleSections.has(section.id);
+                });
+                document.querySelectorAll(".admin-nav-link[href^='#']").forEach(link => {
+                    link.hidden = !visibleSections.has(link.getAttribute("href").slice(1));
+                });
+            }
+            if (currentAdminRole === "administrator") {
+                await Promise.all([loadContent(), loadOrders(), loadInventory(), loadPreparation(), loadStaff()]);
+            } else if (currentAdminRole === "payment_verifier") {
+                await loadPaymentQueueData();
+            } else if (currentAdminRole === "fulfillment_staff") {
+                await loadFulfillmentQueueData();
+            } else if (currentAdminRole === "preparation_staff") {
+                await loadPreparation();
+            }
         } catch (error) {
             console.error("Could not verify admin session:", error);
             contentMessage.textContent = error.message;
-            contentMessage.className = "text-sm text-red-700";
+            contentMessage.className = "admin-feedback is-error";
         }
     </script>
 </body>
