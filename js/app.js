@@ -13,6 +13,7 @@ let cartNotificationTimer = null;
 const maximumOrderQuantity = 999;
 
 const productImagePaths = {
+    "Mondelli Ribeye (2 Cuts)": "assets/images/mondelli-ribeye-2-cuts.png?v=20261210-mondelli",
     "Hungarian Cheese": "assets/images/cheese.png",
     "Saikoro Wagyu": "assets/images/saikoro.png",
     "Kuchidoke": "assets/images/kuchidoke.png",
