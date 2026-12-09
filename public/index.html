@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLG Meat Trading | Wholesale & Retail Premium Meats & Seafood</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .hero-feature-carousel {
+            width: 100%;
+            max-width: 34rem;
+            min-width: 0;
+            margin-inline: auto;
+        }
+
+        .hero-feature-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            align-items: stretch;
+        }
+
+        .hero-feature-card[hidden] {
+            display: none !important;
+        }
+
+        .hero-feature-card {
+            display: flex;
+            min-width: 0;
+            min-height: 27rem;
+            flex-direction: column;
+            gap: 0.85rem;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            background: rgba(15, 23, 42, 0.82);
+            color: #f8fafc;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(12px);
+        }
+
+        .hero-feature-card:not([hidden]) {
+            animation: hero-feature-enter 350ms ease both;
+        }
+
+        .hero-feature-image {
+            width: 100%;
+            aspect-ratio: 16 / 8;
+            overflow: hidden;
+            border-radius: 0.7rem;
+            background: #1e293b;
+        }
+
+        .hero-feature-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hero-feature-copy {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.4rem;
+        }
+
+        .hero-feature-copy h3,
+        .hero-feature-copy p {
+            margin: 0;
+        }
+
+        .hero-feature-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            margin-top: 0.85rem;
+        }
+
+        .hero-feature-control {
+            display: grid;
+            width: 2.6rem;
+            height: 2.6rem;
+            flex: 0 0 auto;
+            place-items: center;
+            border: 1px solid #e6d9c7;
+            border-radius: 999px;
+            background: #fffaf1;
+            color: #463f32;
+            cursor: pointer;
+            transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+        }
+
+        .hero-feature-control:hover {
+            transform: translateY(-1px);
+            background: #f3e8d6;
+        }
+
+        .hero-feature-control:focus-visible,
+        .hero-feature-dot:focus-visible {
+            outline: 3px solid #b77932;
+            outline-offset: 3px;
+        }
+
+        .hero-feature-dots {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .hero-feature-dot {
+            width: 0.55rem;
+            height: 0.55rem;
+            padding: 0;
+            border: 0;
+            border-radius: 999px;
+            background: #d7cdbd;
+            cursor: pointer;
+            transition: width 180ms ease, background-color 180ms ease;
+        }
+
+        .hero-feature-dot[aria-current="true"] {
+            width: 1.45rem;
+            background: #a44a25;
+        }
+
+        @keyframes hero-feature-enter {
+            from {
+                opacity: 0.65;
+                transform: translateY(0.35rem);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-feature-card:not([hidden]) {
+                animation: none;
+            }
+
+            .hero-feature-control,
+            .hero-feature-dot {
+                transition: none;
+            }
+        }
+
+        .catalog-category-section + .catalog-category-section {
+            margin-top: 2.5rem;
+        }
+
+        .catalog-category-heading {
+            width: fit-content;
+            min-width: min(17rem, 100%);
+            margin: 0 0 1.25rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 2px solid transparent;
+            border-image: linear-gradient(90deg, #dc2626, rgba(220, 38, 38, 0)) 1;
+            color: #f8fafc;
+            font-size: clamp(1.4rem, 3vw, 1.85rem);
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            line-height: 1.2;
+            text-transform: uppercase;
+        }
+
+        .catalog-category-products {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem;
+        }
+
+        @media (min-width: 640px) {
+            .catalog-category-products {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .catalog-category-products {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+        .catalog-product-card {
+            overflow: hidden;
+            border: 1px solid #273449;
+            border-radius: 0.9rem;
+            background: #111827;
+            color: #f8fafc;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+        }
+
+        .catalog-product-card:hover {
+            transform: translateY(-2px);
+            border-color: #7f3037;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+        }
+
+        .catalog-product-image {
+            aspect-ratio: 1;
+            overflow: hidden;
+            margin: 0.45rem 0.45rem 0;
+            border-radius: 0.6rem;
+            background: #1e293b;
+        }
+
+        .catalog-product-info {
+            min-height: 4.6rem;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 0.4rem;
+            padding: 0.55rem 0.65rem 0.65rem;
+            border-top: 1px solid #273449;
+            background: #111827;
+        }
+
+        .catalog-product-copy {
+            min-width: 0;
+        }
+
+        .catalog-product-copy h3,
+        .catalog-product-copy p {
+            overflow-wrap: anywhere;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .catalog-product-copy h3 {
+            color: #f1f5f9;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .catalog-product-copy p {
+            margin-top: 0.12rem;
+            color: #f87171;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+
+        .catalog-add-button {
+            width: 2.25rem;
+            height: 2.25rem;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border: 1px solid #71343b;
+            border-radius: 0.55rem;
+            background: #251921;
+            color: #fca5a5;
+            cursor: pointer;
+            transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+        }
+
+        .catalog-add-button:hover {
+            border-color: #dc2626;
+            background: #dc2626;
+            color: #fff;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .catalog-product-card,
+            .catalog-add-button {
+                transition: none;
+            }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#fef2f2', 100: '#fee2e2', 200: '#fecaca', 400: '#f87171', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c', 900: '#7f1d1d' },
+                        dark: { 800: '#1e293b', 900: '#0f172a' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="storefront-page bg-slate-950 text-slate-100 font-sans antialiased">
+
+    <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3">
+                <img src="assets/images/logo.jpeg.png" alt="GLG Meat Trading logo" class="brand-logo w-12 h-12 rounded-xl object-contain shadow-none">
+                <div>
+                    <span class="text-xl font-extrabold tracking-tight text-white block leading-none" data-copy="brandName">GLG MEAT TRADING</span>
+                    <span class="text-xs font-semibold text-brand-600 tracking-wider uppercase mt-1 block" data-copy="brandTagline">Wholesale & Retail Supplier</span>
+                </div>
+            </a>
+            
+            <nav class="hidden md:flex items-center gap-3 lg:gap-4 xl:gap-6 font-medium text-sm text-slate-300" aria-label="Main navigation">
+                <a href="#home" class="hover:text-brand-600 transition" data-copy="navHome">Home</a>
+                <a href="#products" class="hover:text-brand-600 transition" data-copy="navProducts">Product</a>
+                <a href="#about" class="hover:text-brand-600 transition" data-copy="navAbout">About</a>
+                <a href="#contact" class="hover:text-brand-600 transition" data-copy="navDetails">Details</a>
+                <form id="header-product-search" class="header-product-search" role="search">
+                    <label class="sr-only" for="header-search-input">Search products</label>
+                    <input id="header-search-input" type="search" data-placeholder="searchPlaceholder" placeholder="Search meat or seafood...">
+                    <button type="submit" aria-label="Search products" title="Search products">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <a id="customer-login-link" href="customer.html" aria-label="Customer account" title="Customer account" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white w-11 h-11 rounded-xl font-semibold flex items-center justify-center transition">
+                    <i class="fa-solid fa-user" aria-hidden="true"></i>
+                </a>
+                <button type="button" onclick="openCart()" aria-label="Open cart" title="Open cart" class="relative bg-slate-800 border border-slate-700 text-white hover:bg-slate-700 w-11 h-11 rounded-xl font-semibold flex items-center justify-center transition">
+                    <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                    <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-brand-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+                </button>
+                <span id="cart-live-region" class="sr-only" aria-live="polite"></span>
+            </div>
+        </div>
+    </header>
+    <div id="cart-notification" class="cart-notification" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+    <section id="home" class="relative text-white py-20 lg:py-28 overflow-hidden hero-meat-bg">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fecaca_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid lg:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6">
+                <div class="inline-flex items-center gap-2 bg-white/15 border border-white/30 text-white px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider">
+                    <i class="fa-solid fa-snowflake"></i> <span data-copy="heroBadge">Premium Cold-Chain Guaranteed</span>
+                </div>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                    <span data-copy="heroHeading">Quality Meats & Seafood for</span> <span class="text-brand-600" data-copy="heroHighlight">Homes & Businesses</span>
+                </h1>
+                <p class="text-white/90 text-base sm:text-lg max-w-xl">
+                    <span data-copy="heroDescription">Direct supplier and distributor in Novaliches, Quezon City. Offering USDA steaks, Brazilian beef cuts, fresh salmon, and specialty sausages at wholesale and retail prices.</span>
+                </p>
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <a href="#products" class="bg-white hover:bg-red-50 text-brand-700 px-8 py-4 rounded-xl font-bold shadow-lg shadow-red-900/20 transition flex items-center gap-2">
+                        <i class="fa-solid fa-basket-shopping"></i> <span data-copy="heroBrowseButton">Browse Products</span>
+                    </a>
+                    <a href="#contact" class="bg-white/10 hover:bg-white/20 text-white border border-white/40 px-8 py-4 rounded-xl font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-truck-fast"></i> <span data-copy="heroBulkButton">Bulk & Commercial Orders</span>
+                    </a>
+                </div>
+            </div>
+            <div class="hero-feature-carousel" data-hero-carousel role="region" aria-label="Featured core products" aria-roledescription="carousel">
+                <div id="hero-feature-slides" class="hero-feature-grid">
+                    <article class="hero-feature-card" data-hero-slide aria-roledescription="slide" aria-label="Slide 1 of 4">
+                        <div class="hero-feature-image">
+                            <img src="assets/images/localsteak.jpeg.png" alt="Premium steak cut" loading="eager">
+                        </div>
+                        <div class="hero-feature-copy">
+                            <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-utensils" aria-hidden="true"></i></div>
+                            <h3 class="font-bold text-lg" data-copy="feature1Title">Steaks & Beef</h3>
+                            <p class="text-white/80 text-xs" data-copy="feature1Description">USDA Ribeye, T-Bone, Meltique, Saikoro cubes & Brazilian cuts.</p>
+                        </div>
+                    </article>
+                    <article class="hero-feature-card" data-hero-slide aria-roledescription="slide" aria-label="Slide 2 of 4" hidden>
+                        <div class="hero-feature-image">
+                            <img src="assets/images/seafoods.jpeg.png" alt="Fresh salmon fillets" loading="eager">
+                        </div>
+                        <div class="hero-feature-copy">
+                            <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-fish" aria-hidden="true"></i></div>
+                            <h3 class="font-bold text-lg" data-copy="feature2Title">Fresh Seafood</h3>
+                            <p class="text-white/80 text-xs" data-copy="feature2Description">Atlantic salmon fillets, salmon belly, and premium tuna cuts.</p>
+                        </div>
+                    </article>
+                    <article class="hero-feature-card" data-hero-slide aria-roledescription="slide" aria-label="Slide 3 of 4" hidden>
+                        <div class="hero-feature-image">
+                            <img src="assets/images/sausage.jpeg.png" alt="Packaged sausages" loading="eager">
+                        </div>
+                        <div class="hero-feature-copy">
+                            <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-fire" aria-hidden="true"></i></div>
+                            <h3 class="font-bold text-lg" data-copy="feature3Title">Sausages & Processed</h3>
+                            <p class="text-white/80 text-xs" data-copy="feature3Description">Cheesy Hungarian sausage, Japanese sausage, and chicken variants.</p>
+                        </div>
+                    </article>
+                    <article class="hero-feature-card" data-hero-slide aria-roledescription="slide" aria-label="Slide 4 of 4" hidden>
+                        <div class="hero-feature-image">
+                            <img src="assets/images/background.jpeg.png" alt="Selection of meat cuts" loading="eager">
+                        </div>
+                        <div class="hero-feature-copy">
+                            <div class="w-10 h-10 rounded-xl bg-white/15 text-white flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-store" aria-hidden="true"></i></div>
+                            <h3 class="font-bold text-lg" data-copy="feature4Title">Wholesale & Retail</h3>
+                            <p class="text-white/80 text-xs" data-copy="feature4Description">Serving home cooks, restaurants, and bulk ton orders.</p>
+                        </div>
+                    </article>
+                </div>
+                <div class="hero-feature-controls">
+                    <button type="button" class="hero-feature-control" data-hero-prev aria-label="Previous featured item" aria-controls="hero-feature-slides">
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <div class="hero-feature-dots" role="group" aria-label="Choose a featured item">
+                        <button type="button" class="hero-feature-dot" data-hero-dot aria-label="Show featured item 1" aria-current="true"></button>
+                        <button type="button" class="hero-feature-dot" data-hero-dot aria-label="Show featured item 2" aria-current="false"></button>
+                        <button type="button" class="hero-feature-dot" data-hero-dot aria-label="Show featured item 3" aria-current="false"></button>
+                        <button type="button" class="hero-feature-dot" data-hero-dot aria-label="Show featured item 4" aria-current="false"></button>
+                    </div>
+                    <button type="button" class="hero-feature-control" data-hero-toggle aria-label="Pause slideshow" aria-pressed="false" aria-controls="hero-feature-slides">
+                        <i class="fa-solid fa-pause" data-hero-toggle-icon aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="hero-feature-control" data-hero-next aria-label="Next featured item" aria-controls="hero-feature-slides">
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="products" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12 space-y-3">
+            <span class="text-brand-600 font-bold text-sm tracking-wider uppercase" data-copy="catalogEyebrow">Our Product Lineup</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white" data-copy="catalogHeading">Explore Premium Cuts & Seafood</h2>
+            <p class="text-slate-300 text-sm sm:text-base" data-copy="catalogDescription">Add items to your inquiry list or cart to request a quotation or finalize order details.</p>
+        </div>
+
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
+            <div class="flex flex-wrap gap-2 justify-center" id="category-filters"></div>
+            <div class="w-full md:w-72 relative">
+                <i class="fa-solid fa-search absolute left-4 top-3.5 text-slate-400"></i>
+                <input type="text" id="search-input" oninput="searchProducts()" data-placeholder="searchPlaceholder" placeholder="Search meat or seafood..." class="w-full pl-11 pr-4 py-3 bg-slate-900 border border-slate-700 text-white placeholder-slate-400 rounded-xl text-sm focus:outline-none focus:border-brand-600 shadow-sm">
+            </div>
+        </div>
+
+        <div id="product-grid"></div>
+    </section>
+
+    <section id="about" class="bg-slate-900 py-20 border-y border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+                <span class="text-brand-600 font-bold text-sm tracking-wider uppercase" data-copy="aboutEyebrow">The GLG Advantage</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white" data-copy="aboutHeading">Why Food Businesses & Families Trust Us</h2>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="p-8 rounded-2xl bg-slate-800 border border-slate-700 space-y-4">
+                    <div class="w-12 h-12 bg-brand-100 text-brand-600 rounded-xl flex items-center justify-center text-2xl font-bold"><i class="fa-solid fa-snowflake"></i></div>
+                    <h3 class="text-xl font-bold text-white" data-copy="about1Title">Strict Cold-Chain Integrity</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed" data-copy="about1Description">Our facilities maintain optimal freezing and chilling temperatures to ensure maximum freshness, texture, and taste upon delivery.</p>
+                </div>
+                <div class="p-8 rounded-2xl bg-slate-800 border border-slate-700 space-y-4">
+                    <div class="w-12 h-12 bg-brand-100 text-brand-600 rounded-xl flex items-center justify-center text-2xl font-bold"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                    <h3 class="text-xl font-bold text-white" data-copy="about2Title">Wholesale & Bulk Pricing</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed" data-copy="about2Description">Direct importer and distributor pricing designed to give restaurants, commissaries, and resellers the best profit margins.</p>
+                </div>
+                <div class="p-8 rounded-2xl bg-slate-800 border border-slate-700 space-y-4">
+                    <div class="w-12 h-12 bg-brand-100 text-brand-600 rounded-xl flex items-center justify-center text-2xl font-bold"><i class="fa-solid fa-truck-fast"></i></div>
+                    <h3 class="text-xl font-bold text-white" data-copy="about3Title">Reliable Metro Manila Delivery</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed" data-copy="about3Description">Flexible dispatch via Lalamove, Grab, or direct refrigerated delivery trucks for large commercial orders.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-dark-900 text-white rounded-3xl p-8 sm:p-12 lg:p-16 grid lg:grid-cols-2 gap-12 items-center shadow-2xl">
+            <div class="space-y-6">
+                <span class="text-brand-400 font-bold text-sm tracking-wider uppercase" data-copy="contactEyebrow">Get in Touch</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold" data-copy="contactHeading">Visit Our Warehouse or Contact Us Today</h2>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    <span data-copy="contactDescription">Have questions regarding bulk supply agreements, customized meat cuts, or specific wholesale pricing? Reach out to our team directly.</span>
+                </p>
+                <div class="space-y-4 pt-2">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-brand-600/20 text-brand-500 w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-1"><i class="fa-solid fa-location-dot"></i></div>
+                        <div>
+                            <h4 class="font-bold text-white" data-copy="addressLabel">Warehouse Address</h4>
+                            <p class="text-slate-300 text-sm" data-copy="addressValue">Armani St., Novaliches, Quezon City, Metro Manila</p>
+                            <a id="warehouse-maps-link" href="https://www.google.com/maps/search/?api=1&amp;query=GLG%20Meat%20Trading%2C%20Armani%20St.%2C%20Novaliches%2C%20Quezon%20City%2C%20Metro%20Manila" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 text-sm font-semibold text-brand-600 hover:text-brand-700 underline">
+                                <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Open in Google Maps
+                            </a>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="bg-brand-600/20 text-brand-500 w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-1"><i class="fa-solid fa-clock"></i></div>
+                        <div>
+                            <h4 class="font-bold text-white" data-copy="hoursLabel">Operating Hours</h4>
+                            <p class="text-slate-300 text-sm" data-copy="hoursValue">Monday – Saturday: 8:00 AM – 6:00 PM</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="bg-brand-600/20 text-brand-500 w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-1"><i class="fa-solid fa-phone"></i></div>
+                        <div>
+                            <h4 class="font-bold text-white" data-copy="phoneLabel">Direct Line / Viber / WhatsApp</h4>
+                            <p class="text-slate-300 text-sm" data-copy="phoneValue">+63 931331813 / info@glgmeattrading.com</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-800 p-8 rounded-2xl border border-slate-700 space-y-6">
+                <h3 class="text-xl font-bold text-white" data-copy="inquiryHeading">Send Quick Inquiry</h3>
+                <form id="quick-inquiry-form" onsubmit="submitQuickInquiry(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-300 mb-1" data-copy="inquiryNameLabel">Full Name / Business Name</label>
+                        <input type="text" id="qi-name" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-300 mb-1" data-copy="inquiryPhoneLabel">Contact Number (Mobile / Viber)</label>
+                        <input type="text" id="qi-phone" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-300 mb-1" data-copy="inquiryMessageLabel">Message / Requirements</label>
+                        <textarea id="qi-message" rows="3" required data-placeholder="inquiryMessagePlaceholder" placeholder="Looking for wholesale ribeye or salmon delivery..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand-600"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-brand-600/30">
+                        <span data-copy="inquirySubmit">Submit Inquiry</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark-900 text-slate-400 border-t border-slate-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-3">
+                <img src="assets/images/logo.jpeg.png" alt="GLG Meat Trading logo" class="brand-logo w-10 h-10 rounded-xl object-contain shadow-none">
+                <span class="text-white font-bold text-lg" data-copy="brandName">GLG MEAT TRADING</span>
+            </div>
+            <p class="text-xs text-slate-500" data-copy="footerCopyright">&copy; 2026 GLG Meat Trading. All rights reserved. Wholesale & Retail Meats & Seafood Supplier.</p>
+        </div>
+    </footer>
+
+    <div class="bg-dark-900 text-slate-300 text-xs py-2 px-4 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="flex items-center gap-4">
+                <span><i class="fa-solid fa-location-dot text-brand-600 mr-1"></i> <span data-copy="topLocation">Armani St., Novaliches, Quezon City</span></span>
+                <span class="hidden md:inline"><i class="fa-solid fa-clock text-brand-600 mr-1"></i> <span data-copy="topHours">Mon - Sat: 8:00 AM - 6:00 PM</span></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span><i class="fa-solid fa-phone text-brand-600 mr-1"></i> <span data-copy="topInquiries">Wholesale & Retail Inquiries</span></span>
+                <a href="admin-login.html" class="bg-slate-800 text-brand-400 px-2.5 py-1 rounded hover:bg-slate-700 font-semibold transition"><i class="fa-solid fa-lock mr-1"></i> <span data-copy="adminLink">Admin Dashboard</span></a>
+            </div>
+        </div>
+    </div>
+
+    <div id="product-details-modal" class="product-details-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="product-details-name">
+        <div class="product-details-backdrop"></div>
+        <section class="product-details-panel">
+            <header class="product-details-header">
+                <span>Product details</span>
+                <button type="button" class="product-details-close" data-close-product-details aria-label="Close product details">&times;</button>
+            </header>
+            <div class="product-details-content">
+                <div class="product-details-gallery">
+                    <div class="product-details-preview" data-product-preview></div>
+                </div>
+                <div class="product-details-copy">
+                    <h2 id="product-details-name" data-product-name></h2>
+                    <p class="product-details-price" data-product-price></p>
+                    <p class="product-details-unit">Unit: <span data-product-unit></span></p>
+                    <p class="product-details-stock" data-product-stock aria-live="polite"></p>
+                    <h3>Description</h3>
+                    <p class="product-details-description" data-product-description></p>
+                    <div class="product-details-quantity">
+                        <label for="product-quantity-input">Quantity to add</label>
+                        <div class="product-details-quantity-control">
+                            <button type="button" data-product-quantity-decrement aria-label="Decrease quantity">-</button>
+                            <input id="product-quantity-input" type="number" min="1" step="1" value="1" inputmode="numeric" data-product-quantity aria-label="Quantity to add">
+                            <button type="button" data-product-quantity-increment aria-label="Increase quantity">+</button>
+                        </div>
+                    </div>
+                    <button type="button" class="product-details-add-button" data-product-add>
+                        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                        <span>Add to cart</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="cart-drawer" class="fixed inset-0 z-50 overflow-hidden hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeCart()"></div>
+        <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
+            <div class="cart-drawer-panel w-screen max-w-md bg-slate-900 text-slate-100 shadow-2xl flex flex-col">
+                <div class="cart-drawer-header p-6 bg-dark-900 text-white flex items-center justify-between">
+                    <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-cart-shopping text-brand-500"></i> <span>Shopping Cart</span></h3>
+                    <button onclick="closeCart()" class="text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="cart-review-stage" class="cart-drawer-stage flex flex-col min-h-0 flex-1">
+                    <div class="cart-drawer-items flex-1 overflow-y-auto p-6 space-y-4" id="cart-items-container"></div>
+                    <div class="cart-drawer-review-footer p-6 bg-slate-800 border-t border-slate-700 space-y-4">
+                        <div class="flex justify-between items-center font-bold text-lg text-white">
+                            <span>Estimated Total:</span>
+                            <span id="cart-total" class="text-brand-600">₱0.00</span>
+                        </div>
+                        <button id="proceed-to-checkout" type="button" onclick="proceedToCheckout()" disabled class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-brand-600/30">
+                            Proceed to checkout
+                        </button>
+                    </div>
+                </div>
+                <div id="cart-checkout-stage" class="cart-drawer-checkout hidden p-6 bg-slate-800 border-t border-slate-700 space-y-4">
+                    <button type="button" onclick="backToCart()" class="cart-back-button"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to cart</button>
+                    <section class="checkout-order-review" aria-labelledby="checkout-order-heading">
+                        <h4 id="checkout-order-heading">Review your items</h4>
+                        <div id="checkout-order-summary" class="checkout-order-summary"></div>
+                        <div class="checkout-order-total"><span>Total</span><strong id="checkout-total">₱0.00</strong></div>
+                    </section>
+                    <section class="checkout-transaction-details" aria-labelledby="checkout-details-heading">
+                        <h4 id="checkout-details-heading">Transaction details</h4>
+                        <div class="space-y-3">
+                            <input type="text" id="order-name" data-placeholder="orderNamePlaceholder" placeholder="Full Name / Business Name *" aria-label="Account name" readonly class="w-full bg-slate-900 text-white placeholder-slate-400 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                            <input type="text" id="order-phone" data-placeholder="orderPhonePlaceholder" placeholder="Contact Number (Viber/Mobile) *" aria-label="Account phone number" readonly class="w-full bg-slate-900 text-white placeholder-slate-400 border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                            <select id="order-type" class="w-full bg-slate-900 text-white border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                                <option value="Retail" data-copy="orderRetailOption">Retail Purchase</option>
+                                <option value="Wholesale" data-copy="orderWholesaleOption">Wholesale / Restaurant Supply</option>
+                                <option value="Bulk Ton Order" data-copy="orderBulkOption">Bulk / Ton Order</option>
+                            </select>
+                            <label for="delivery-method" class="block text-xs font-semibold text-slate-600" data-copy="deliveryMethodLabel">Mode of Delivery</label>
+                            <select id="delivery-method" class="w-full bg-slate-900 text-white border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                                <option value="Lalamove" data-copy="deliveryLalamove">Lalamove</option>
+                                <option value="Pickup" data-copy="deliveryPickup">Pickup</option>
+                            </select>
+                            <label for="payment-method" class="block text-xs font-semibold text-slate-600">Mode of Payment</label>
+                            <select id="payment-method" class="w-full bg-slate-900 text-white border border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-600">
+                                <option value="Cash">Cash</option>
+                                <option value="GCash">GCash</option>
+                                <option value="PayMaya">PayMaya (Maya)</option>
+                            </select>
+                            <p id="payment-guidance" class="text-xs leading-relaxed text-slate-300" role="status"></p>
+                            <button type="button" onclick="submitOrderToDatabase()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> <span>Place order</span>
+                            </button>
+                            <button type="button" onclick="sendViaWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm">
+                                <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i> <span data-copy="whatsappSubmit">Send Order via WhatsApp / Viber</span>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { renderProducts, searchProducts, setProducts, setStorefrontCopy, products, cart, updateCartUI, closeCart, updateProductStock, getWhatsAppOrderUrl, setCartAccessGuard } from "./js/app.js";
+        import { defaultSiteContent } from "./js/site-content.js";
+
+        let currentCustomer = null;
+        let customerSessionCheck = null;
+        let accountPromptRequired = false;
+        const pendingCartActions = [];
+        const pendingCartProductKey = "glg-pending-cart-product";
+
+        function requireCustomerForCart(productId, quantity = 1) {
+            const liveRegion = document.getElementById("cart-live-region");
+            if (currentCustomer) return true;
+
+            accountPromptRequired = true;
+            if (Number.isInteger(productId) && productId > 0
+                && Number.isInteger(quantity) && quantity > 0) {
+                pendingCartActions.push({ productId, quantity });
+            }
+            liveRegion.textContent = "Checking your customer account…";
+            refreshCustomerSession();
+            return false;
+        }
+
+        function redirectToCustomerAccount(pendingActions) {
+            if (pendingActions.length > 0) {
+                sessionStorage.setItem(pendingCartProductKey, JSON.stringify(pendingActions));
+            } else {
+                sessionStorage.removeItem(pendingCartProductKey);
+            }
+            const returnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+            const accountUrl = new URL("/customer.html", window.location.origin);
+            accountUrl.searchParams.set("redirect", returnTo);
+            window.location.assign(accountUrl.toString());
+        }
+
+        setCartAccessGuard(requireCustomerForCart);
+
+        function applySiteContent(content) {
+            setStorefrontCopy(content);
+            document.querySelectorAll("[data-copy]").forEach(element => {
+                const value = content[element.dataset.copy];
+                if (typeof value === "string") element.textContent = value;
+            });
+            document.querySelectorAll("[data-placeholder]").forEach(element => {
+                const value = content[element.dataset.placeholder];
+                if (typeof value === "string") element.placeholder = value;
+            });
+            const mapsLink = document.getElementById("warehouse-maps-link");
+            if (mapsLink) {
+                const mapsUrl = new URL("https://www.google.com/maps/search/");
+                mapsUrl.searchParams.set("api", "1");
+                mapsUrl.searchParams.set(
+                    "query",
+                    [content.brandName, content.addressValue].filter(value => typeof value === "string" && value.trim()).join(", ")
+                );
+                mapsLink.href = mapsUrl.toString();
+            }
+            document.title = `${content.brandName || "GLG Meat Trading"} | Wholesale & Retail Premium Meats & Seafood`;
+            setProducts(Array.isArray(content.products) ? content.products : defaultSiteContent.products);
+        }
+
+        async function request(url, options = {}) {
+            const response = await fetch(url, {
+                ...options,
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: { "Content-Type": "application/json", ...options.headers }
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                const error = new Error(result.error || "The request could not be completed.");
+                error.status = response.status;
+                error.data = result;
+                throw error;
+            }
+            return result;
+        }
+
+        async function loadSiteContent() {
+            try {
+                applySiteContent(await request("/api/storefront"));
+            } catch (error) {
+                console.error("Could not load published storefront content:", error);
+            }
+        }
+
+        function refreshCustomerSession() {
+            if (customerSessionCheck) return customerSessionCheck;
+
+            customerSessionCheck = request("/api/customer/session")
+                .then(customer => {
+                    currentCustomer = customer;
+                    accountPromptRequired = false;
+                    document.getElementById("order-name").value = customer.fullName;
+                    document.getElementById("order-phone").value = customer.phone;
+                    document.querySelectorAll("#customer-login-link span").forEach(label => {
+                        label.textContent = "My Account";
+                    });
+                    for (const action of pendingCartActions.splice(0)) {
+                        window.addToCart(action.productId, action.quantity);
+                    }
+                    const storedCartActions = sessionStorage.getItem(pendingCartProductKey);
+                    if (storedCartActions) {
+                        sessionStorage.removeItem(pendingCartProductKey);
+                        let parsedActions;
+                        try {
+                            parsedActions = JSON.parse(storedCartActions);
+                        } catch {
+                            parsedActions = Number(storedCartActions);
+                        }
+                        const actions = Array.isArray(parsedActions)
+                            ? parsedActions
+                            : Number.isInteger(parsedActions)
+                                ? [{ productId: parsedActions, quantity: 1 }]
+                                : [];
+                        for (const action of actions) {
+                            if (Number.isInteger(action?.productId) && action.productId > 0
+                                && Number.isInteger(action.quantity) && action.quantity > 0) {
+                                window.addToCart(action.productId, action.quantity);
+                            }
+                        }
+                    }
+                    return customer;
+                })
+                .catch(error => {
+                    if (error.status === 401) {
+                        currentCustomer = null;
+                        const pendingActions = pendingCartActions.splice(0);
+                        const shouldPromptForAccount = accountPromptRequired;
+                        accountPromptRequired = false;
+                        if (pendingActions.length > 0 || shouldPromptForAccount) {
+                            redirectToCustomerAccount(pendingActions);
+                        }
+                        return null;
+                    }
+                    const liveRegion = document.getElementById("cart-live-region");
+                    if (pendingCartActions.length > 0) {
+                        pendingCartActions.length = 0;
+                        liveRegion.textContent = `Unable to verify your customer account: ${error.message}`;
+                    }
+                    accountPromptRequired = false;
+                    if (window.location.protocol !== "file:") {
+                        console.error("Could not restore customer session:", error);
+                    }
+                    return null;
+                })
+                .finally(() => {
+                    customerSessionCheck = null;
+                });
+            return customerSessionCheck;
+        }
+
+        function initializeHeroSlideshow() {
+            const carousel = document.querySelector("[data-hero-carousel]");
+            if (!carousel) return;
+
+            const slides = Array.from(carousel.querySelectorAll("[data-hero-slide]"));
+            const dots = Array.from(carousel.querySelectorAll("[data-hero-dot]"));
+            const previousButton = carousel.querySelector("[data-hero-prev]");
+            const nextButton = carousel.querySelector("[data-hero-next]");
+            const toggleButton = carousel.querySelector("[data-hero-toggle]");
+            const toggleIcon = carousel.querySelector("[data-hero-toggle-icon]");
+            if (slides.length < 2 || dots.length !== slides.length
+                || !previousButton || !nextButton || !toggleButton || !toggleIcon) return;
+
+            let activeIndex = slides.findIndex(slide => !slide.hidden);
+            if (activeIndex < 0) activeIndex = 0;
+            let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            let pointerPaused = false;
+            let focusPaused = false;
+            let timer = null;
+
+            function showSlide(index) {
+                activeIndex = (index + slides.length) % slides.length;
+                slides.forEach((slide, slideIndex) => {
+                    slide.hidden = slideIndex !== activeIndex;
+                    slide.setAttribute("aria-label", `Slide ${slideIndex + 1} of ${slides.length}`);
+                });
+                dots.forEach((dot, dotIndex) => {
+                    dot.setAttribute("aria-current", String(dotIndex === activeIndex));
+                });
+            }
+
+            function syncPauseButton() {
+                toggleIcon.classList.toggle("fa-play", paused);
+                toggleIcon.classList.toggle("fa-pause", !paused);
+                toggleButton.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
+                toggleButton.setAttribute("aria-pressed", String(paused));
+            }
+
+            function syncTimer() {
+                if (timer !== null) {
+                    window.clearInterval(timer);
+                    timer = null;
+                }
+                if (!paused && !pointerPaused && !focusPaused && !document.hidden) {
+                    timer = window.setInterval(() => showSlide(activeIndex + 1), 5000);
+                }
+            }
+
+            showSlide(activeIndex);
+            syncPauseButton();
+            syncTimer();
+            previousButton.addEventListener("click", () => {
+                showSlide(activeIndex - 1);
+                syncTimer();
+            });
+            nextButton.addEventListener("click", () => {
+                showSlide(activeIndex + 1);
+                syncTimer();
+            });
+            dots.forEach((dot, index) => {
+                dot.addEventListener("click", () => {
+                    showSlide(index);
+                    syncTimer();
+                });
+            });
+            toggleButton.addEventListener("click", () => {
+                paused = !paused;
+                if (!paused) focusPaused = false;
+                syncPauseButton();
+                syncTimer();
+            });
+            carousel.addEventListener("mouseenter", () => {
+                pointerPaused = true;
+                syncTimer();
+            });
+            carousel.addEventListener("mouseleave", () => {
+                pointerPaused = false;
+                syncTimer();
+            });
+            carousel.addEventListener("focusin", () => {
+                focusPaused = true;
+                syncTimer();
+            });
+            carousel.addEventListener("focusout", event => {
+                if (!(event.relatedTarget instanceof Node) || !carousel.contains(event.relatedTarget)) {
+                    focusPaused = false;
+                    syncTimer();
+                }
+            });
+            document.addEventListener("visibilitychange", syncTimer);
+        }
+
+        renderProducts();
+        initializeHeroSlideshow();
+        const headerSearchForm = document.getElementById("header-product-search");
+        const headerSearchInput = document.getElementById("header-search-input");
+        const catalogSearchInput = document.getElementById("search-input");
+        headerSearchInput.addEventListener("input", () => {
+            catalogSearchInput.value = headerSearchInput.value;
+            searchProducts();
+        });
+        catalogSearchInput.addEventListener("input", () => {
+            headerSearchInput.value = catalogSearchInput.value;
+        });
+        headerSearchForm.addEventListener("submit", event => {
+            event.preventDefault();
+            catalogSearchInput.value = headerSearchInput.value;
+            searchProducts();
+            document.getElementById("products").scrollIntoView({ behavior: "smooth" });
+        });
+
+        const paymentMethodSelect = document.getElementById("payment-method");
+        const deliveryMethodSelect = document.getElementById("delivery-method");
+        const paymentGuidance = document.getElementById("payment-guidance");
+        function updatePaymentGuidance() {
+            const isCash = paymentMethodSelect.value === "Cash";
+            deliveryMethodSelect.querySelector('option[value="Lalamove"]').disabled = isCash;
+            if (isCash && deliveryMethodSelect.value === "Lalamove") {
+                deliveryMethodSelect.value = "Pickup";
+            }
+            paymentGuidance.textContent = isCash
+                ? "Cash is available for store pickup only. Staff may prepare your order before payment, but it can only be collected after an administrator records payment and marks it ready."
+                : paymentMethodSelect.value === "GCash"
+                    ? "Send the full product total to GCash 09126891418 (Kurt Winky Casrtrence). Submit your payment amount and transaction reference in My Account. Lalamove fees are paid directly to Lalamove."
+                    : "Send the full product total to Maya 09931331813 (Kurt Winky Casrtrence). Submit your payment amount and transaction reference in My Account. Lalamove fees are paid directly to Lalamove.";
+        }
+        paymentMethodSelect.addEventListener("change", updatePaymentGuidance);
+        deliveryMethodSelect.addEventListener("change", updatePaymentGuidance);
+        updatePaymentGuidance();
+
+        async function createCartOrder() {
+            if (cart.length === 0) throw new Error("Your cart is empty.");
+            if (!currentCustomer) throw new Error("Please sign in to your customer account before placing an order.");
+            const name = document.getElementById('order-name').value.trim();
+            const phone = document.getElementById('order-phone').value.trim();
+            const orderType = document.getElementById('order-type').value;
+            const paymentMethod = document.getElementById('payment-method').value;
+
+            if (!name || !phone) throw new Error('Please provide your name and contact number.');
+
+            return request("/api/orders", {
+                method: "POST",
+                body: JSON.stringify({
+                    customerName: name,
+                    customerPhone: phone,
+                    orderType: orderType,
+                    deliveryMethod: document.getElementById('delivery-method').value,
+                    paymentMethod,
+                    items: cart.map(item => ({ id: item.id, quantity: item.qty }))
+                })
+            });
+        }
+
+        function clearSubmittedCart() {
+            cart.length = 0;
+            updateCartUI();
+            renderProducts();
+            document.getElementById("cart-review-stage").classList.remove("hidden");
+            document.getElementById("cart-checkout-stage").classList.add("hidden");
+            closeCart();
+        }
+
+        window.proceedToCheckout = function() {
+            if (cart.length === 0 || !requireCustomerForCart()) return;
+            document.getElementById("cart-review-stage").classList.add("hidden");
+            document.getElementById("cart-checkout-stage").classList.remove("hidden");
+            document.getElementById("cart-checkout-stage").scrollTop = 0;
+            document.getElementById("order-type").focus();
+        };
+
+        window.backToCart = function() {
+            document.getElementById("cart-checkout-stage").classList.add("hidden");
+            document.getElementById("cart-review-stage").classList.remove("hidden");
+            document.getElementById("proceed-to-checkout").focus();
+        };
+
+        function handleOrderError(error) {
+            if (error.status === 409 && error.data?.stock) {
+                const { productId, availableQuantity } = error.data.stock;
+                updateProductStock(productId, availableQuantity);
+            }
+            console.error("Could not submit order:", error);
+            alert(error.message || 'Error submitting your order. Please try again.');
+        }
+
+        window.submitOrderToDatabase = async function() {
+            try {
+                const { id } = await createCartOrder();
+                await loadSiteContent();
+                alert(`Order #${id} submitted. Track it in My Account. For GCash or Maya, pay the full product total and submit the amount and transaction reference in your order history. Lalamove booking stays locked until payment is verified and the order is ready.`);
+                clearSubmittedCart();
+            } catch (error) {
+                handleOrderError(error);
+            }
+        };
+
+        window.sendViaWhatsApp = async function() {
+            try {
+                const whatsappUrl = getWhatsAppOrderUrl();
+                await createCartOrder();
+                await loadSiteContent();
+                clearSubmittedCart();
+                window.location.assign(whatsappUrl);
+            } catch (error) {
+                handleOrderError(error);
+            }
+        };
+
+        window.submitQuickInquiry = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('qi-name').value.trim();
+            const phone = document.getElementById('qi-phone').value.trim();
+            const message = document.getElementById('qi-message').value.trim();
+
+            try {
+                await request("/api/inquiries", {
+                    method: "POST",
+                    body: JSON.stringify({ customerName: name, customerPhone: phone, message })
+                });
+                alert('Inquiry sent successfully!');
+                document.getElementById('quick-inquiry-form').reset();
+            } catch (err) {
+                console.error("Could not send inquiry:", err);
+                alert(err.message || 'Error sending your inquiry. Please try again.');
+            }
+        };
+
+        loadSiteContent();
+        refreshCustomerSession();
+    </script>
+</body>
+</html>
