@@ -16,15 +16,37 @@ const productImagePaths = {
     "Hungarian Cheese": "assets/images/cheese.png",
     "Saikoro Wagyu": "assets/images/saikoro.png",
     "Kuchidoke": "assets/images/kuchidoke.png",
-    "T-Bone (2 Cuts)": "assets/images/t-bone-2-cuts.png",
-    "T-Bone (3 Cuts)": "assets/images/t-bone-3-cuts.png?v=20261209-tbone",
-    "T-Bone (4 Cuts)": "assets/images/t-bone-4-cuts.png?v=20261209-tbone",
-    "T-Bone (5 Cuts)": "assets/images/t-bone-5-cuts.png?v=20261209-tbone",
+    "Butteraged Ribeye (5 Cuts)": "assets/images/butteraged-5-cuts.png",
+    "Meltique Ribeye (2 Cuts)": "assets/images/meltique-2-cuts.png",
+    "Meltique Ribeye (3 Cuts)": "assets/images/meltique-3-cuts.png",
+    "Butteraged Ribeye (2 Cuts)": "assets/images/butteraged-2-cuts.png",
+    "Butteraged Ribeye (4 Cuts)": "assets/images/butteraged-4-cuts.jpg",
     "Tuna Belly": "assets/images/tuna-belly.png",
     "Tuna Panga": "assets/images/tuna-panga.png",
     "Salmon Fillet": "assets/images/salmon-fillet.png",
     "Salmon Belly": "assets/images/salmon-belly.png",
-    "Salmon Crazycut": "assets/images/salmon-cut.png"
+    "Salmon Crazycut": "assets/images/salmon-cut.png",
+    "Meltique Ribeye (4 Cuts)": "assets/images/meltique-4-cuts.jpg",
+    "Porterhouse (2 Cuts)": "assets/images/porterhouse-2-cuts.png",
+    "Porterhouse (3 Cuts)": "assets/images/porterhouse-3-cuts.png",
+    "Porterhouse (4 Cuts)": "assets/images/porterhouse-4-cuts.png",
+    "Porterhouse (5 Cuts)": "assets/images/porterhouse-5-cuts.png",
+    "Brazilian Ribeye (2 Cuts)": "assets/images/brazilian-ribeye-2-cuts.png",
+    "Brazilian Ribeye (3 Cuts)": "assets/images/brazilian-ribeye-3-cuts.png",
+    "Brazilian Ribeye (4 Cuts)": "assets/images/brazilian-ribeye-4-cuts.png",
+    "Brazilian Ribeye (5 Cuts)": "assets/images/brazilian-ribeye-5-cuts.png",
+    "Beef Scrap": "assets/images/beef-scrap.jpg",
+    "T-Bone (2 Cuts)": "assets/images/t-bone-2-cuts.png",
+    "T-Bone (3 Cuts)": "assets/images/t-bone-3-cuts.png?v=20261209-tbone",
+    "T-Bone (4 Cuts)": "assets/images/t-bone-4-cuts.png?v=20261209-tbone",
+    "T-Bone (5 Cuts)": "assets/images/t-bone-5-cuts.png?v=20261209-tbone",
+    "Flatiron": "assets/images/flatiron.jpg",
+    "Hungarian Spicy": "assets/images/hungarian-spicy.png",
+    "German Paprika": "assets/images/german-paprika.png",
+    "Bratwurst": "assets/images/bratwurst.jpg",
+    "Breakfast Sausage": "assets/images/breakfast-sausage.jpg",
+    "Chessy Schublig": "assets/images/cheesy-schublig.png",
+    "Japanese Sausage": "assets/images/japanese-sausages.jpg"
 };
 
 function priceForOrderType(product, orderType, quantity = 1) {
@@ -161,11 +183,11 @@ function escapeHtml(value) {
 }
 
 function getProductImagePath(product) {
+    if (productImagePaths[product.name]) return productImagePaths[product.name];
     if (product.name.startsWith("Porterhouse")) return "assets/images/porterhouse.png";
-    return productImagePaths[product.name]
-        || (typeof product.image === "string" && product.image.startsWith("assets/images/")
-            ? product.image
-            : "");
+    return typeof product.image === "string" && product.image.startsWith("assets/images/")
+        ? product.image
+        : "";
 }
 
 function renderProductDetails() {
@@ -178,7 +200,7 @@ function renderProductDetails() {
     const mainImage = galleryImage || getProductImagePath(activeProduct);
     const preview = modal.querySelector("[data-product-preview]");
     preview.innerHTML = mainImage
-        ? `<img src="${escapeHtml(mainImage)}" alt="${escapeHtml(activeProduct.name)}" class="product-details-main-image${activeProduct.name === "Butteraged Ribeye (4 Cuts)" ? " product-details-main-image--zoomed" : ""}${activeProduct.name === "Mondelli Ribeye (5 Cuts)" ? " product-details-main-image--mondelli" : ""}">`
+        ? `<img src="${escapeHtml(mainImage)}" alt="${escapeHtml(activeProduct.name)}" class="product-details-main-image${activeProduct.name === "Porterhouse (2 Cuts)" ? " product-details-main-image--porterhouse-two-cuts" : ""}${activeProduct.name === "Porterhouse (3 Cuts)" ? " product-details-main-image--porterhouse-three-cuts" : ""}${activeProduct.name === "Porterhouse (4 Cuts)" ? " product-details-main-image--porterhouse-four-cuts" : ""}${activeProduct.name === "Porterhouse (5 Cuts)" ? " product-details-main-image--porterhouse-five-cuts" : ""}${activeProduct.name === "Meltique Ribeye (2 Cuts)" ? " product-details-main-image--meltique-two-cuts" : ""}${activeProduct.name === "Meltique Ribeye (3 Cuts)" ? " product-details-main-image--meltique-three-cuts" : ""}${activeProduct.name === "Butteraged Ribeye (2 Cuts)" ? " product-details-main-image--butteraged-two-cuts" : ""}${activeProduct.name === "Butteraged Ribeye (5 Cuts)" ? " product-details-main-image--butteraged-five-cuts" : ""}${activeProduct.name === "Butteraged Ribeye (4 Cuts)" ? " product-details-main-image--zoomed" : ""}${activeProduct.name === "Hungarian Spicy" ? " product-details-main-image--hungarian-spicy" : ""}${activeProduct.name === "Brazilian Ribeye (2 Cuts)" ? " product-details-main-image--brazilian-ribeye-two-cuts" : ""}${activeProduct.name === "Mondelli Ribeye (5 Cuts)" ? " product-details-main-image--mondelli" : ""}${activeProduct.name === "Japanese Sausage" ? " product-details-main-image--japanese-sausage" : ""}${activeProduct.name === "German Paprika" ? " product-details-main-image--german-paprika" : ""}${activeProduct.name === "Chessy Schublig" ? " product-details-main-image--cheesy-schublig" : ""}${activeProduct.name === "Bratwurst" ? " product-details-main-image--bratwurst" : ""}${activeProduct.name === "Breakfast Sausage" ? " product-details-main-image--breakfast-sausage" : ""}">`
         : `<span class="product-details-emoji" aria-hidden="true">${escapeHtml(activeProduct.image || "🥩")}</span>`;
 
     modal.querySelector("[data-product-name]").textContent = activeProduct.name;
@@ -366,7 +388,7 @@ export function renderProducts(filter = 'all', searchQuery = '') {
             return `
             <article class="catalog-product-card">
                 <button type="button" class="catalog-product-details-trigger" data-product-id="${p.id}" aria-label="View details for ${escapeHtml(p.name)}">
-                    <div class="catalog-product-image${imagePath ? ' catalog-product-image--photo' : ''}${p.name === "Hungarian Cheese" ? ' catalog-product-image--hungarian-cheese' : ''}${p.name === "Salmon Crazycut" ? ' catalog-product-image--salmon-crazycut' : ''}${p.name === "Saikoro Wagyu" ? ' catalog-product-image--saikoro' : ''}${p.name === "Kuchidoke" ? ' catalog-product-image--kuchidoke' : ''}${p.name.startsWith("Porterhouse") ? ' catalog-product-image--porterhouse' : ''}${p.name === "Butteraged Ribeye (4 Cuts)" ? ' catalog-product-image--butteraged' : ''}${p.name === "Mondelli Ribeye (5 Cuts)" ? ' catalog-product-image--mondelli' : ''}${p.name === "Tuna Belly" ? ' catalog-product-image--tuna-belly' : ''}${p.name === "Tuna Panga" ? ' catalog-product-image--tuna-panga' : ''}${p.name === "Salmon Belly" ? ' catalog-product-image--salmon-belly' : ''}" aria-hidden="true">
+                    <div class="catalog-product-image${imagePath ? ' catalog-product-image--photo' : ''}${p.name === "Hungarian Cheese" ? ' catalog-product-image--hungarian-cheese' : ''}${p.name === "Hungarian Spicy" ? ' catalog-product-image--hungarian-spicy' : ''}${p.name === "Brazilian Ribeye (2 Cuts)" ? ' catalog-product-image--brazilian-ribeye-two-cuts' : ''}${p.name === "Salmon Crazycut" ? ' catalog-product-image--salmon-crazycut' : ''}${p.name === "Saikoro Wagyu" ? ' catalog-product-image--saikoro' : ''}${p.name === "Kuchidoke" ? ' catalog-product-image--kuchidoke' : ''}${p.name === "Meltique Ribeye (4 Cuts)" ? ' catalog-product-image--meltique-four-cuts' : ''}${p.name === "Meltique Ribeye (3 Cuts)" ? ' catalog-product-image--meltique-three-cuts' : ''}${p.name === "Meltique Ribeye (2 Cuts)" ? ' catalog-product-image--meltique-two-cuts' : ''}${p.name === "Japanese Sausage" ? ' catalog-product-image--japanese-sausage' : ''}${p.name === "German Paprika" ? ' catalog-product-image--german-paprika' : ''}${p.name === "Chessy Schublig" ? ' catalog-product-image--cheesy-schublig' : ''}${p.name === "Bratwurst" ? ' catalog-product-image--bratwurst' : ''}${p.name === "Breakfast Sausage" ? ' catalog-product-image--breakfast-sausage' : ''}${p.name === "Butteraged Ribeye (2 Cuts)" ? ' catalog-product-image--butteraged-two-cuts' : ''}${p.name === "Butteraged Ribeye (5 Cuts)" ? ' catalog-product-image--butteraged-five-cuts' : ''}${p.name === "Porterhouse (2 Cuts)" ? ' catalog-product-image--porterhouse-two-cuts' : ''}${p.name === "Porterhouse (3 Cuts)" ? ' catalog-product-image--porterhouse-three-cuts' : ''}${p.name === "Porterhouse (4 Cuts)" ? ' catalog-product-image--porterhouse-four-cuts' : ''}${p.name === "Porterhouse (5 Cuts)" ? ' catalog-product-image--porterhouse-five-cuts' : ''}${p.name.startsWith("Porterhouse") ? ' catalog-product-image--porterhouse' : ''}${p.name === "Butteraged Ribeye (4 Cuts)" ? ' catalog-product-image--butteraged' : ''}${p.name === "Mondelli Ribeye (5 Cuts)" ? ' catalog-product-image--mondelli' : ''}${p.name === "Tuna Belly" ? ' catalog-product-image--tuna-belly' : ''}${p.name === "Tuna Panga" ? ' catalog-product-image--tuna-panga' : ''}${p.name === "Salmon Belly" ? ' catalog-product-image--salmon-belly' : ''}" aria-hidden="true">
                         ${imagePath ? `<img src="${imagePath}" alt="" loading="lazy">` : `<span class="catalog-product-placeholder" aria-hidden="true">${escapeHtml(p.image || "🥩")}</span>`}
                     </div>
                     <div class="catalog-product-info">
