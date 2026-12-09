@@ -211,9 +211,9 @@ select {
     transform: scale(1.15);
 }
 
-.catalog-product-image img[src$="t-bone-3-cuts.png"],
-.catalog-product-image img[src$="t-bone-4-cuts.png"],
-.catalog-product-image img[src$="t-bone-5-cuts.png"] {
+.catalog-product-image img[src*="t-bone-3-cuts.png"],
+.catalog-product-image img[src*="t-bone-4-cuts.png"],
+.catalog-product-image img[src*="t-bone-5-cuts.png"] {
     transform: scale(1.15);
 }
 
@@ -486,9 +486,9 @@ select {
     transform: scale(1.15);
 }
 
-.product-details-main-image[src$="t-bone-3-cuts.png"],
-.product-details-main-image[src$="t-bone-4-cuts.png"],
-.product-details-main-image[src$="t-bone-5-cuts.png"] {
+.product-details-main-image[src*="t-bone-3-cuts.png"],
+.product-details-main-image[src*="t-bone-4-cuts.png"],
+.product-details-main-image[src*="t-bone-5-cuts.png"] {
     transform: scale(1.15);
 }
 

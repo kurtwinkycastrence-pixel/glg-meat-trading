@@ -1,4 +1,4 @@
-import { defaultSiteContent } from "./site-content.js";
+import { defaultSiteContent } from "./site-content.js?v=20261209-tbone";
 import { getStockStatus } from "./stock-status.js";
 
 export let products = defaultSiteContent.products.map(product => ({ ...product }));
@@ -37,9 +37,9 @@ const productImagePaths = {
     "Brazilian Ribeye (5 Cuts)": "assets/images/brazilian-ribeye-5-cuts.png",
     "Beef Scrap": "assets/images/beef-scrap.jpg",
     "T-Bone (2 Cuts)": "assets/images/t-bone-2-cuts.png",
-    "T-Bone (3 Cuts)": "assets/images/t-bone-3-cuts.png",
-    "T-Bone (4 Cuts)": "assets/images/t-bone-4-cuts.png",
-    "T-Bone (5 Cuts)": "assets/images/t-bone-5-cuts.png",
+    "T-Bone (3 Cuts)": "assets/images/t-bone-3-cuts.png?v=20261209-tbone",
+    "T-Bone (4 Cuts)": "assets/images/t-bone-4-cuts.png?v=20261209-tbone",
+    "T-Bone (5 Cuts)": "assets/images/t-bone-5-cuts.png?v=20261209-tbone",
     "Flatiron": "assets/images/flatiron.jpg",
     "Hungarian Spicy": "assets/images/hungarian-spicy.png",
     "German Paprika": "assets/images/german-paprika.png",

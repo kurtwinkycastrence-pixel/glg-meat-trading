@@ -1,4 +1,4 @@
-import { defaultSiteContent } from "./site-content.js";
+import { defaultSiteContent } from "./site-content.js?v=20261209-tbone";
 import { getStockStatus } from "./stock-status.js";
 
 export let products = defaultSiteContent.products.map(product => ({ ...product }));
@@ -17,9 +17,9 @@ const productImagePaths = {
     "Saikoro Wagyu": "assets/images/saikoro.png",
     "Kuchidoke": "assets/images/kuchidoke.png",
     "T-Bone (2 Cuts)": "assets/images/t-bone-2-cuts.png",
-    "T-Bone (3 Cuts)": "assets/images/t-bone-3-cuts.png",
-    "T-Bone (4 Cuts)": "assets/images/t-bone-4-cuts.png",
-    "T-Bone (5 Cuts)": "assets/images/t-bone-5-cuts.png",
+    "T-Bone (3 Cuts)": "assets/images/t-bone-3-cuts.png?v=20261209-tbone",
+    "T-Bone (4 Cuts)": "assets/images/t-bone-4-cuts.png?v=20261209-tbone",
+    "T-Bone (5 Cuts)": "assets/images/t-bone-5-cuts.png?v=20261209-tbone",
     "Tuna Belly": "assets/images/tuna-belly.png",
     "Tuna Panga": "assets/images/tuna-panga.png",
     "Salmon Fillet": "assets/images/salmon-fillet.png",
