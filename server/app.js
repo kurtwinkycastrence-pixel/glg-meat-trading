@@ -26,6 +26,14 @@ const customerSessionCookieName = "glg_customer_session";
 const maxStockQuantity = 999999999;
 const maxRestockQuantity = 999999999;
 const adminRoles = new Set(["administrator", "payment_verifier", "preparation_staff", "fulfillment_staff"]);
+const latestPaymentJoin = `
+    LEFT JOIN (
+        SELECT order_id, MAX(id) AS payment_id
+        FROM payments
+        GROUP BY order_id
+    ) AS latest_payment_ids ON latest_payment_ids.order_id = orders.id
+    LEFT JOIN payments AS latest_payment ON latest_payment.id = latest_payment_ids.payment_id
+`;
 const paymentProofUpload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: 4 * 1024 * 1024, fieldSize: 1024, fields: 2, fieldNameSize: 100, files: 1 }
@@ -925,7 +933,30 @@ export function createApp({
         try {
             await expireStaleReservations();
             const [rows] = await pool.execute(
-                "SELECT orders.id, orders.customer_name, orders.customer_phone, orders.order_type, orders.delivery_method, orders.payment_method, orders.total_amount, orders.status, orders.payment_status, orders.payment_submitted_at, orders.payment_rejection_reason, orders.payment_verified_at, orders.fulfillment_status, orders.lalamove_booking_url, orders.lalamove_booking_submitted_at, orders.created_at, latest_payment.status AS latest_payment_status, latest_payment.transaction_reference AS latest_payment_reference, latest_payment.submitted_at AS latest_payment_submitted_at, latest_payment.rejection_reason AS latest_payment_rejection_reason, latest_payment.verified_at AS latest_payment_verified_at, preparation.status AS preparation_status, preparation.started_at AS preparation_started_at, preparation.ready_at AS preparation_ready_at, fulfillment.rider_name, fulfillment.rider_phone, fulfillment.vehicle_type, fulfillment.plate_number, fulfillment.booking_reference, fulfillment.tracking_url, fulfillment.pickup_schedule, fulfillment.authorized_collector, fulfillment.collector_phone, fulfillment.handoff_at, fulfillment.handed_off_by, order_items.product_id, order_items.product_name, order_items.quantity, order_items.unit_price FROM orders LEFT JOIN order_items ON order_items.order_id = orders.id LEFT JOIN payments AS latest_payment ON latest_payment.id = (SELECT MAX(payment_record.id) FROM payments AS payment_record WHERE payment_record.order_id = orders.id) LEFT JOIN order_preparations AS preparation ON preparation.order_id = orders.id LEFT JOIN order_fulfillments AS fulfillment ON fulfillment.order_id = orders.id WHERE orders.customer_id = ? ORDER BY orders.created_at DESC, orders.id DESC",
+                `SELECT orders.id, orders.customer_name, orders.customer_phone, orders.order_type,
+                    orders.delivery_method, orders.payment_method, orders.total_amount, orders.status,
+                    orders.payment_status, orders.payment_submitted_at, orders.payment_rejection_reason,
+                    orders.payment_verified_at, orders.fulfillment_status, orders.lalamove_booking_url,
+                    orders.lalamove_booking_submitted_at, orders.created_at,
+                    latest_payment.status AS latest_payment_status,
+                    latest_payment.transaction_reference AS latest_payment_reference,
+                    latest_payment.submitted_at AS latest_payment_submitted_at,
+                    latest_payment.rejection_reason AS latest_payment_rejection_reason,
+                    latest_payment.verified_at AS latest_payment_verified_at,
+                    preparation.status AS preparation_status, preparation.started_at AS preparation_started_at,
+                    preparation.ready_at AS preparation_ready_at, fulfillment.rider_name,
+                    fulfillment.rider_phone, fulfillment.vehicle_type, fulfillment.plate_number,
+                    fulfillment.booking_reference, fulfillment.tracking_url, fulfillment.pickup_schedule,
+                    fulfillment.authorized_collector, fulfillment.collector_phone, fulfillment.handoff_at,
+                    fulfillment.handed_off_by, order_items.product_id, order_items.product_name,
+                    order_items.quantity, order_items.unit_price
+                FROM orders
+                LEFT JOIN order_items ON order_items.order_id = orders.id
+                ${latestPaymentJoin}
+                LEFT JOIN order_preparations AS preparation ON preparation.order_id = orders.id
+                LEFT JOIN order_fulfillments AS fulfillment ON fulfillment.order_id = orders.id
+                WHERE orders.customer_id = ?
+                ORDER BY orders.created_at DESC, orders.id DESC`,
                 [request.customer.id]
             );
             const orders = new Map();
@@ -1724,7 +1755,36 @@ export function createApp({
         try {
             await expireStaleReservations();
             const [rows] = await pool.execute(
-                "SELECT orders.id, orders.customer_name, orders.customer_phone, orders.order_type, orders.delivery_method, orders.payment_method, orders.total_amount, orders.status, orders.payment_status, orders.payment_reference, orders.payment_submitted_at, orders.payment_rejection_reason, orders.payment_verified_at, orders.payment_verified_by, orders.fulfillment_status, orders.lalamove_booking_url, orders.lalamove_booking_submitted_at, admins.email AS payment_verified_by_email, orders.created_at, latest_payment.id AS latest_payment_id, latest_payment.status AS latest_payment_status, latest_payment.transaction_reference AS latest_payment_reference, latest_payment.submitted_at AS latest_payment_submitted_at, latest_payment.rejection_reason AS latest_payment_rejection_reason, latest_payment.verified_at AS latest_payment_verified_at, latest_payment.proof_object_key AS latest_payment_proof_key, latest_payment_admin.email AS latest_payment_verified_by_email, preparation.status AS preparation_status, preparation.started_at AS preparation_started_at, preparation.ready_at AS preparation_ready_at, fulfillment.rider_name, fulfillment.rider_phone, fulfillment.vehicle_type, fulfillment.plate_number, fulfillment.booking_reference, fulfillment.tracking_url, fulfillment.pickup_schedule, fulfillment.authorized_collector, fulfillment.collector_phone, fulfillment.handoff_at, fulfillment.handed_off_by, handed_off_admin.email AS handed_off_by_email, order_items.product_name, order_items.quantity, order_items.unit_price FROM orders LEFT JOIN order_items ON order_items.order_id = orders.id LEFT JOIN admins ON admins.id = orders.payment_verified_by LEFT JOIN payments AS latest_payment ON latest_payment.id = (SELECT MAX(payment_record.id) FROM payments AS payment_record WHERE payment_record.order_id = orders.id) LEFT JOIN admins AS latest_payment_admin ON latest_payment_admin.id = latest_payment.verified_by LEFT JOIN order_preparations AS preparation ON preparation.order_id = orders.id LEFT JOIN order_fulfillments AS fulfillment ON fulfillment.order_id = orders.id LEFT JOIN admins AS handed_off_admin ON handed_off_admin.id = fulfillment.handed_off_by ORDER BY orders.created_at DESC, orders.id DESC"
+                `SELECT orders.id, orders.customer_name, orders.customer_phone, orders.order_type,
+                    orders.delivery_method, orders.payment_method, orders.total_amount, orders.status,
+                    orders.payment_status, orders.payment_reference, orders.payment_submitted_at,
+                    orders.payment_rejection_reason, orders.payment_verified_at, orders.payment_verified_by,
+                    orders.fulfillment_status, orders.lalamove_booking_url,
+                    orders.lalamove_booking_submitted_at, admins.email AS payment_verified_by_email,
+                    orders.created_at, latest_payment.id AS latest_payment_id,
+                    latest_payment.status AS latest_payment_status,
+                    latest_payment.transaction_reference AS latest_payment_reference,
+                    latest_payment.submitted_at AS latest_payment_submitted_at,
+                    latest_payment.rejection_reason AS latest_payment_rejection_reason,
+                    latest_payment.verified_at AS latest_payment_verified_at,
+                    latest_payment.proof_object_key AS latest_payment_proof_key,
+                    latest_payment_admin.email AS latest_payment_verified_by_email,
+                    preparation.status AS preparation_status, preparation.started_at AS preparation_started_at,
+                    preparation.ready_at AS preparation_ready_at, fulfillment.rider_name,
+                    fulfillment.rider_phone, fulfillment.vehicle_type, fulfillment.plate_number,
+                    fulfillment.booking_reference, fulfillment.tracking_url, fulfillment.pickup_schedule,
+                    fulfillment.authorized_collector, fulfillment.collector_phone, fulfillment.handoff_at,
+                    handed_off_admin.email AS handed_off_by_email,
+                    order_items.product_name, order_items.quantity, order_items.unit_price
+                FROM orders
+                LEFT JOIN order_items ON order_items.order_id = orders.id
+                LEFT JOIN admins ON admins.id = orders.payment_verified_by
+                ${latestPaymentJoin}
+                LEFT JOIN admins AS latest_payment_admin ON latest_payment_admin.id = latest_payment.verified_by
+                LEFT JOIN order_preparations AS preparation ON preparation.order_id = orders.id
+                LEFT JOIN order_fulfillments AS fulfillment ON fulfillment.order_id = orders.id
+                LEFT JOIN admins AS handed_off_admin ON handed_off_admin.id = fulfillment.handed_off_by
+                ORDER BY orders.created_at DESC, orders.id DESC`
             );
             const orders = new Map();
             for (const row of rows) {

@@ -372,7 +372,7 @@ const pool = {
         if (sql.includes("SELECT id FROM admins WHERE id = ?")) {
             return [values[0] === 1 ? [{ id: 1 }] : [], []];
         }
-        if (sql.includes("FROM orders LEFT JOIN order_items")) {
+        if (sql.includes("FROM orders") && sql.includes("LEFT JOIN order_items")) {
             return [orders.flatMap(order => (order.items || []).length
                 ? order.items.map(item => ({
                     id: order.id,

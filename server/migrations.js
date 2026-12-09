@@ -589,6 +589,29 @@ export async function migratePaymentRecords(connection) {
 }
 
 export async function migrateWholesalePrices(connection) {
+    const [tboneImageMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["t-bone-cut-images-2026-12"]
+    );
+    if (tboneImageMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET image = ? WHERE name = ?",
+            ["assets/images/t-bone-3-cuts.png", "T-Bone (3 Cuts)"]
+        );
+        await connection.execute(
+            "UPDATE products SET image = ? WHERE name = ?",
+            ["assets/images/t-bone-4-cuts.png", "T-Bone (4 Cuts)"]
+        );
+        await connection.execute(
+            "UPDATE products SET image = ? WHERE name = ?",
+            ["assets/images/t-bone-5-cuts.png", "T-Bone (5 Cuts)"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["t-bone-cut-images-2026-12"]
+        );
+    }
+
     const [sausageMigrations] = await connection.execute(
         "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
         ["hungarian-sausage-prices-2026-11"]

@@ -286,7 +286,7 @@
         }
     </script>
 </head>
-<body class="storefront-page bg-slate-950 text-slate-100 font-sans antialiased">
+<body class="storefront-page bg-slate-950 text-slate-100 font-sans antialiased" data-storefront-view="home">
 
     <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
@@ -886,6 +886,24 @@
 
         renderProducts();
         initializeHeroSlideshow();
+        function setStorefrontView(shouldScroll = false) {
+            const hash = window.location.hash.slice(1);
+            const view = hash === "products"
+                ? "products"
+                : hash === "contact"
+                    ? "contact"
+                    : "home";
+            document.body.dataset.storefrontView = view;
+
+            if (shouldScroll && hash) {
+                window.requestAnimationFrame(() => {
+                    document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+                });
+            }
+        }
+        setStorefrontView(Boolean(window.location.hash));
+        window.addEventListener("hashchange", () => setStorefrontView(true));
+
         const headerSearchForm = document.getElementById("header-product-search");
         const headerSearchInput = document.getElementById("header-search-input");
         const catalogSearchInput = document.getElementById("search-input");
@@ -900,7 +918,11 @@
             event.preventDefault();
             catalogSearchInput.value = headerSearchInput.value;
             searchProducts();
-            document.getElementById("products").scrollIntoView({ behavior: "smooth" });
+            if (window.location.hash === "#products") {
+                setStorefrontView(true);
+            } else {
+                window.location.hash = "products";
+            }
         });
 
         const paymentMethodSelect = document.getElementById("payment-method");

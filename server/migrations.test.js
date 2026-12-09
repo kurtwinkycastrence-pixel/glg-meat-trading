@@ -8,7 +8,8 @@ import {
     migrateAdminRoles,
     migrateOrderIdempotency,
     migratePaymentWorkflow,
-    migratePaymentRecords
+    migratePaymentRecords,
+    migrateWholesalePrices
 } from "./migrations.js";
 
 test("adds the least-privilege admin role column without changing existing admins", async () => {
@@ -358,6 +359,38 @@ test("adds the unique order idempotency key once", async () => {
     assert.equal(statements.filter(statement =>
         statement.sql.startsWith("CREATE UNIQUE INDEX orders_idempotency_key")
     ).length, 1);
+});
+
+test("adds the T-Bone cut images once", async () => {
+    let imageMigrationApplied = false;
+    const updates = [];
+    const connection = {
+        async execute(sql, values = []) {
+            if (sql.startsWith("SELECT migration_key")) {
+                if (values[0] === "t-bone-cut-images-2026-12") {
+                    return [imageMigrationApplied ? [{ migration_key: values[0] }] : [], []];
+                }
+                return [[{ migration_key: values[0] }], []];
+            }
+            if (sql.startsWith("UPDATE products SET image = ?")) {
+                updates.push(values);
+            }
+            if (sql.startsWith("INSERT INTO app_migrations")) {
+                if (values[0] === "t-bone-cut-images-2026-12") imageMigrationApplied = true;
+            }
+            return [{ affectedRows: 0 }, []];
+        }
+    };
+
+    await migrateWholesalePrices(connection);
+    assert.deepEqual(updates, [
+        ["assets/images/t-bone-3-cuts.png", "T-Bone (3 Cuts)"],
+        ["assets/images/t-bone-4-cuts.png", "T-Bone (4 Cuts)"],
+        ["assets/images/t-bone-5-cuts.png", "T-Bone (5 Cuts)"]
+    ]);
+
+    await migrateWholesalePrices(connection);
+    assert.equal(updates.length, 3);
 });
 
 test("creates payment records and imports legacy payment history once", async () => {
