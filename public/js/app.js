@@ -1,4 +1,4 @@
-import { defaultSiteContent } from "./site-content.js?v=20261209-tbone";
+import { defaultSiteContent } from "./site-content.js?v=20261210-ribeye";
 import { getStockStatus } from "./stock-status.js";
 
 export let products = defaultSiteContent.products.map(product => ({ ...product }));
