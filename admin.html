@@ -1615,13 +1615,14 @@
                 payment_verifier: new Set(["payments"]),
                 preparation_staff: new Set(["preparation"]),
                 fulfillment_staff: new Set(["fulfillment"])
-            }[currentAdminRole] || new Set();
-            if (visibleSections) {
+            }[currentAdminRole];
+            if (currentAdminRole !== "administrator") {
+                const allowedSections = visibleSections || new Set();
                 document.querySelectorAll("#admin-dashboard > section, #admin-dashboard > .admin-lower-grid").forEach(section => {
-                    section.hidden = !visibleSections.has(section.id);
+                    section.hidden = !allowedSections.has(section.id);
                 });
                 document.querySelectorAll(".admin-nav-link[href^='#']").forEach(link => {
-                    link.hidden = !visibleSections.has(link.getAttribute("href").slice(1));
+                    link.hidden = !allowedSections.has(link.getAttribute("href").slice(1));
                 });
             }
             if (currentAdminRole === "administrator") {
