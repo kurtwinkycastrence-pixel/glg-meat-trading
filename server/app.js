@@ -82,6 +82,12 @@ function clearSessionCookie(response, secure, cookieName) {
 }
 
 function normalizeProduct(row) {
+    const tBoneImages = {
+        "T-Bone (2 Cuts)": "assets/images/t-bone-2-cuts.png",
+        "T-Bone (3 Cuts)": "assets/images/t-bone-3-cuts.png",
+        "T-Bone (4 Cuts)": "assets/images/t-bone-4-cuts.png",
+        "T-Bone (5 Cuts)": "assets/images/t-bone-5-cuts.png"
+    };
     return {
         id: Number(row.id),
         name: row.name,
@@ -91,7 +97,7 @@ function normalizeProduct(row) {
             ? null
             : Number(row.wholesale_price),
         unit: row.unit,
-        image: row.image,
+        image: tBoneImages[row.name] || row.image,
         desc: row.description,
         stockQuantity: row.stock_quantity === null || row.stock_quantity === undefined
             ? null
