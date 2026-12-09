@@ -589,6 +589,46 @@ export async function migratePaymentRecords(connection) {
 }
 
 export async function migrateWholesalePrices(connection) {
+    const [ribeyeVariantImageMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["imported-ribeye-cut-images-2026-12"]
+    );
+    if (ribeyeVariantImageMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET image = ? WHERE name IN (?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                "assets/images/mondelli-ribeye-2-cuts.png",
+                "Mondelli Ribeye (2 Cuts)",
+                "Mondelli Ribeye (3 Cuts)",
+                "Mondelli Ribeye (4 Cuts)",
+                "Mondelli Ribeye (5 Cuts)",
+                "Brazilian Ribeye (2 Cuts)",
+                "Brazilian Ribeye (3 Cuts)",
+                "Brazilian Ribeye (4 Cuts)",
+                "Brazilian Ribeye (5 Cuts)"
+            ]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["imported-ribeye-cut-images-2026-12"]
+        );
+    }
+
+    const [mondelliImageMigration] = await connection.execute(
+        "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
+        ["mondelli-ribeye-2-cuts-image-2026-12"]
+    );
+    if (mondelliImageMigration.length === 0) {
+        await connection.execute(
+            "UPDATE products SET image = ? WHERE name = ?",
+            ["assets/images/mondelli-ribeye-2-cuts.png", "Mondelli Ribeye (2 Cuts)"]
+        );
+        await connection.execute(
+            "INSERT INTO app_migrations (migration_key) VALUES (?)",
+            ["mondelli-ribeye-2-cuts-image-2026-12"]
+        );
+    }
+
     const [tboneImageMigration] = await connection.execute(
         "SELECT migration_key FROM app_migrations WHERE migration_key = ?",
         ["t-bone-cut-images-2026-12"]

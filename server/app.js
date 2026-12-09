@@ -82,7 +82,15 @@ function clearSessionCookie(response, secure, cookieName) {
 }
 
 function normalizeProduct(row) {
-    const tBoneImages = {
+    const namedImages = {
+        "Mondelli Ribeye (2 Cuts)": "assets/images/mondelli-ribeye-2-cuts.png",
+        "Mondelli Ribeye (3 Cuts)": "assets/images/mondelli-ribeye-2-cuts.png",
+        "Mondelli Ribeye (4 Cuts)": "assets/images/mondelli-ribeye-2-cuts.png",
+        "Mondelli Ribeye (5 Cuts)": "assets/images/mondelli-ribeye-2-cuts.png",
+        "Brazilian Ribeye (2 Cuts)": "assets/images/mondelli-ribeye-2-cuts.png",
+        "Brazilian Ribeye (3 Cuts)": "assets/images/mondelli-ribeye-2-cuts.png",
+        "Brazilian Ribeye (4 Cuts)": "assets/images/mondelli-ribeye-2-cuts.png",
+        "Brazilian Ribeye (5 Cuts)": "assets/images/mondelli-ribeye-2-cuts.png",
         "T-Bone (2 Cuts)": "assets/images/t-bone-2-cuts.png",
         "T-Bone (3 Cuts)": "assets/images/t-bone-3-cuts.png",
         "T-Bone (4 Cuts)": "assets/images/t-bone-4-cuts.png",
@@ -97,7 +105,7 @@ function normalizeProduct(row) {
             ? null
             : Number(row.wholesale_price),
         unit: row.unit,
-        image: tBoneImages[row.name] || row.image,
+        image: namedImages[row.name] || row.image,
         desc: row.description,
         stockQuantity: row.stock_quantity === null || row.stock_quantity === undefined
             ? null
